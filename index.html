@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Trading Robot Pro</title>
+  <style>
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #0b0e14; color: #f1f5f9; padding: 16px; }
+    .header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 1px solid #1e293b; }
+    .title { font-size: 20px; font-weight: 700; color: #38bdf8; }
+    .scan-btn { background: #2563eb; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; }
+    .scan-btn:disabled { background: #334155; }
+    .status { font-size: 13px; color: #94a3b8; margin: 12px 0; }
+    .card { background: #131822; border: 1px solid #1e293b; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .symbol { font-size: 18px; font-weight: 700; }
+    .badge-long { background: #064e3b; color: #34d399; padding: 4px 10px; border-radius: 6px; font-weight: 700; font-size: 12px; }
+    .badge-short { background: #7f1d1d; color: #f87171; padding: 4px 10px; border-radius: 6px; font-weight: 700; font-size: 12px; }
+    .reason { font-size: 12px; color: #38bdf8; margin-bottom: 10px; background: #0f172a; padding: 6px 8px; border-radius: 6px; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; font-size: 13px; }
+    .box { background: #0f131c; padding: 8px; border-radius: 8px; }
+    .label { color: #64748b; font-size: 11px; }
+    .val { font-weight: 600; margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="title">🤖 AI Trading Robot</div>
+    <button id="scanBtn" class="scan-btn" onclick="loadSignals()">Scan 500 Coins</button>
+  </div>
+  <div id="status" class="status">Button dabakar 500 live coins scan karein...</div>
+  <div id="signalsList"></div>
+
+  <script>
+    const API_URL = ["https://", "onrender.com", "/api/signals"].join("");
+
+    async function loadSignals() {
+      const btn = document.getElementById("scanBtn");
+      const status = document.getElementById("status");
+      const list = document.getElementById("signalsList");
+      btn.disabled = true; btn.innerText = "Scanning...";
+      status.innerText = "Robot 500 coins ke charts aur SMC/EMA patterns check kar raha hai...";
+      list.innerHTML = "";
+
+      try {
+        const res = await fetch(API_URL);
+        const data = await res.json();
+        status.innerText = `Scanned ${data.total_scanned} coins • Best Setups: ${data.signals.length}`;
+        if (data.signals.length === 0) {
+          list.innerHTML = `<div class="card">Abhi koi 75+ AI Score wala strong trade nahi bana hai. 10 minute baad scan karein.</div>`;
+        }
+        data.signals.forEach(s => {
+          const isLong = s.signal === "LONG";
+          list.innerHTML += `
+            <div class="card">
+              <div class="card-top">
+                <div><span class="symbol">${s.symbol}</span> <span style="font-size:12px;color:#fbbf24">(${s.ai_score}% AI)</span></div>
+                <span class="${isLong ? 'badge-long' : 'badge-short'}">${s.signal}</span>
+              </div>
+              <div class="reason">🧠 Logic: ${s.reason} | RSI: ${s.rsi}</div>
+              <div class="grid">
+                <div class="box"><div class="label">ENTRY</div><div class="val">${s.entry}</div></div>
+                <div class="box"><div class="label">STOP LOSS</div><div class="val" style="color:#f87171">${s.stop_loss}</div></div>
+                <div class="box"><div class="label">EXIT / TARGET</div><div class="val" style="color:#34d399">${s.target}</div></div>
+              </div>
+            </div>`;
+        });
+      } catch (e) {
+        status.innerText = "Server start ho raha hai (Render free server ko jagne mein 30 sec lagte hain). Dobara button dabayein.";
+      }
+      btn.disabled = false; btn.innerText = "Scan 500 Coins";
+    }
+  </script>
+</body>
+</html>
