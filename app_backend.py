@@ -40,8 +40,10 @@ def learn_from_youtube(data: VideoInput):
         else:
             return {"error": "Sahi YouTube link dalein."}
 
-        transcript_list = YouTubeTranscriptApi.get_transcript(video_id, languages=['hi', 'en'])
-        full_text = " ".join([t['text'] for t in transcript_list])[:12000]
+        # Naye youtube-transcript-api v1+ ka sahi syntax
+        ytt = YouTubeTranscriptApi()
+        fetched = ytt.fetch(video_id, languages=['hi', 'en'])
+        full_text = " ".join([snippet.text for snippet in fetched])[:12000]
 
         prompt = f"Extract exact crypto futures trading strategy rules (Entry, Stop-Loss, Target, Indicators) in 3 short bullet points from this transcript:\n{full_text}"
         response = ai_client.models.generate_content(model="gemini-2.5-flash", contents=prompt)
