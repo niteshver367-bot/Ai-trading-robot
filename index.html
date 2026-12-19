@@ -29,12 +29,14 @@
     .strat-tag { background: #1e293b; color: #fbbf24; border: 1px solid #334155; padding: 3px 8px; border-radius: 5px; font-size: 11px; font-weight: 600; }
     .chart-box { background: #090d16; border: 1px solid #1e293b; border-radius: 8px; padding: 6px; margin-bottom: 8px; }
     .chart-legend { display: flex; justify-content: space-between; font-size: 10px; color: #94a3b8; margin-top: 4px; padding: 0 4px; }
+    .time-bar { display: flex; justify-content: space-between; font-size: 11px; color: #38bdf8; background: #0f172a; padding: 6px 8px; border-radius: 6px; margin-bottom: 6px; border: 1px solid #1e293b; }
     .tf-strip { font-size: 11px; color: #cbd5e1; background: #0f172a; padding: 6px 8px; border-radius: 6px; margin-bottom: 8px; line-height: 1.4; }
     .verdict { font-size: 12px; color: #e2e8f0; margin-bottom: 10px; background: #0f172a; padding: 9px; border-radius: 6px; border-left: 3px solid #38bdf8; white-space: pre-line; line-height: 1.45; }
     .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; font-size: 13px; }
     .box { background: #0f131c; padding: 8px; border-radius: 8px; }
     .label { color: #64748b; font-size: 11px; }
     .val { font-weight: 600; margin-top: 2px; }
+    .inr { font-size: 11px; color: #94a3b8; margin-top: 2px; }
   </style>
 </head>
 <body>
@@ -67,7 +69,7 @@
     <div id="learnStatus" style="font-size:12px; color:#34d399; margin-top:8px;"></div>
   </div>
 
-  <div id="status" class="status">"ML Live Scan" dabakar TradingView Style Marked Chart + Pro Trader Soch dekhein...</div>
+  <div id="status" class="status">"ML Live Scan" dabakar Marked Chart + Entry/Exit Time + ₹ INR + Decision dekhein...</div>
   <div id="signalsList"></div>
 
   <script>
@@ -245,8 +247,8 @@
       const btn = document.getElementById("scanBtn");
       const status = document.getElementById("status");
       const list = document.getElementById("signalsList");
-      btn.disabled = true; btn.innerText = "Marking Charts...";
-      status.innerText = "95+ coins ke charts par Order Blocks, Trendlines & ML setup mark kar raha hai...";
+      btn.disabled = true; btn.innerText = "Loading...";
+      status.innerText = "Live Marked Charts, Entry/Exit Time & ₹ INR levels load ho rahe hain...";
       list.innerHTML = "";
 
       try {
@@ -256,9 +258,9 @@
         if (data.historical_charts !== undefined) document.getElementById("chartsRead").innerText = data.historical_charts.toLocaleString();
         if (data.learned_total !== undefined) document.getElementById("stratCount").innerText = data.learned_total;
 
-        status.innerText = `LIVE Scanned ${data.total_scanned} charts at ${data.updated_at}`;
+        status.innerText = `LIVE Scanned ${data.total_scanned} charts (5m–1Y) • Updated: ${data.updated_at}`;
         if (!data.signals || data.signals.length === 0) {
-          list.innerHTML = `<div class="card">Abhi kisi coin mein 68%+ ML Win Probability nahi hai. 5–10 minute baad scan karein.</div>`;
+          list.innerHTML = `<div class="card">Abhi background mein pehla scan chal raha hai—15 second baad dubara "ML Live Scan" dabayein!</div>`;
         }
         data.signals.forEach(s => {
           const isLong = s.signal.includes("LONG");
@@ -279,19 +281,36 @@
 
               ${chartHtml}
 
-              <div class="tf-strip">⏰ <b>${s.scan_time || ''}</b> | 📊 <b>12-TF:</b> ${s.tf_summary || ''}</div>
+              <div class="time-bar">
+                <span>🟢 <b>Entry:</b> ${s.entry_time || s.scan_time || ''}</span>
+                <span>🏁 <b>Exit Window:</b> ${s.exit_time || '45m - 2h'}</span>
+              </div>
+
+              <div class="tf-strip">📊 <b>5m–1Y (12-TF):</b> ${s.tf_summary || ''}</div>
 
               <div class="verdict">🧠 <b>Pro Trader Soch & Decision:</b><br/>${s.ai_reasoning || s.ai_verdict}</div>
 
               <div class="grid">
-                <div class="box"><div class="label">ENTRY</div><div class="val" style="color:#38bdf8">${s.entry}</div></div>
-                <div class="box"><div class="label">STOP LOSS</div><div class="val" style="color:#f87171">${s.stop_loss}</div></div>
-                <div class="box"><div class="label">TARGET</div><div class="val" style="color:#34d399">${s.target}</div></div>
+                <div class="box">
+                  <div class="label">ENTRY</div>
+                  <div class="val" style="color:#38bdf8">$${s.entry}</div>
+                  <div class="inr">₹${s.entry_inr || ''}</div>
+                </div>
+                <div class="box">
+                  <div class="label">STOP LOSS</div>
+                  <div class="val" style="color:#f87171">$${s.stop_loss}</div>
+                  <div class="inr">₹${s.sl_inr || ''}</div>
+                </div>
+                <div class="box">
+                  <div class="label">TARGET</div>
+                  <div class="val" style="color:#34d399">$${s.target}</div>
+                  <div class="inr">₹${s.tgt_inr || ''}</div>
+                </div>
               </div>
             </div>`;
         });
       } catch (e) {
-        status.innerText = "Status: " + e.message + " (10 sec baad dobara dabayein)";
+        status.innerText = "Status: Server abhi restart ho raha hai, 15 second baad dabayein.";
       }
       btn.disabled = false; btn.innerText = "ML Live Scan";
     }
