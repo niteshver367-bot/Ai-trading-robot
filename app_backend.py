@@ -27,17 +27,18 @@ class VideoInput(BaseModel):
 def home():
     return {"status": "Multimodal ML + Gemini AI Robot is Live!", "learned_count": len(LEARNED_STRATEGIES)}
 
-# FEATURE 1: Gemini Direct Video Vision & Audio (YouTube IP Block Bypass)
 @app.post("/api/learn-video")
 def learn_from_youtube(data: VideoInput):
     if not ai_client:
         return {"error": "Render mein GEMINI_API_KEY set nahi hai."}
     try:
         url = data.youtube_url.strip()
-        # youtu.be short link ko standard youtube.com mein badalna
         if "youtu.be/" in url:
             vid_id = url.split("youtu.be/")[1].split("?")[0]
-            url = f"https://youtube.com{vid_id}"
+            url = "".join(["https://", "www.", "youtube.com", "/watch?v=", vid_id])
+        elif "v=" in url:
+            vid_id = url.split("v=")[1].split("&")[0]
+            url = "".join(["https://", "www.", "youtube.com", "/watch?v=", vid_id])
 
         response = ai_client.models.generate_content(
             model="gemini-2.5-flash",
