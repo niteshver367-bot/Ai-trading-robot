@@ -1,31 +1,31 @@
 {
   "total_scanned": 600,
-  "learned_total": 88,
-  "videos_watched": 126,
-  "historical_charts": 45960,
-  "historical_candles": 864820,
-  "updated_at": "11:10 PM IST",
+  "learned_total": 89,
+  "videos_watched": 127,
+  "historical_charts": 46560,
+  "historical_candles": 876270,
+  "updated_at": "11:11 PM IST",
   "signals": [
     {
       "exch": "okx",
       "raw_sym": "MMT-USDT-SWAP",
-      "symbol": "MMT/USDT (+20.82%)",
-      "gain_pct": 20.82,
+      "symbol": "MMT/USDT (+20.26%)",
+      "gain_pct": 20.26,
       "signal": "SHORT (SELL)",
       "side": "SHORT",
-      "ml_prob": 78.8,
-      "entry": 0.1862,
-      "stop_loss": 0.20039,
-      "target": 0.15592,
-      "rsi": 45.6,
-      "profit_pct": 16.26,
-      "risk_pct": 7.62,
-      "profit_10k": 1626.0,
-      "risk_10k": 762.0,
+      "ml_prob": 60.9,
+      "entry": 0.1857,
+      "stop_loss": 0.19989,
+      "target": 0.15542,
+      "rsi": 45.1,
+      "profit_pct": 16.31,
+      "risk_pct": 7.64,
+      "profit_10k": 1631.0,
+      "risk_10k": 764.0,
       "strategies_used": [
-        "24h Gainer (+20.82%)",
+        "24h Gainer (+20.26%)",
         "SMC Liquidity Sweep + Demand OB",
-        "Top Rejection Setup (RSI 45.6)"
+        "Top Rejection Setup (RSI 45.1)"
       ],
       "chart_candles": [
         {
@@ -235,8 +235,8 @@
           "o": 0.1809,
           "h": 0.1879,
           "l": 0.1809,
-          "c": 0.1862,
-          "e": 0.192124
+          "c": 0.1857,
+          "e": 0.192079
         }
       ],
       "support": 0.1747,
@@ -250,37 +250,37 @@
       },
       "has_bos": true,
       "marking_details": [
-        "\ud83d\ude80 Futures 24h Top Gainer: +20.82% upar chal raha hai.",
+        "\ud83d\ude80 Futures 24h Top Gainer: +20.26% upar chal raha hai.",
         "\ud83d\udfe9 DEMAND OB ($0.1747): Pichhli 30 candles ka sabse mazboot buying zone jahan se price bounce hua.",
         "\ud83d\udfe5 SUPPLY OB ($0.2265): Upar ka selling zone jahan sellers active hain.",
         "\u2b55 SWEEP ($0.2265) & Trendline: $0.2265 se $0.2183 ko jod kar liquidity sweep aur trend mark kiya."
       ],
       "tf_summary": "5m:UP | 15m:DOWN | 1H:UP | 4H:UP | 6H:UP | 12H:UP | 1D:DOWN | 1W:UP | 1M:DOWN | 2M:UP | 3M:UP | 1Y:UP",
-      "entry_time": "11:10 PM IST",
-      "exit_time": "11:55 PM \u2013 01:10 AM IST",
-      "entry_inr": 17.22,
-      "sl_inr": 18.53,
-      "tgt_inr": 14.42,
-      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: Bhai, market mein Extreme Fear (12/100) chal raha hai aur Top Gainers ki breadth dekho toh 2 Bullish ke samne 18 Bearish hain\u2014 matlab pump hone ke baad heavy dumping ka khatra hai! S&P ne Ethereum ko lowest risk rank kiya hai, lekin hamara target coin **MMT/USDT** (+20.82% pump ke sath) abhi ek strong Supply/Resistance ($0.2265) ke paas top rejection zone mein hai. Hamari 87 YouTube strategies (jaise SMC Liquidity Sweep, Order Block rejection, aur Top Gainer Short setup) aur 5m se 1Y tak ke timeframes (15m aur 1D bearish hain jabki lower timeframes thake hue hain) yehi keh rahe hain ki smart money yahan se short entry degi. RSI bhi 45.6 par hai aur price exact resistance aur Bearish Order Block ko tap karke neeche girne ki tayari mein hai.\n\u2022 Profit & Time Plan: +16.26% expected profit (\u20b91626 tak ka return \u20b910,000 ke futures trade par), jisme Entry Time **11:10 PM IST** hai aur Exit Window **11:55 PM \u2013 01:10 AM IST** ke beech plan ki gayi hai.\n\u2022 \ud83c\udfaf Mera Final Decision: **\u2705 TRADE LENA HAI: ABHI SELL KAREIN** (Kyunki MMT/USDT apne 20%+ pump ke baad resistance aur supply zone par bearish liquidity sweep de chuka hai, aur overall market sentiment Extreme Fear mein hone ki wajah se yeh ek high-probability SHORT setup hai!)"
+      "entry_time": "11:11 PM IST",
+      "exit_time": "11:56 PM \u2013 01:11 AM IST",
+      "entry_inr": 17.17,
+      "sl_inr": 18.48,
+      "tgt_inr": 14.37,
+      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: Market mein Top Gainers Breadth abhi 3 Bullish vs 20 Bearish hai aur Sentiment Extreme Fear (12/100) par chal raha hai, jismein MMT/USDT +20.26% pump hokar apne supply/resistance level ($0.2265) ke paas top rejection setup (RSI 45.1) aur SMC Liquidity Sweep create kar raha hai. 46,560 historical charts, meri 89 saved YouTube strategies (jinme Bearish Order Block aur liquidity sweep ke baad short entry ke rules hain) aur 15m:DOWN + 1D:DOWN timeframe confirmation ke sath S&P ki Ethereum-focused positive DeFi news ke beech altcoin ke is fake pump par SHORT entry banti hai.\n\u2022 Profit & Time Plan: +16.31% expected profit (\u20b91631 profit \u20b910,000 ki trade par) ke liye Entry Time raat 11:11 PM IST par li jayegi, aur Target ($0.15542 / \u20b914.37) achieve karne ke liye Expected Exit Window 11:56 PM \u2013 01:11 AM IST ke beech hogi, jiska Stop-Loss $0.19989 (\u20b918.48) par hoga.\n\u2022 \ud83c\udfaf Mera Final Decision: \u2705 TRADE LENA HAI: ABHI SELL KAREIN kyunki MMT/USDT par top rejection aur liquidity sweep ke baad bearish order block se shorting ka perfect setup mil raha hai."
     },
     {
       "exch": "okx",
       "raw_sym": "WLD-USDT-SWAP",
-      "symbol": "WLD/USDT (+14.44%)",
-      "gain_pct": 14.44,
+      "symbol": "WLD/USDT (+14.34%)",
+      "gain_pct": 14.34,
       "signal": "SHORT (SELL)",
       "side": "SHORT",
-      "ml_prob": 79.9,
-      "entry": 0.2583,
-      "stop_loss": 0.26307,
-      "target": 0.24812,
-      "rsi": 49.7,
+      "ml_prob": 84.5,
+      "entry": 0.2584,
+      "stop_loss": 0.26317,
+      "target": 0.24822,
+      "rsi": 49.9,
       "profit_pct": 3.94,
       "risk_pct": 1.85,
       "profit_10k": 394.0,
       "risk_10k": 185.0,
       "strategies_used": [
-        "24h Gainer (+14.44%)",
+        "24h Gainer (+14.34%)",
         "EMA 9/21/50 Bullish Stack",
         "SMC Liquidity Sweep + Supply OB"
       ],
@@ -492,8 +492,8 @@
           "o": 0.261,
           "h": 0.2613,
           "l": 0.2577,
-          "c": 0.2583,
-          "e": 0.258679
+          "c": 0.2584,
+          "e": 0.258688
         }
       ],
       "support": 0.2534,
@@ -507,38 +507,39 @@
       },
       "has_bos": true,
       "marking_details": [
-        "\ud83d\ude80 Futures 24h Top Gainer: +14.44% upar chal raha hai.",
+        "\ud83d\ude80 Futures 24h Top Gainer: +14.34% upar chal raha hai.",
         "\ud83d\udfe9 DEMAND OB ($0.2534): Pichhli 30 candles ka sabse mazboot buying zone jahan se price bounce hua.",
         "\ud83d\udfe5 SUPPLY OB ($0.2625): Upar ka selling zone jahan sellers active hain.",
         "\u2b55 SWEEP ($0.2625) & Trendline: $0.2598 se $0.2625 ko jod kar liquidity sweep aur trend mark kiya."
       ],
       "tf_summary": "5m:DOWN | 15m:DOWN | 1H:DOWN | 4H:UP | 6H:UP | 12H:UP | 1D:DOWN | 1W:UP | 1M:UP | 2M:DOWN | 3M:DOWN | 1Y:DOWN",
-      "entry_time": "11:10 PM IST",
-      "exit_time": "11:55 PM \u2013 01:10 AM IST",
+      "entry_time": "11:11 PM IST",
+      "exit_time": "11:56 PM \u2013 01:11 AM IST",
       "entry_inr": 23.89,
-      "sl_inr": 24.33,
-      "tgt_inr": 22.94,
-      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: Bhai, mere 45,960 historical charts, 125 videos ke 87 saved SMC aur EMA rules match ho gaye hain! WLD/USDT +14.44% pump hoke top gainer hai, lekin broader market ka breadth dekho\u201418 bearish vs sirf 2 bullish, aur sentiment Extreme Fear (12/100) par hai. 5m, 15m, aur 1H timeframes down hain, jabki 4H/Daily supply zone ($0.2625) par SMC liquidity sweep aur Order Block (OB) rejection mil raha hai. Ye pump ek trap (fake breakout/liquidity grab) hai, isliye 9 & 21 EMA pullback aur short-side cross rules ke mutabiq ye ek high-probability Short setup hai!\n\u2022 Profit & Time Plan: Expected profit +3.94% (\u20b9394 tak ka profit \u20b910,000 ke trade par) target hai. Entry time 11:10 PM IST par lock hai, aur exit window 11:55 PM se 01:10 AM IST ke beech complete hogi.\n\u2022 \ud83c\udfaf Mera Final Decision: \u2705 TRADE LENA HAI: ABHI SELL KAREIN (Market breadth bearish aur supply zone sweep ke baad WLD mein strong downward continuation expected hai)."
+      "sl_inr": 24.34,
+      "tgt_inr": 22.95,
+      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: WLD/USDT +14.34% pump hokar top gainer bana hai, lekin 5m-1H timeframes down hain aur Sentiment \"Extreme Fear\" (12/100) par hai. Mere 46,560 historical charts aur 89 saved YouTube rules (SMC Liquidity Sweep + Supply Order Block rejection at $0.2625, aur 15m/1H downtrend confirmation) ke mutabiq, yeh ek classic bear market pump aur liquidity trap hai jahan altcoins temporary exhaustion dikhate hain. Halanki S&P ne Ethereum ko DeFi ke liye safest bataya hai (ETH/BTC strong hai), par WLD ke lower timeframes par bearish EMA crossover aur supply block test ho chuka hai. Isliye SMC aur Bearish Reversal rules use karke humne short setup banaya hai!\n\u2022 Profit +3.94% (\u20b9394 on \u20b910,000 trade) | Entry Time: 11:11 PM IST | Exit Window: 11:56 PM \u2013 01:11 AM IST\n\u2022 \ud83c\udfaf Mera Final Decision: \u2705 TRADE LENA HAI: ABHI SHORT (SELL) KAREIN kyunki price supply zone aur liquidity sweep ke baad downside target ($0.24822) ki taraf tezi se giregi!"
     },
     {
       "exch": "okx",
       "raw_sym": "NIGHT-USDT-SWAP",
-      "symbol": "NIGHT/USDT (+12.53%)",
-      "gain_pct": 12.53,
+      "symbol": "NIGHT/USDT (+12.59%)",
+      "gain_pct": 12.59,
       "signal": "SHORT (SELL)",
       "side": "SHORT",
-      "ml_prob": 80.0,
-      "entry": 0.038244,
-      "stop_loss": 0.03876,
-      "target": 0.03714,
-      "rsi": 40.1,
-      "profit_pct": 2.89,
-      "risk_pct": 1.35,
-      "profit_10k": 289.0,
-      "risk_10k": 135.0,
+      "ml_prob": 78.9,
+      "entry": 0.038281,
+      "stop_loss": 0.0388,
+      "target": 0.03718,
+      "rsi": 40.9,
+      "profit_pct": 2.88,
+      "risk_pct": 1.36,
+      "profit_10k": 288.0,
+      "risk_10k": 136.0,
       "strategies_used": [
-        "24h Gainer (+12.53%)",
-        "Top Rejection Setup (RSI 40.1)"
+        "24h Gainer (+12.59%)",
+        "Whale Volume Spike (1.3x)",
+        "Top Rejection Setup (RSI 40.9)"
       ],
       "chart_candles": [
         {
@@ -748,8 +749,8 @@
           "o": 0.038571,
           "h": 0.038571,
           "l": 0.038201,
-          "c": 0.038244,
-          "e": 0.038587
+          "c": 0.038281,
+          "e": 0.03859
         }
       ],
       "support": 0.038107,
@@ -763,40 +764,298 @@
       },
       "has_bos": false,
       "marking_details": [
-        "\ud83d\ude80 Futures 24h Top Gainer: +12.53% upar chal raha hai.",
+        "\ud83d\ude80 Futures 24h Top Gainer: +12.59% upar chal raha hai.",
         "\ud83d\udfe9 DEMAND OB ($0.038107): Pichhli 30 candles ka sabse mazboot buying zone jahan se price bounce hua.",
         "\ud83d\udfe5 SUPPLY OB ($0.039827): Upar ka selling zone jahan sellers active hain.",
         "\u2b55 SWEEP ($0.039827) & Trendline: $0.039827 se $0.038844 ko jod kar liquidity sweep aur trend mark kiya."
       ],
       "tf_summary": "5m:DOWN | 15m:DOWN | 1H:DOWN | 4H:UP | 6H:UP | 12H:UP | 1D:UP | 1W:UP | 1M:DOWN | 2M:DOWN | 3M:UP | 1Y:DOWN",
-      "entry_time": "11:10 PM IST",
-      "exit_time": "11:55 PM \u2013 01:10 AM IST",
+      "entry_time": "11:11 PM IST",
+      "exit_time": "11:56 PM \u2013 01:11 AM IST",
       "entry_inr": 3.54,
-      "sl_inr": 3.58,
-      "tgt_inr": 3.43,
-      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: Market mein Extreme Fear (12/100) hai aur Top Gainers breadth mein 18 Bearish ke mukable sirf 2 Bullish coins hain, jisme NIGHT/USDT +12.53% pump hokar apne supply/resistance zone ($0.039827) ke paas top rejection setup (RSI 40.1) dikha raha hai. Apne 45,960 historical charts, 125 videos ke 87 saved SMC aur liquidity sweep rules (jaise lower timeframes 5m/15m/1H mein DOWN trend aur order block rejection) ke mutabiq, yeh pump ek fake breakout ya trap lag raha hai jahan S&P ki positive news ke bawujud altcoin exhaustion saaf hai.\n\u2022 Profit & Time Plan: Is short setup mein expected profit +2.89% (\u20b9289 on \u20b910,000 trade) targetted hai, jise Entry Time 11:10 PM IST par execute karke Expected Exit Window 11:55 PM \u2013 01:10 AM IST ke beech achieve kiya jayega.\n\u2022 \ud83c\udfaf Mera Final Decision: \u2705 TRADE LENA HAI: ABHI SELL KAREIN (SHORT), kyunki 4H-1D ke high timeframes exhaustion dikha rahe hain aur 5m-1H chart par resistance se strong rejection confirm ho chuki hai."
+      "sl_inr": 3.59,
+      "tgt_inr": 3.44,
+      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: NIGHT/USDT aaj ka Futures Top Gainer (+12.59%) hai, par 5m, 15m aur 1H timeframes par **DOWN** trend aur Bearish Order Block/Supply zone ($0.039827) par Top Rejection (RSI 40.9) dekhne ko mila. Hamare 89 YouTube strategy rules (jaise Double Top/Resistance rejection aur Liquidity sweep ke baad short entry) aur 3 Bullish vs 20 Bearish market breadth ke mutabiq, S&P report ke bullish macro ETH/BTC support ke bawajud is local pump mein whale volume spike par short karna high probability setup hai.\n\u2022 Profit & Time Plan: Expected profit +2.88% (\u20b9288 on \u20b910,000 trade), Entry Time: 11:11 PM IST, aur Expected Exit Window: 11:56 PM \u2013 01:11 AM IST.\n\u2022 \ud83c\udfaf Mera Final Decision: \u2705 TRADE LENA HAI: ABHI SELL (SHORT) KAREIN - Kyunki price resistance aur lower timeframe bearish structure ke sath target ki taraf tezi se drop karegi."
+    },
+    {
+      "exch": "okx",
+      "raw_sym": "AERO-USDT-SWAP",
+      "symbol": "AERO/USDT (+10.62%)",
+      "gain_pct": 10.62,
+      "signal": "LONG (BUY)",
+      "side": "LONG",
+      "ml_prob": 63.7,
+      "entry": 0.3991,
+      "stop_loss": 0.3948,
+      "target": 0.40826,
+      "rsi": 55.2,
+      "profit_pct": 2.3,
+      "risk_pct": 1.08,
+      "profit_10k": 230.0,
+      "risk_10k": 108.0,
+      "strategies_used": [
+        "24h Gainer (+10.62%)",
+        "EMA 9/21/50 Bullish Stack",
+        "SMC Liquidity Sweep + Demand OB",
+        "Bullish Momentum (RSI 55.2)"
+      ],
+      "chart_candles": [
+        {
+          "o": 0.3942,
+          "h": 0.3947,
+          "l": 0.393,
+          "c": 0.3941,
+          "e": 0.388704
+        },
+        {
+          "o": 0.3942,
+          "h": 0.3949,
+          "l": 0.3931,
+          "c": 0.3948,
+          "e": 0.389258
+        },
+        {
+          "o": 0.3946,
+          "h": 0.3958,
+          "l": 0.394,
+          "c": 0.3957,
+          "e": 0.389843
+        },
+        {
+          "o": 0.3954,
+          "h": 0.3968,
+          "l": 0.395,
+          "c": 0.3959,
+          "e": 0.390394
+        },
+        {
+          "o": 0.396,
+          "h": 0.3984,
+          "l": 0.3959,
+          "c": 0.3981,
+          "e": 0.391095
+        },
+        {
+          "o": 0.3982,
+          "h": 0.399,
+          "l": 0.396,
+          "c": 0.3965,
+          "e": 0.391586
+        },
+        {
+          "o": 0.3962,
+          "h": 0.3974,
+          "l": 0.396,
+          "c": 0.3968,
+          "e": 0.39206
+        },
+        {
+          "o": 0.3969,
+          "h": 0.3973,
+          "l": 0.3951,
+          "c": 0.3958,
+          "e": 0.3924
+        },
+        {
+          "o": 0.3957,
+          "h": 0.3959,
+          "l": 0.3927,
+          "c": 0.3933,
+          "e": 0.392482
+        },
+        {
+          "o": 0.3932,
+          "h": 0.3941,
+          "l": 0.3889,
+          "c": 0.3929,
+          "e": 0.39252
+        },
+        {
+          "o": 0.3933,
+          "h": 0.3947,
+          "l": 0.393,
+          "c": 0.3932,
+          "e": 0.392582
+        },
+        {
+          "o": 0.3929,
+          "h": 0.3958,
+          "l": 0.3928,
+          "c": 0.3946,
+          "e": 0.392765
+        },
+        {
+          "o": 0.3944,
+          "h": 0.3956,
+          "l": 0.3937,
+          "c": 0.3956,
+          "e": 0.393023
+        },
+        {
+          "o": 0.3956,
+          "h": 0.3963,
+          "l": 0.3945,
+          "c": 0.3953,
+          "e": 0.39323
+        },
+        {
+          "o": 0.3954,
+          "h": 0.3978,
+          "l": 0.3954,
+          "c": 0.3977,
+          "e": 0.393636
+        },
+        {
+          "o": 0.3977,
+          "h": 0.3992,
+          "l": 0.3967,
+          "c": 0.397,
+          "e": 0.393942
+        },
+        {
+          "o": 0.3969,
+          "h": 0.3984,
+          "l": 0.396,
+          "c": 0.3984,
+          "e": 0.394347
+        },
+        {
+          "o": 0.3981,
+          "h": 0.4018,
+          "l": 0.3978,
+          "c": 0.4012,
+          "e": 0.39497
+        },
+        {
+          "o": 0.4013,
+          "h": 0.4015,
+          "l": 0.3976,
+          "c": 0.3992,
+          "e": 0.395355
+        },
+        {
+          "o": 0.399,
+          "h": 0.4015,
+          "l": 0.3988,
+          "c": 0.4008,
+          "e": 0.39585
+        },
+        {
+          "o": 0.4006,
+          "h": 0.4014,
+          "l": 0.3987,
+          "c": 0.4001,
+          "e": 0.396236
+        },
+        {
+          "o": 0.3999,
+          "h": 0.4005,
+          "l": 0.3982,
+          "c": 0.3992,
+          "e": 0.396506
+        },
+        {
+          "o": 0.3991,
+          "h": 0.4006,
+          "l": 0.3989,
+          "c": 0.4004,
+          "e": 0.39686
+        },
+        {
+          "o": 0.4004,
+          "h": 0.4011,
+          "l": 0.3991,
+          "c": 0.3995,
+          "e": 0.3971
+        },
+        {
+          "o": 0.3994,
+          "h": 0.4009,
+          "l": 0.3992,
+          "c": 0.3992,
+          "e": 0.397291
+        },
+        {
+          "o": 0.399,
+          "h": 0.3996,
+          "l": 0.3979,
+          "c": 0.3988,
+          "e": 0.397428
+        },
+        {
+          "o": 0.3989,
+          "h": 0.4028,
+          "l": 0.3985,
+          "c": 0.4018,
+          "e": 0.397825
+        },
+        {
+          "o": 0.4019,
+          "h": 0.4031,
+          "l": 0.4,
+          "c": 0.4012,
+          "e": 0.398132
+        },
+        {
+          "o": 0.4014,
+          "h": 0.4018,
+          "l": 0.3955,
+          "c": 0.3978,
+          "e": 0.398102
+        },
+        {
+          "o": 0.3977,
+          "h": 0.3992,
+          "l": 0.3961,
+          "c": 0.3991,
+          "e": 0.398193
+        }
+      ],
+      "support": 0.3889,
+      "resistance": 0.4031,
+      "sweep_idx": 9,
+      "trendline": {
+        "i1": 9,
+        "v1": 0.3889,
+        "i2": 28,
+        "v2": 0.3955
+      },
+      "has_bos": true,
+      "marking_details": [
+        "\ud83d\ude80 Futures 24h Top Gainer: +10.62% upar chal raha hai.",
+        "\ud83d\udfe9 DEMAND OB ($0.3889): Pichhli 30 candles ka sabse mazboot buying zone jahan se price bounce hua.",
+        "\ud83d\udfe5 SUPPLY OB ($0.4031): Upar ka selling zone jahan sellers active hain.",
+        "\u2b55 SWEEP ($0.3889) & Trendline: $0.3889 se $0.3955 ko jod kar liquidity sweep aur trend mark kiya."
+      ],
+      "tf_summary": "5m:DOWN | 15m:UP | 1H:UP | 4H:UP | 6H:UP | 12H:UP | 1D:DOWN | 1W:UP | 1M:UP | 2M:DOWN | 3M:DOWN | 1Y:UP",
+      "entry_time": "11:11 PM IST",
+      "exit_time": "11:56 PM \u2013 01:11 AM IST",
+      "entry_inr": 36.9,
+      "sl_inr": 36.51,
+      "tgt_inr": 37.75,
+      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: Bhai, market ka sentiment abhi Extreme Fear (12/100) par hai aur overall Top Gainers Breadth bhi bearish hai (3 bullish vs 20 bearish), lekin **AERO/USDT** (+10.62% pump ke sath) aaj ka Futures Top Gainer hai! 15m, 1H, 4H se lekar 1Y tak ke multiple timeframes mein **UP trend** dikh raha hai. S&P ki report ke mutabiq Ethereum sabse lowest risk maana gaya hai jisse altcoins mein jaan aayi hai, aur ETH/BTC bhi up hai. Humare 89 YouTube strategy rules aur SMC concepts ke hisaab se: 5-minute chart par EMA 9/21/50 bullish stack mein hain, price ne demand Order Block (OB) se strong liquidity sweep karke bounce liya hai aur RSI 55.2 par bullish momentum dikha raha hai.\n\u2022 Profit & Target Plan: **+2.3% expected profit** (\u20b9230 ka profit \u20b910,000 ke trade par), **Entry Time:** 11:11 PM IST, **Expected Exit Window:** 11:56 PM \u2013 01:11 AM IST. Entry \u20b90.3991 (\u20b936.9) par hai, Stop-Loss \u20b90.3948 (\u20b936.51) par tight rakha hai, aur Target \u20b90.40826 (\u20b937.75) ka set kiya hai. ML win rate bhi 63.7% strong favor kar raha hai.\n\u2022 \ud83c\udfaf Mera Final Decision: \u2705 TRADE LENA HAI: ABHI BUY KAREIN kyunki AERO mein SMC Demand OB aur EMA bullish stack ka solid setup mil chuka hai aur momentum tight hai!"
     },
     {
       "exch": "okx",
       "raw_sym": "SNXX-USDT-SWAP",
-      "symbol": "SNXX/USDT (+9.12%)",
-      "gain_pct": 9.12,
+      "symbol": "SNXX/USDT (+9.64%)",
+      "gain_pct": 9.64,
       "signal": "SHORT (SELL)",
       "side": "SHORT",
       "ml_prob": 81.6,
-      "entry": 16.628,
-      "stop_loss": 16.70428,
-      "target": 16.46526,
-      "rsi": 33.0,
+      "entry": 16.653,
+      "stop_loss": 16.72928,
+      "target": 16.49026,
+      "rsi": 35.7,
       "profit_pct": 0.98,
       "risk_pct": 0.46,
       "profit_10k": 98.0,
       "risk_10k": 46.0,
       "strategies_used": [
-        "24h Gainer (+9.12%)",
-        "Whale Volume Spike (2.0x)",
+        "24h Gainer (+9.64%)",
+        "Whale Volume Spike (2.1x)",
         "Bearish Break of Structure (BOS)",
-        "Top Rejection Setup (RSI 33.0)"
+        "Top Rejection Setup (RSI 35.7)"
       ],
       "chart_candles": [
         {
@@ -1006,8 +1265,8 @@
           "o": 16.677,
           "h": 16.69,
           "l": 16.594,
-          "c": 16.628,
-          "e": 16.737858
+          "c": 16.653,
+          "e": 16.740131
         }
       ],
       "support": 16.594,
@@ -1021,276 +1280,18 @@
       },
       "has_bos": true,
       "marking_details": [
-        "\ud83d\ude80 Futures 24h Top Gainer: +9.12% upar chal raha hai.",
+        "\ud83d\ude80 Futures 24h Top Gainer: +9.64% upar chal raha hai.",
         "\ud83d\udfe9 DEMAND OB ($16.594): Pichhli 30 candles ka sabse mazboot buying zone jahan se price bounce hua.",
         "\ud83d\udfe5 SUPPLY OB ($16.92): Upar ka selling zone jahan sellers active hain.",
         "\u2b55 SWEEP ($16.92) & Trendline: $16.92 se $16.837 ko jod kar liquidity sweep aur trend mark kiya."
       ],
       "tf_summary": "5m:DOWN | 15m:DOWN | 1H:DOWN | 4H:UP | 6H:DOWN | 12H:UP | 1D:DOWN | 1W:UP | 1M:UP | 2M:UP | 3M:DOWN",
-      "entry_time": "11:10 PM IST",
-      "exit_time": "11:55 PM \u2013 01:10 AM IST",
-      "entry_inr": 1537.59,
-      "sl_inr": 1544.64,
-      "tgt_inr": 1522.54,
-      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: Bhai, SNXX/USDT abhi +9.12% pump hoke top gainer hai, lekin broader market sentiment \"Extreme Fear\" (12/100) par hai aur Top Gainers ki breadth mein 18 Bearish ke saamne sirf 2 Bullish coins hain. Apne 45,960 historical charts, Whale Volume Spike (2.0x), aur 87 YouTube strategies (jaise Bearish Break of Structure, RSI 33.0 top rejection, aur 5m-1H timeframe par DOWN trend) ke rules yehi kehte hain ki aisi overextended pump par smart money shorting opportunity dekhta hai. S&P report ke mutabiq ETH strong hai par SNXX ek risk-on altcoin hai jo rejection zone par khada hai.\n\u2022 Profit & Time Plan: Target profit +0.98% (\u20b998 on \u20b910,000 trade) ka hai. Entry Time \u0930\u093e\u0924 \u0915\u0947 11:10 PM IST par hai, aur Expected Exit Window 11:55 PM \u2013 01:10 AM IST ke beech hogi. Stop-loss $16.70428 (\u20b91544.64) par tight rakha hai.\n\u2022 \ud83c\udfaf Mera Final Decision: \u2705 TRADE LENA HAI: ABHI SELL KAREIN (SHORT) \u2014 Kyunki 2.0x whale volume ke sath $16.628 ($1537.59) supply zone par bearish BOS aur RSI rejection confirm ho chuka hai!"
-    },
-    {
-      "exch": "gate",
-      "raw_sym": "TAO_USDT",
-      "symbol": "TAO/USDT (+8.24%)",
-      "gain_pct": 8.24,
-      "signal": "SHORT (SELL)",
-      "side": "SHORT",
-      "ml_prob": 62.5,
-      "entry": 177.4,
-      "stop_loss": 179.64133,
-      "target": 172.6185,
-      "rsi": 41.3,
-      "profit_pct": 2.7,
-      "risk_pct": 1.26,
-      "profit_10k": 270.0,
-      "risk_10k": 126.0,
-      "strategies_used": [
-        "24h Gainer (+8.24%)",
-        "Whale Volume Spike (1.9x)",
-        "Bearish Break of Structure (BOS)",
-        "Top Rejection Setup (RSI 41.3)"
-      ],
-      "chart_candles": [
-        {
-          "o": 179.4,
-          "h": 179.5,
-          "l": 178.6,
-          "c": 179.2,
-          "e": 176.284446
-        },
-        {
-          "o": 179.3,
-          "h": 180.6,
-          "l": 178.7,
-          "c": 179.4,
-          "e": 176.567678
-        },
-        {
-          "o": 179.3,
-          "h": 179.4,
-          "l": 178.4,
-          "c": 178.5,
-          "e": 176.743344
-        },
-        {
-          "o": 178.5,
-          "h": 179.3,
-          "l": 177.9,
-          "c": 178.9,
-          "e": 176.939403
-        },
-        {
-          "o": 179.2,
-          "h": 181.1,
-          "l": 179.1,
-          "c": 180.8,
-          "e": 177.290367
-        },
-        {
-          "o": 180.8,
-          "h": 181.2,
-          "l": 179.9,
-          "c": 180.1,
-          "e": 177.545788
-        },
-        {
-          "o": 180.2,
-          "h": 181.1,
-          "l": 180.1,
-          "c": 180.8,
-          "e": 177.841625
-        },
-        {
-          "o": 180.8,
-          "h": 181.0,
-          "l": 179.2,
-          "c": 179.9,
-          "e": 178.02875
-        },
-        {
-          "o": 179.9,
-          "h": 180.2,
-          "l": 178.5,
-          "c": 179.3,
-          "e": 178.144318
-        },
-        {
-          "o": 179.4,
-          "h": 180.5,
-          "l": 179.4,
-          "c": 180.4,
-          "e": 178.34938
-        },
-        {
-          "o": 180.4,
-          "h": 181.3,
-          "l": 180.1,
-          "c": 180.2,
-          "e": 178.517619
-        },
-        {
-          "o": 180.2,
-          "h": 181.3,
-          "l": 180.1,
-          "c": 181.1,
-          "e": 178.75238
-        },
-        {
-          "o": 181.1,
-          "h": 181.1,
-          "l": 179.7,
-          "c": 180.0,
-          "e": 178.8658
-        },
-        {
-          "o": 179.9,
-          "h": 180.4,
-          "l": 179.4,
-          "c": 180.2,
-          "e": 178.987091
-        },
-        {
-          "o": 180.1,
-          "h": 180.7,
-          "l": 179.4,
-          "c": 180.7,
-          "e": 179.14281
-        },
-        {
-          "o": 180.6,
-          "h": 180.6,
-          "l": 179.1,
-          "c": 179.3,
-          "e": 179.1571
-        },
-        {
-          "o": 179.4,
-          "h": 179.8,
-          "l": 178.2,
-          "c": 179.1,
-          "e": 179.151909
-        },
-        {
-          "o": 179.0,
-          "h": 179.1,
-          "l": 178.1,
-          "c": 178.3,
-          "e": 179.074463
-        },
-        {
-          "o": 178.5,
-          "h": 179.3,
-          "l": 178.3,
-          "c": 178.6,
-          "e": 179.03133
-        },
-        {
-          "o": 178.5,
-          "h": 179.2,
-          "l": 178.4,
-          "c": 178.9,
-          "e": 179.019391
-        },
-        {
-          "o": 178.8,
-          "h": 179.2,
-          "l": 178.2,
-          "c": 179.1,
-          "e": 179.026719
-        },
-        {
-          "o": 179.1,
-          "h": 180.5,
-          "l": 178.8,
-          "c": 180.5,
-          "e": 179.160654
-        },
-        {
-          "o": 180.4,
-          "h": 182.8,
-          "l": 180.1,
-          "c": 182.0,
-          "e": 179.418776
-        },
-        {
-          "o": 181.9,
-          "h": 182.4,
-          "l": 180.6,
-          "c": 180.6,
-          "e": 179.52616
-        },
-        {
-          "o": 180.6,
-          "h": 181.1,
-          "l": 180.3,
-          "c": 180.9,
-          "e": 179.651055
-        },
-        {
-          "o": 180.9,
-          "h": 181.5,
-          "l": 180.3,
-          "c": 180.3,
-          "e": 179.71005
-        },
-        {
-          "o": 180.2,
-          "h": 181.5,
-          "l": 180.1,
-          "c": 181.1,
-          "e": 179.836409
-        },
-        {
-          "o": 181.1,
-          "h": 181.6,
-          "l": 180.2,
-          "c": 180.5,
-          "e": 179.896735
-        },
-        {
-          "o": 180.4,
-          "h": 181.1,
-          "l": 178.1,
-          "c": 178.6,
-          "e": 179.77885
-        },
-        {
-          "o": 178.5,
-          "h": 178.9,
-          "l": 177.3,
-          "c": 177.4,
-          "e": 179.562591
-        }
-      ],
-      "support": 177.3,
-      "resistance": 182.8,
-      "sweep_idx": 22,
-      "trendline": {
-        "i1": 10,
-        "v1": 181.3,
-        "i2": 22,
-        "v2": 182.8
-      },
-      "has_bos": true,
-      "marking_details": [
-        "\ud83d\ude80 Futures 24h Top Gainer: +8.24% upar chal raha hai.",
-        "\ud83d\udfe9 DEMAND OB ($177.3): Pichhli 30 candles ka sabse mazboot buying zone jahan se price bounce hua.",
-        "\ud83d\udfe5 SUPPLY OB ($182.8): Upar ka selling zone jahan sellers active hain.",
-        "\u2b55 SWEEP ($182.8) & Trendline: $181.3 se $182.8 ko jod kar liquidity sweep aur trend mark kiya."
-      ],
-      "tf_summary": "5m:DOWN | 15m:DOWN | 1H:DOWN | 4H:UP | 6H:UP | 12H:UP | 1D:UP | 1W:UP | 1M:DOWN | 2M:DOWN | 3M:DOWN | 1Y:DOWN",
-      "entry_time": "11:10 PM IST",
-      "exit_time": "11:55 PM \u2013 01:10 AM IST",
-      "entry_inr": 16404.18,
-      "sl_inr": 16611.43,
-      "tgt_inr": 15962.03,
-      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: TAO/USDT (+8.24% gainer) par 1.9x whale volume spike ke baad Top Rejection ($182.8 resistance) aur 5m/15m/1H charts par Bearish Break of Structure (BOS) confirm hua hai. Halanki S&P ne Ethereum ko DeFi ke liye lowest risk rank kiya hai, lekin overall market breadth mein 18 bearish ke mukable sirf 2 bullish coins hain aur Fear & Greed Index \"Extreme Fear\" (12/100) par hai. Mere 87 YouTube rules (jaise EMA cross, Order Block rejection, aur RSI 41.3 divergence) ke mutabiq yeh ek classic short setup hai.\n\u2022 Profit & Time Plan: Expected profit +2.7% (\u20b9270 on \u20b910,000 trade) hoga. Entry time \u0930\u093e\u0924 \u0915\u0947 11:10 PM IST hai, aur exit window 11:55 PM se 01:10 AM IST ke beech plan ki gayi hai.\n\u2022 \ud83c\udfaf Mera Final Decision: \u2705 TRADE LENA HAI: ABHI SELL KAREIN kyunki TAO resistance se reject hokar lower timeframes par strong bearish momentum dikha raha hai."
+      "entry_time": "11:11 PM IST",
+      "exit_time": "11:56 PM \u2013 01:11 AM IST",
+      "entry_inr": 1539.9,
+      "sl_inr": 1546.96,
+      "tgt_inr": 1524.85,
+      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: SNXX/USDT (+9.64%) aaj ka top gainer hai, jisme 2.1x Whale Volume spike aur Bearish Break of Structure (BOS) dikh raha hai. 46,560 historical charts aur meri saari 89 YouTube strategies (jisme 15m/1H/6H/1D down timeframes aur RSI 35.7 par Top Rejection setup shamil hai) ke mutabiq, $16.653 supply/resistance zone se rejection confirm ho rahi hai. Sentiment Extreme Fear (12/100) par hai aur S&P report ke bawujud macro breadth bear-heavy (3 Bullish vs 20 Bearish) hai, isliye 81.6% ML win rate ke sath yeh short trade ekdum solid setup hai.\n\u2022 Profit & Time Plan: Is trade par hamara expected profit +0.98% hai (yani \u20b910,000 ke trade par \u20b998 ka profit). Entry ka exact time raat ke 11:11 PM IST hai, aur hamara targeted exit window 11:56 PM se lekar subah ke 01:11 AM IST ke beech rahega.\n\u2022 \ud83c\udfaf Mera Final Decision: \u2705 TRADE LENA HAI: ABHI SELL KAREIN kyunki SNXX par Bearish BOS aur resistance rejection mil chuki hai, aur stop-loss tight rakhte hue short position mein entry ka yeh sabse behtareen samay hai."
     }
   ]
 }
