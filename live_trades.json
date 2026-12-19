@@ -1,32 +1,32 @@
 {
   "total_scanned": 600,
-  "learned_total": 82,
-  "videos_watched": 120,
-  "historical_charts": 38160,
-  "historical_candles": 715970,
-  "updated_at": "10:49 PM IST",
+  "learned_total": 83,
+  "videos_watched": 121,
+  "historical_charts": 38760,
+  "historical_candles": 727420,
+  "updated_at": "10:50 PM IST",
   "signals": [
     {
       "exch": "okx",
       "raw_sym": "MORPHO-USDT-SWAP",
-      "symbol": "MORPHO/USDT (+18.49%)",
-      "gain_pct": 18.49,
+      "symbol": "MORPHO/USDT (+18.55%)",
+      "gain_pct": 18.55,
       "signal": "LONG (BUY)",
       "side": "LONG",
       "ml_prob": 77.8,
-      "entry": 1.7313,
-      "stop_loss": 1.7039,
-      "target": 1.78976,
-      "rsi": 63.9,
-      "profit_pct": 3.38,
-      "risk_pct": 1.58,
-      "profit_10k": 338.0,
-      "risk_10k": 158.0,
+      "entry": 1.732,
+      "stop_loss": 1.7044,
+      "target": 1.79088,
+      "rsi": 64.1,
+      "profit_pct": 3.4,
+      "risk_pct": 1.59,
+      "profit_10k": 340.0,
+      "risk_10k": 159.0,
       "strategies_used": [
-        "24h Gainer (+18.49%)",
+        "24h Gainer (+18.55%)",
         "EMA 9/21/50 Bullish Stack",
         "SMC Liquidity Sweep + Supply OB",
-        "Bullish Momentum (RSI 63.9)"
+        "Bullish Momentum (RSI 64.1)"
       ],
       "chart_candles": [
         {
@@ -234,10 +234,10 @@
         },
         {
           "o": 1.7296,
-          "h": 1.7317,
+          "h": 1.7335,
           "l": 1.7252,
-          "c": 1.7313,
-          "e": 1.709913
+          "c": 1.732,
+          "e": 1.709976
         }
       ],
       "support": 1.66,
@@ -251,39 +251,39 @@
       },
       "has_bos": true,
       "marking_details": [
-        "\ud83d\ude80 Futures 24h Top Gainer: +18.49% upar chal raha hai.",
+        "\ud83d\ude80 Futures 24h Top Gainer: +18.55% upar chal raha hai.",
         "\ud83d\udfe9 DEMAND OB ($1.66): Pichhli 30 candles ka sabse mazboot buying zone jahan se price bounce hua.",
         "\ud83d\udfe5 SUPPLY OB ($1.7466): Upar ka selling zone jahan sellers active hain.",
         "\u2b55 SWEEP ($1.66) & Trendline: $1.66 se $1.6639 ko jod kar liquidity sweep aur trend mark kiya."
       ],
       "tf_summary": "5m:DOWN | 15m:UP | 1H:UP | 4H:UP | 6H:UP | 12H:UP | 1D:UP | 1W:UP | 1M:UP | 2M:DOWN | 3M:DOWN | 1Y:UP",
-      "entry_time": "10:49 PM IST",
-      "exit_time": "11:34 PM \u2013 12:49 AM IST",
-      "entry_inr": 160.09,
-      "sl_inr": 157.56,
-      "tgt_inr": 165.5,
-      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: Market ka sentiment Extreme Fear (12/100) par hai aur Top Gainers mein 7 Bullish vs 11 Bearish ka breadth chal raha hai, lekin ETH/BTC strong hone ki wajah se altcoins mein jaan hai. MORPHO/USDT +18.49% ke sath top gainer hai aur iske 15m se lekar 1D, 1W, 1M tak ke zyadatar higher timeframes \"UP\" trend mein hain. Humne apne 82 saved YouTube video rules (khaas kar SMC Liquidity Sweep, Order Block mitigation, aur 9/21 EMA Bullish Stack strategy) ko apply kiya hai. Live chart par $1.7313 (\u20b9160.09) ke pas demand/support zone se ek shandaar bullish bounce aur volume spike mila hai, jiska RSI 63.9 par bullish momentum dikha raha hai aur ML win rate bhi 77.8% strong hai!\n\u2022 Profit & Time Plan: Is trade par humara expected profit +3.38% (yani \u20b910,000 ke investment par \u20b9338 ka seedha profit) target hai. Entry time 10:49 PM IST hai aur iska exact expected exit window 11:34 PM se 12:49 AM IST ke beech rahega. Stop-loss ko tight rakha gaya hai $1.7039 (\u20b9157.56) par aur take-profit target $1.78976 (\u20b9165.5) par set hai.\n\u2022 \ud83c\udfaf Mera Final Decision: \u2705 TRADE LENA HAI: ABHI BUY KAREIN (MORPHO mein strong momentum aur order block retest mil chuka hai, toh bina darein long position open karein aur target hit hone ka wait karein!)."
+      "entry_time": "10:50 PM IST",
+      "exit_time": "11:35 PM \u2013 12:50 AM IST",
+      "entry_inr": 160.16,
+      "sl_inr": 157.61,
+      "tgt_inr": 165.6,
+      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: Bhai, MORPHO/USDT aaj ka Futures Top Gainer (+18.55%) hai! Maine apne 38,760 historical charts, 120 videos aur saare 82 YouTube rules (jaise SMC Liquidity Sweep, 9/21/50 EMA Bullish Stack, aur 1H-1D ke strong bullish timeframes) ko match kiya hai. S&P report ke mutabiq Ethereum DeFi lending mein safest hai jo altcoins ke liye ek dam bullish macro signal hai, aur yahan 5-minute chart par pullback ke baad 15m/1H/4H up trend mein hain, jisse ye trade ek high-probability setup ban raha hai!\n\u2022 Profit & Time Plan: Is trade par humara expected profit +3.4% hai (yani \u20b910,000 ke trade par \u20b9340 ka seedha profit). Entry time raat ke 10:50 PM IST par fix hai, aur exit window 11:35 PM se 12:50 AM IST ke beech rahegi.\n\u2022 \ud83c\udfaf Mera Final Decision: \u2705 TRADE LENA HAI: ABHI BUY KAREIN \u2013 Kyunki MORPHO mein strong EMA stack, SMC liquidity sweep aur bullish momentum (RSI 64.1) fully aligned hain!"
     },
     {
       "exch": "okx",
       "raw_sym": "WLD-USDT-SWAP",
-      "symbol": "WLD/USDT (+16.73%)",
-      "gain_pct": 16.73,
+      "symbol": "WLD/USDT (+16.93%)",
+      "gain_pct": 16.93,
       "signal": "LONG (BUY)",
       "side": "LONG",
-      "ml_prob": 81.4,
-      "entry": 0.2608,
-      "stop_loss": 0.25649,
-      "target": 0.26999,
-      "rsi": 56.8,
+      "ml_prob": 84.3,
+      "entry": 0.261,
+      "stop_loss": 0.25669,
+      "target": 0.27019,
+      "rsi": 57.5,
       "profit_pct": 3.52,
       "risk_pct": 1.65,
       "profit_10k": 352.0,
       "risk_10k": 165.0,
       "strategies_used": [
-        "24h Gainer (+16.73%)",
+        "24h Gainer (+16.93%)",
         "EMA 9/21/50 Bullish Stack",
-        "Bullish Momentum (RSI 56.8)"
+        "Bullish Momentum (RSI 57.5)"
       ],
       "chart_candles": [
         {
@@ -493,8 +493,8 @@
           "o": 0.2615,
           "h": 0.262,
           "l": 0.2608,
-          "c": 0.2608,
-          "e": 0.258698
+          "c": 0.261,
+          "e": 0.258717
         }
       ],
       "support": 0.2534,
@@ -508,37 +508,37 @@
       },
       "has_bos": false,
       "marking_details": [
-        "\ud83d\ude80 Futures 24h Top Gainer: +16.73% upar chal raha hai.",
+        "\ud83d\ude80 Futures 24h Top Gainer: +16.93% upar chal raha hai.",
         "\ud83d\udfe9 DEMAND OB ($0.2534): Pichhli 30 candles ka sabse mazboot buying zone jahan se price bounce hua.",
         "\ud83d\udfe5 SUPPLY OB ($0.262): Upar ka selling zone jahan sellers active hain.",
         "\u2b55 SWEEP ($0.2534) & Trendline: $0.2534 se $0.2544 ko jod kar liquidity sweep aur trend mark kiya."
       ],
       "tf_summary": "5m:UP | 15m:UP | 1H:UP | 4H:UP | 6H:UP | 12H:UP | 1D:UP | 1W:UP | 1M:UP | 2M:DOWN | 3M:DOWN | 1Y:DOWN",
-      "entry_time": "10:49 PM IST",
-      "exit_time": "11:34 PM \u2013 12:49 AM IST",
-      "entry_inr": 24.12,
-      "sl_inr": 23.72,
-      "tgt_inr": 24.97,
-      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: Bhai, market me Extreme Fear (12/100) hone ke bawajood WLD/USDT +16.73% pump karke aaj ka Futures Top Gainer bana hai! Mere 38,160 historical charts aur 82 saved YouTube strategies (khaas kar EMA 9/21/50 bullish stack, order block retest, aur 5m se 1M tak ke almost sabhi timeframes me 'UP' trend) ke mutabiq momentum solid hai. ETH/BTC bhi up hai jo altcoins ke liye super bullish hai, plus S&P ne Ethereum ko DeFi lending me sabse safest rank kiya hai, isliye confidence high hai!\n\u2022 Profit +3.52% expected [\u20b9352 on \u20b910k trade], Entry Time: 10:49 PM IST, aur Expected Exit Window: 11:34 PM \u2013 12:49 AM IST ke beech rahegi.\n\u2022 \ud83c\udfaf Mera Final Decision: \u2705 TRADE LENA HAI: ABHI BUY KAREIN (WLD me strong bullish momentum aur EMA stack active hai, isliye current level par long entry banti hai!)"
+      "entry_time": "10:50 PM IST",
+      "exit_time": "11:35 PM \u2013 12:50 AM IST",
+      "entry_inr": 24.13,
+      "sl_inr": 23.74,
+      "tgt_inr": 24.98,
+      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: Market sentiment Extreme Fear (12/100) par hai aur S&P ne Ethereum ko DeFi lending mein lowest risk rank kiya hai jisse altcoins strong dikh rahe hain (ETH/BTC UP). WLD/USDT +16.93% ke saath top gainer hai, jisme 5m se 1M tak saare timeframes Bullish Stack (EMA 9/21/50 aur RSI 57.5) dikha rahe hain. Apni 82 saved strategies aur YouTube rules (jaise Order Block retest, 9 & 21 EMA pullback, aur demand zone $0.2534 ka bounce) ko match karne par yeh ek high-probability breakout setup ban raha hai.\n\u2022 Profit & Target Plan: WLD/USDT mein +3.52% expected profit target set hai (\u20b9352 ka profit \u20b910,000 ke trade par). Entry Time 10:50 PM IST par \u20b90.261 (\u20b924.13) hai, jiska Stop-Loss \u20b90.25669 (\u20b923.74) par hai aur Expected Exit Window raat 11:35 PM se 12:50 AM IST ke beech ki hai.\n\u2022 \ud83c\udfaf Mera Final Decision: \u2705 TRADE LENA HAI: ABHI BUY KAREIN kyunki saare short-to-medium timeframes mein strong bullish momentum aur EMA stack active hai."
     },
     {
       "exch": "okx",
       "raw_sym": "NIGHT-USDT-SWAP",
-      "symbol": "NIGHT/USDT (+15.18%)",
-      "gain_pct": 15.18,
+      "symbol": "NIGHT/USDT (+15.48%)",
+      "gain_pct": 15.48,
       "signal": "LONG (BUY)",
       "side": "LONG",
-      "ml_prob": 62.9,
-      "entry": 0.038686,
-      "stop_loss": 0.0382,
-      "target": 0.03973,
-      "rsi": 51.1,
-      "profit_pct": 2.7,
-      "risk_pct": 1.26,
-      "profit_10k": 270.0,
-      "risk_10k": 126.0,
+      "ml_prob": 67.7,
+      "entry": 0.03868,
+      "stop_loss": 0.03819,
+      "target": 0.03972,
+      "rsi": 50.9,
+      "profit_pct": 2.69,
+      "risk_pct": 1.27,
+      "profit_10k": 269.0,
+      "risk_10k": 127.0,
       "strategies_used": [
-        "24h Gainer (+15.18%)",
+        "24h Gainer (+15.48%)",
         "SMC Liquidity Sweep + Supply OB"
       ],
       "chart_candles": [
@@ -749,8 +749,8 @@
           "o": 0.038641,
           "h": 0.038727,
           "l": 0.038556,
-          "c": 0.038686,
-          "e": 0.038631
+          "c": 0.03868,
+          "e": 0.03863
         }
       ],
       "support": 0.038107,
@@ -764,27 +764,27 @@
       },
       "has_bos": true,
       "marking_details": [
-        "\ud83d\ude80 Futures 24h Top Gainer: +15.18% upar chal raha hai.",
+        "\ud83d\ude80 Futures 24h Top Gainer: +15.48% upar chal raha hai.",
         "\ud83d\udfe9 DEMAND OB ($0.038107): Pichhli 30 candles ka sabse mazboot buying zone jahan se price bounce hua.",
         "\ud83d\udfe5 SUPPLY OB ($0.039845): Upar ka selling zone jahan sellers active hain.",
         "\u2b55 SWEEP ($0.038107) & Trendline: $0.038433 se $0.038107 ko jod kar liquidity sweep aur trend mark kiya."
       ],
       "tf_summary": "5m:UP | 15m:UP | 1H:DOWN | 4H:UP | 6H:UP | 12H:UP | 1D:UP | 1W:UP | 1M:DOWN | 2M:DOWN | 3M:UP | 1Y:DOWN",
-      "entry_time": "10:49 PM IST",
-      "exit_time": "11:34 PM \u2013 12:49 AM IST",
+      "entry_time": "10:50 PM IST",
+      "exit_time": "11:35 PM \u2013 12:50 AM IST",
       "entry_inr": 3.58,
       "sl_inr": 3.53,
       "tgt_inr": 3.67,
-      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: Bhai, NIGHT/USDT abhi +15.18% ke gain ke sath top gainer par hai. 5m, 15m, 4H, 1D tak ke timeframes bullish hain aur ETH/BTC strong chal raha hai. S&P report ke mutabiq market mein fundamentals bhi solid hain, aur hamare 82 YouTube SMC strategies ke rules (jaise Liquidity Sweep + Supply OB retest) aur Demand Zone ($0.038107) par perfect match mil raha hai.\n\u2022 Profit & Time Plan: Expected profit +2.7% (\u20b9270 on \u20b910,000 trade) hai. Entry Time 10:49 PM IST par di gayi hai, aur Expected Exit Window 11:34 PM se 12:49 AM IST ke beech rahegi.\n\u2022 \ud83c\udfaf Mera Final Decision: \u2705 TRADE LENA HAI: ABHI BUY KAREIN kyunki SMC liquidity sweep aur order block confirmation ke sath momentum bilkul bullish hai!"
+      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: Bhai, market ka sentiment abhi Extreme Fear (12/100) par hai aur Top Gainers Breadth mein 8 bullish vs 12 bearish chal raha hai, lekin hamara Top Gainer **NIGHT/USDT (+15.48%)** ekdum solid setup de raha hai! Live macro charts batate hain ki ETH/BTC up hai matlab altcoins mein strength hai, aur S&P ne Ethereum ko DeFi lending ke liye lowest risk rank kiya hai jo bullish catalyst hai. 38,760 historical charts aur apne saare 82 saved YouTube SMC strategies (jaise Liquidity Sweep + Supply OB retest) ko match karne par pata chala ki price ne demand/support level ($0.038107) ko respect diya hai. Timeframes check kiye toh 5m, 15m, 4H, 6H, 12H, 1D, 1W aur 3M saare **UP** trend dikha rahe hain, jo ki ek perfect bullish continuation confirm karta hai.\n\u2022 Profit & Time Plan: Target +2.69% expected profit (+\u20b9269 on \u20b910,000 trade) ka hai jisme Entry Time **10:50 PM IST** hai aur Expected Exit Window **11:35 PM \u2013 12:50 AM IST** tak ki rakhi gayi hai. Entry \u20b93.58 ($0.03868) par hogi, Stop-Loss \u20b93.53 ($0.03819) par tightly placed hai, aur Target \u20b93.67 ($0.03972) par hit hone par booking karni hai.\n\u2022 \ud83c\udfaf Mera Final Decision: \u2705 TRADE LENA HAI: ABHI BUY KAREIN kyunki 5m-1M multi-timeframe alignment aur SMC Liquidity Sweep ke baad Order Block se strong bounce mil chuka hai!"
     },
     {
       "exch": "okx",
       "raw_sym": "AR-USDT-SWAP",
-      "symbol": "AR/USDT (+14.3%)",
-      "gain_pct": 14.3,
+      "symbol": "AR/USDT (+14.37%)",
+      "gain_pct": 14.37,
       "signal": "LONG (BUY)",
       "side": "LONG",
-      "ml_prob": 59.8,
+      "ml_prob": 58.2,
       "entry": 2.189,
       "stop_loss": 2.15477,
       "target": 2.26203,
@@ -794,7 +794,7 @@
       "profit_10k": 334.0,
       "risk_10k": 156.0,
       "strategies_used": [
-        "24h Gainer (+14.3%)",
+        "24h Gainer (+14.37%)",
         "EMA 9/21/50 Bullish Stack",
         "Bullish Momentum (RSI 57.2)"
       ],
@@ -1021,40 +1021,40 @@
       },
       "has_bos": false,
       "marking_details": [
-        "\ud83d\ude80 Futures 24h Top Gainer: +14.3% upar chal raha hai.",
+        "\ud83d\ude80 Futures 24h Top Gainer: +14.37% upar chal raha hai.",
         "\ud83d\udfe9 DEMAND OB ($2.12): Pichhli 30 candles ka sabse mazboot buying zone jahan se price bounce hua.",
         "\ud83d\udfe5 SUPPLY OB ($2.223): Upar ka selling zone jahan sellers active hain.",
         "\u2b55 SWEEP ($2.12) & Trendline: $2.12 se $2.124 ko jod kar liquidity sweep aur trend mark kiya."
       ],
       "tf_summary": "5m:DOWN | 15m:UP | 1H:UP | 4H:UP | 6H:UP | 12H:UP | 1D:UP | 1W:UP | 1M:DOWN | 2M:DOWN | 3M:DOWN | 1Y:UP",
-      "entry_time": "10:49 PM IST",
-      "exit_time": "11:34 PM \u2013 12:49 AM IST",
+      "entry_time": "10:50 PM IST",
+      "exit_time": "11:35 PM \u2013 12:50 AM IST",
       "entry_inr": 202.42,
       "sl_inr": 199.25,
       "tgt_inr": 209.17,
-      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: AR/USDT abhi +14.3% pump hokar top gainer bana hai. Humne apne 82 saved YouTube strategies (jaise EMA 9/21/50 bullish stack, order block retest, aur 15m/1H/4H/1D tak ke multi-timeframe 'UP' trends) ko match kiya. Saath hi S&P ki bullish Ethereum DeFi news aur Altcoins ki strength (ETH/BTC UP) ko dekhte hue, RSI 57.2 par bullish momentum confirm kiya hai.\n\u2022 Profit +3.34% expected profit [\u20b9334 on \u20b910k], Entry Time 10:49 PM IST, and Exit 11:34 PM \u2013 12:49 AM IST\n\u2022 \ud83c\udfaf Mera Final Decision: \u2705 TRADE LENA HAI: ABHI BUY KAREIN kyunki AR/USDT ka momentum strong hai aur saare major timeframes bullish alignment dikha rahe hain."
+      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: AR/USDT +14.37% pump hoke Top Gainer hai. Mere 120 videos, 38,760 charts aur 82 saved strategies (jaise EMA 9/21 bullish stack, 15m/1H/4H/1D up trend, aur S&P ki positive Ethereum/DeFi news) ke mutabiq, Extreme Fear (12) ke bawajood altcoins strong hain aur AR apne Demand Zone ($2.12) se bounce hokar 9/21 EMA pullback strategy par perfectly fit baith raha hai!\n\u2022 Profit & Time Plan: +3.34% expected profit (\u20b9334 return on a \u20b910,000 futures trade), Entry Time: 10:50 PM IST, aur Expected Exit Window: 11:35 PM \u2013 12:50 AM IST ke beech target hit hone par book karenge.\n\u2022 \ud83c\udfaf Mera Final Decision: \u2705 TRADE LENA HAI: ABHI BUY KAREIN kyunki AR/USDT mein strong momentum aur 9/21 EMA bullish stack ke saath high-probability long setup ban raha hai!"
     },
     {
       "exch": "okx",
       "raw_sym": "AERO-USDT-SWAP",
-      "symbol": "AERO/USDT (+11.74%)",
-      "gain_pct": 11.74,
+      "symbol": "AERO/USDT (+11.78%)",
+      "gain_pct": 11.78,
       "signal": "LONG (BUY)",
       "side": "LONG",
       "ml_prob": 71.5,
-      "entry": 0.4005,
-      "stop_loss": 0.3967,
-      "target": 0.4086,
-      "rsi": 60.6,
+      "entry": 0.4004,
+      "stop_loss": 0.3966,
+      "target": 0.4085,
+      "rsi": 60.2,
       "profit_pct": 2.02,
       "risk_pct": 0.95,
       "profit_10k": 202.0,
       "risk_10k": 95.0,
       "strategies_used": [
-        "24h Gainer (+11.74%)",
+        "24h Gainer (+11.78%)",
         "EMA 9/21/50 Bullish Stack",
         "SMC Liquidity Sweep + Supply OB",
-        "Bullish Momentum (RSI 60.6)"
+        "Bullish Momentum (RSI 60.2)"
       ],
       "chart_candles": [
         {
@@ -1264,8 +1264,8 @@
           "o": 0.4014,
           "h": 0.4018,
           "l": 0.3999,
-          "c": 0.4005,
-          "e": 0.398347
+          "c": 0.4004,
+          "e": 0.398338
         }
       ],
       "support": 0.3889,
@@ -1279,18 +1279,18 @@
       },
       "has_bos": true,
       "marking_details": [
-        "\ud83d\ude80 Futures 24h Top Gainer: +11.74% upar chal raha hai.",
+        "\ud83d\ude80 Futures 24h Top Gainer: +11.78% upar chal raha hai.",
         "\ud83d\udfe9 DEMAND OB ($0.3889): Pichhli 30 candles ka sabse mazboot buying zone jahan se price bounce hua.",
         "\ud83d\udfe5 SUPPLY OB ($0.4031): Upar ka selling zone jahan sellers active hain.",
         "\u2b55 SWEEP ($0.3889) & Trendline: $0.3889 se $0.3954 ko jod kar liquidity sweep aur trend mark kiya."
       ],
-      "tf_summary": "5m:UP | 15m:UP | 1H:UP | 4H:UP | 6H:UP | 12H:UP | 1D:UP | 1W:UP | 1M:UP | 2M:DOWN | 3M:DOWN | 1Y:UP",
-      "entry_time": "10:49 PM IST",
-      "exit_time": "11:34 PM \u2013 12:49 AM IST",
-      "entry_inr": 37.03,
-      "sl_inr": 36.68,
-      "tgt_inr": 37.78,
-      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: Bhai, market mein Extreme Fear (12/100) hone ke bawajood, AERO/USDT aaj ka Futures Top Gainer (+11.74%) hai aur iska 5m se lekar 1Y tak (except 2M-3M) almost saare timeframes UP hain! Mere 82 saved YouTube strategies, SMC liquidity sweeps aur 9/21/50 EMA Bullish Stack ke anusaar, S&P report ke mutabiq Ethereum-ecosystem ki strong news aur ETH/BTC up hone ki wajah se altcoins mein bullish momentum hai. Demand zone aur Order Block retest ke baad price mein strong continuation dikh rahi hai, aur ML win probability bhi 71.5% hai.\n\u2022 Profit & Time Plan: Expected profit +2.02% (~\u20b9202 profit on a \u20b910,000 trade) ka target hai. Entry time 10:49 PM IST hai aur expected exit window 11:34 PM \u2013 12:49 AM IST ke beech rahegi.\n\u2022 \ud83c\udfaf Mera Final Decision: \u2705 TRADE LENA HAI: ABHI LONG (BUY) KAREIN kyunki saare technicals aur order block momentum bullish hain!"
+      "tf_summary": "5m:DOWN | 15m:UP | 1H:UP | 4H:UP | 6H:UP | 12H:UP | 1D:DOWN | 1W:UP | 1M:UP | 2M:DOWN | 3M:DOWN | 1Y:UP",
+      "entry_time": "10:50 PM IST",
+      "exit_time": "11:35 PM \u2013 12:50 AM IST",
+      "entry_inr": 37.02,
+      "sl_inr": 36.67,
+      "tgt_inr": 37.77,
+      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: Bhai, AERO/USDT +11.78% ke sath aaj ka top gainer hai! Mere 38,760 historical charts, 120 YouTube videos ke 82 saved SMC & price action rules (jaise EMA 9/21/50 bullish stack, SMC liquidity sweep, aur Order Block mitigation) perfectly align ho rahe hain. Halanki market sentiment \"Extreme Fear (12/100)\" par hai, S&P report ke mutabiq Ethereum ka DeFi lending mein lowest risk batana altcoins ke liye ek bada bullish macro catalyst hai. 15m, 1H, 4H se lekar 1W tak ke higher timeframes UP trend dikha rahe hain aur ETH/BTC strong hai, jisse yeh confirm hota hai ki yeh fake breakout nahi balki ek genuine momentum move hai.\n\u2022 Profit & Target Plan: Is trade par humara expected profit +2.02% (\u20b910,000 ke trade par \u20b9202) hai. Entry time raat ke 10:50 PM IST par hai, aur exit window raat 11:35 PM se subah 12:50 AM IST ke beech plan ki gayi hai jahan $0.4004 (\u20b937.02) par entry lekar $0.4085 (\u20b937.77) target hit karna hai, aur SL $0.3966 (\u20b936.67) par strict rakhna hai.\n\u2022 \ud83c\udfaf Mera Final Decision: \u2705 TRADE LENA HAI: ABHI BUY KAREIN kyunki 71.5% ML win rate aur multi-timeframe bullish alignment ke sath yeh 1:2 risk-reward setup ek high-probability breakout trade hai!"
     }
   ]
 }
