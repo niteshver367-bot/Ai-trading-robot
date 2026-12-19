@@ -18,7 +18,7 @@ from sklearn.ensemble import RandomForestClassifier
 from google import genai
 from google.genai import types
 
-app = FastAPI(title="CoinSwitch Futures Gainers Pro-Chart AI Robot")
+app = FastAPI(title="100% Dynamic CoinSwitch Gainers Pro-Chart AI Robot")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "")
@@ -40,7 +40,8 @@ SEARCH_TOPICS = [
     "smart+money+concept+crypto+trading+strategy",
     "price+action+breakout+trading+crypto+hindi",
     "5+minute+15+minute+scalping+strategy+crypto",
-    "bitcoin+dominance+altseason+trading+strategy"
+    "bitcoin+dominance+altseason+trading+strategy",
+    "order+block+liquidity+sweep+trading+hindi"
 ]
 
 DEFAULT_STRATEGIES = [
@@ -65,7 +66,7 @@ def gh_read_json(filename, default_val):
         pass
     return default_val
 
-def gh_write_json(filename, data_obj, commit_msg="24/7 Futures Gainers AI update"):
+def gh_write_json(filename, data_obj, commit_msg="24/7 Dynamic AI update"):
     if not GH_TOKEN:
         return
     try:
@@ -125,6 +126,7 @@ def auto_discover_youtube_videos():
     except Exception:
         pass
 
+# Unlimited Dynamic Video Learning (Sabhi strategies save hongi, koi 40 ki limit nahi!)
 def worker_youtube_24x7():
     global LEARNED_STRATEGIES, QUEUE_DATA, ROBOT_STATS
     time.sleep(10)
@@ -155,9 +157,7 @@ def worker_youtube_24x7():
                 summary = response.text.strip()
                 if summary and summary not in LEARNED_STRATEGIES:
                     LEARNED_STRATEGIES.append(summary)
-                    if len(LEARNED_STRATEGIES) > 40:
-                        LEARNED_STRATEGIES = LEARNED_STRATEGIES[-40:]
-                    gh_write_json(MEMORY_FILE, LEARNED_STRATEGIES, "24/7 AI learned strategy")
+                    gh_write_json(MEMORY_FILE, LEARNED_STRATEGIES, f"Saved strategy #{len(LEARNED_STRATEGIES)}")
                 done.append(vid_url)
                 pending.pop(0)
                 QUEUE_DATA = {"pending": pending, "done": done}
@@ -218,12 +218,10 @@ def read_all_crypto_macro_charts_and_news():
 
     return " || ".join(macro_notes) if macro_notes else "Global Crypto Charts Normal"
 
-# Saare USDT Futures TOP GAINERS (Jaise MMT, INIT, VELO, WLD, MORPHO, TRUST) Nikalna
 def fetch_coinswitch_gainers():
     gainers = []
     seen = set()
 
-    # 1. OKX USDT Perpetual Futures Top Gainers
     try:
         u_okx = "".join(["https://", "www.", "okx.com", "/api/v5/market/tickers?instType=SWAP"])
         data = requests.get(u_okx, timeout=5).json().get("data", [])
@@ -238,13 +236,12 @@ def fetch_coinswitch_gainers():
             vol_usdt = float(d.get('volCcy24h', 0))
             if open_24h > 0 and vol_usdt > 500000:
                 pct_chg = ((last_p - open_24h) / open_24h) * 100
-                if pct_chg >= 2.0:  # Top Gainers (+2% se upar)
+                if pct_chg >= 2.0:
                     seen.add(base)
                     gainers.append(("okx", d['instId'], base + "/USDT", round(pct_chg, 2)))
     except Exception:
         pass
 
-    # 2. Gate.io USDT Perpetual Futures Top Gainers (MMT, SKYAI, INIT, VELO, TRUST, MORPHO sab isme milenge!)
     try:
         u_gate = "".join(["https://", "api.", "gateio.ws", "/api/v4/futures/usdt/tickers"])
         g_data = requests.get(u_gate, timeout=5).json()
@@ -256,13 +253,12 @@ def fetch_coinswitch_gainers():
                 continue
             pct_chg = float(d.get('change_percentage', 0))
             vol_usdt = float(d.get('volume_24h_settle', 0))
-            if pct_chg >= 2.0 and vol_usdt > 500000:  # Top Gainers (+2% se upar)
+            if pct_chg >= 2.0 and vol_usdt > 500000:
                 seen.add(base)
                 gainers.append(("gate", d['contract'], base + "/USDT", round(pct_chg, 2)))
     except Exception:
         pass
 
-    # Sabse zyada % badhne wale Top Gainers ko sabse upar rakhna (Bilkul CoinSwitch Gainers tab ki tarah!)
     gainers.sort(key=lambda x: x[3], reverse=True)
     return gainers[:50]
 
@@ -511,7 +507,6 @@ def run_full_market_scan():
         bear_count = sum(1 for x in ml_candidates if x['side'] == 'SHORT')
         market_breadth = f"Top Gainers Breadth: {bull_count} Bullish vs {bear_count} Bearish"
 
-        # Sabse zyada 24h Gainer % wale coins ko upar rakhna (taaki MMT, INIT, VELO, WLD, MORPHO turant dikhein)
         ml_candidates.sort(key=lambda x: (x['gain_pct'], x['ml_prob']), reverse=True)
         top_picks = ml_candidates[:5]
 
@@ -522,8 +517,10 @@ def run_full_market_scan():
         ROBOT_STATS["videos_watched"] = max(ROBOT_STATS.get("videos_watched", 0), len(QUEUE_DATA.get("done", [])))
         gh_write_json(STATS_FILE, ROBOT_STATS, "Updated historical charts & candles counter")
 
-        all_learned_knowledge = "\n".join(LEARNED_STRATEGIES)[:4000]
-        experience_summary = f"Videos Watched: {ROBOT_STATS['videos_watched']} | Historical Charts Read: {ROBOT_STATS['historical_charts_read']} | Historical Candles: {ROBOT_STATS['historical_candles_read']}"
+        # SABHI Saved Strategies ko dynamically padh kar AI ko dena!
+        total_strats_count = len(LEARNED_STRATEGIES)
+        all_learned_knowledge = "\n".join([f"- {s}" for s in LEARNED_STRATEGIES])
+        experience_summary = f"Videos Watched: {ROBOT_STATS['videos_watched']} | Total Saved Strategies Used: {total_strats_count} | Historical Charts Read: {ROBOT_STATS['historical_charts_read']}"
 
         for item in top_picks:
             all_tf_summary = deep_12_timeframes_xray(item)
@@ -535,15 +532,16 @@ def run_full_market_scan():
             item["tgt_inr"] = round(item["target"] * usd_inr, 2)
 
             strats_text = ", ".join(item["strategies_used"])
-            item["ai_reasoning"] = f"• Kya Sochkar Decision Liya: Futures Top Gainer par {strats_text} bana hai aur Expected Profit +{item['profit_pct']}% (₹{int(item['profit_10k'])} on ₹10k) hai.\n• 🎯 Mera Final Decision: {item['signal']} par entry lein (Entry: {now_ist}, Exit Window: {exit_window})."
+            item["ai_reasoning"] = f"• Kya Sochkar Decision Liya: All {total_strats_count} saved strategies & chart setup ({strats_text}) ke hisab se Expected Profit +{item['profit_pct']}% (₹{int(item['profit_10k'])} on ₹10k) hai.\n• 🎯 Mera Final Decision: {item['signal']} par entry lein (Entry: {now_ist}, Exit Window: {exit_window})."
 
             if ai_client:
                 try:
                     prompt = f"""
                     You are an expert Pro Crypto Trader speaking directly to the user in Hinglish about a Futures Top Gainer coin.
-                    Combine ALL your accumulated knowledge:
+                    Combine ALL your accumulated dynamic knowledge ({total_strats_count} strategies):
                     1. Lifetime Experience: {experience_summary}
-                    2. All Learned YouTube Video Rules: {all_learned_knowledge}
+                    2. ALL {total_strats_count} Learned YouTube Video Rules:
+                    {all_learned_knowledge}
                     3. Top Gainers Breadth (5m-1Y): {market_breadth}
                     4. Live Breaking News & Macro Charts: {macro_charts_and_news}
                     5. Live Coin Setup: {item['symbol']} | Signal: {item['signal']} | Entry: ${item['entry']} (₹{item['entry_inr']}) | SL: ${item['stop_loss']} (₹{item['sl_inr']}) | Target: ${item['target']} (₹{item['tgt_inr']}) | Expected Profit: +{item['profit_pct']}% (₹{int(item['profit_10k'])} on ₹10,000 trade) | ML Win: {item['ml_prob']}%
@@ -552,7 +550,7 @@ def run_full_market_scan():
                     8. All 12 Timeframes (5m to 1Y): {all_tf_summary}
 
                     Write your thought process and clear personal verdict in this EXACT 3-line Hinglish format:
-                    • Kya Sochkar Decision Liya: (explain clearly what live candles/order block/sweep you saw on this Top Gainer coin, how YouTube rules & past charts matched, and what 5m-1Y timeframes & news say)
+                    • Kya Sochkar Decision Liya: (explain clearly what live candles/order block/sweep you saw on this Top Gainer coin, how ALL {total_strats_count} saved YouTube rules & past charts matched, and what 5m-1Y timeframes & news say)
                     • Profit & Time Plan: (mention +{item['profit_pct']}% expected profit [₹{int(item['profit_10k'])} on ₹10k], Entry Time {now_ist}, and Exit {exit_window})
                     • 🎯 Mera Final Decision: (give a bold, clear verdict like "✅ TRADE LENA HAI: ABHI BUY KAREIN" or "✅ TRADE LENA HAI: ABHI SELL KAREIN" or "⏳ ABHI TRADE NAHI LENA HAI: PULLBACK KA WAIT KAREIN" with 1-line reason)
                     """
@@ -570,7 +568,7 @@ def run_full_market_scan():
             "updated_at": now_ist,
             "signals": top_picks
         }
-        gh_write_json(TRADES_FILE, LATEST_SCAN_CACHE, "24/7 Futures Top Gainers Marked Chart Scan")
+        gh_write_json(TRADES_FILE, LATEST_SCAN_CACHE, "24/7 Dynamic Futures Top Gainers Scan")
     finally:
         IS_SCANNING = False
     return LATEST_SCAN_CACHE
@@ -592,7 +590,7 @@ def serve_app():
     if os.path.exists("index.html"):
         with open("index.html", "r", encoding="utf-8") as f:
             return f.read()
-    return "<h3>Futures Top Gainers Pro-Chart AI Robot is Live!</h3>"
+    return "<h3>100% Dynamic CoinSwitch Gainers Pro-Chart AI Robot is Live!</h3>"
 
 @app.get("/api/auto-status")
 def get_auto_status():
