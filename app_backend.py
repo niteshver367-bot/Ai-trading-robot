@@ -33,6 +33,7 @@ ai_client = genai.Client(api_key=GEMINI_KEY) if GEMINI_KEY else None
 ACTIVE_MODEL = "gemini-3.5-flash-lite"
 
 IST = timezone(timedelta(hours=5, minutes=30))
+IS_SCANNING = False
 
 SEARCH_TOPICS = [
     "crypto+futures+trading+strategy+hindi",
@@ -88,10 +89,18 @@ ROBOT_STATS = gh_read_json(STATS_FILE, {
     "historical_charts_read": 0,
     "historical_candles_read": 0
 })
-LATEST_SCAN_CACHE = gh_read_json(TRADES_FILE, {"total_scanned": 0, "signals": [], "updated_at": "Ready"})
+LATEST_SCAN_CACHE = gh_read_json(TRADES_FILE, {"total_scanned": 0, "signals": [], "updated_at": "Scanning..."})
 
 class ChannelInput(BaseModel):
     channel_url: str
+
+def get_usd_to_inr():
+    try:
+        u_fx = "".join(["https://", "api.", "exchangerate-api.com", "/v4/latest/USD"])
+        rate = requests.get(u_fx, timeout=4).json().get("rates", {}).get("INR", 86.5)
+        return float(rate)
+    except Exception:
+        return 86.5
 
 def auto_discover_youtube_videos():
     global QUEUE_DATA
@@ -216,7 +225,7 @@ def fetch_global_coins():
         u_okx = "".join(["https://", "www.", "okx.com", "/api/v5/market/tickers?instType=SWAP"])
         data = requests.get(u_okx, timeout=5).json().get("data", [])
         usdt = [d for d in data if d['instId'].endswith('-USDT-SWAP') and float(d.get('volCcy24h', 0)) > 1500000]
-        for d in sorted(usdt, key=lambda x: float(x.get('volCcy24h', 0)), reverse=True)[:50]:
+        for d in sorted(usdt, key=lambda x: float(x.get('volCcy24h', 0)), reverse=True)[:45]:
             base = d['instId'].replace("-USDT-SWAP", "")
             seen.add(base)
             coins.append(("okx", d['instId'], base + "USDT"))
@@ -232,7 +241,7 @@ def fetch_global_coins():
             if base not in seen:
                 seen.add(base)
                 coins.append(("gate", d['contract'], base + "USDT"))
-            if len(coins) >= 95:
+            if len(coins) >= 75:
                 break
     except Exception:
         pass
@@ -282,7 +291,7 @@ def analyze_stage1_ml(coin_tuple):
         X = df_clean[features].iloc[:-3]
         y = df_clean['target'].iloc[:-3]
 
-        model = RandomForestClassifier(n_estimators=40, max_depth=5, random_state=42)
+        model = RandomForestClassifier(n_estimators=35, max_depth=5, random_state=42)
         model.fit(X, y)
 
         prob_up = model.predict_proba(df[features].iloc[[-1]])[0][1] * 100
@@ -436,87 +445,103 @@ def deep_12_timeframes_xray(item):
     return " | ".join(tf_report) if tf_report else "15m ML Confirmed"
 
 def run_full_market_scan():
-    global LATEST_SCAN_CACHE, ROBOT_STATS
-    coins = fetch_global_coins()
-    if not coins:
+    global LATEST_SCAN_CACHE, ROBOT_STATS, IS_SCANNING
+    if IS_SCANNING:
         return LATEST_SCAN_CACHE
-    macro_charts_and_news = read_all_crypto_macro_charts_and_news()
-    now_ist = datetime.now(IST).strftime("%I:%M %p IST")
-    ml_candidates = []
-    with ThreadPoolExecutor(max_workers=20) as executor:
-        tasks = {executor.submit(analyze_stage1_ml, c): c for c in coins}
-        for future in as_completed(tasks):
-            res = future.result()
-            if res:
-                ml_candidates.append(res)
+    IS_SCANNING = True
+    try:
+        coins = fetch_global_coins()
+        if not coins:
+            return LATEST_SCAN_CACHE
+        usd_inr = get_usd_to_inr()
+        macro_charts_and_news = read_all_crypto_macro_charts_and_news()
+        now_dt = datetime.now(IST)
+        now_ist = now_dt.strftime("%I:%M %p IST")
+        exit_window = f"{(now_dt + timedelta(minutes=45)).strftime('%I:%M %p')} – {(now_dt + timedelta(minutes=120)).strftime('%I:%M %p IST')}"
 
-    bull_count = sum(1 for x in ml_candidates if x['side'] == 'LONG')
-    bear_count = sum(1 for x in ml_candidates if x['side'] == 'SHORT')
-    market_breadth = f"90+ Coins Scan Breadth: {bull_count} Bullish vs {bear_count} Bearish setups"
+        ml_candidates = []
+        with ThreadPoolExecutor(max_workers=20) as executor:
+            tasks = {executor.submit(analyze_stage1_ml, c): c for c in coins}
+            for future in as_completed(tasks):
+                res = future.result()
+                if res:
+                    ml_candidates.append(res)
 
-    ml_candidates.sort(key=lambda x: x['ml_prob'], reverse=True)
-    top_picks = ml_candidates[:5]
+        bull_count = sum(1 for x in ml_candidates if x['side'] == 'LONG')
+        bear_count = sum(1 for x in ml_candidates if x['side'] == 'SHORT')
+        market_breadth = f"75+ Coins Live Breadth: {bull_count} Bullish vs {bear_count} Bearish"
 
-    charts_this_scan = len(coins) * 12
-    candles_this_scan = len(coins) * 180 + (len(top_picks) * 490)
-    ROBOT_STATS["historical_charts_read"] = ROBOT_STATS.get("historical_charts_read", 0) + charts_this_scan
-    ROBOT_STATS["historical_candles_read"] = ROBOT_STATS.get("historical_candles_read", 0) + candles_this_scan
-    ROBOT_STATS["videos_watched"] = max(ROBOT_STATS.get("videos_watched", 0), len(QUEUE_DATA.get("done", [])))
-    gh_write_json(STATS_FILE, ROBOT_STATS, "Updated historical charts & candles counter")
+        ml_candidates.sort(key=lambda x: x['ml_prob'], reverse=True)
+        top_picks = ml_candidates[:4]
 
-    all_learned_knowledge = "\n".join(LEARNED_STRATEGIES)[:4500]
-    experience_summary = f"Videos Watched: {ROBOT_STATS['videos_watched']} | Historical Charts Read: {ROBOT_STATS['historical_charts_read']} | Historical Candles Analyzed: {ROBOT_STATS['historical_candles_read']}"
+        charts_this_scan = len(coins) * 12
+        candles_this_scan = len(coins) * 180 + (len(top_picks) * 490)
+        ROBOT_STATS["historical_charts_read"] = ROBOT_STATS.get("historical_charts_read", 0) + charts_this_scan
+        ROBOT_STATS["historical_candles_read"] = ROBOT_STATS.get("historical_candles_read", 0) + candles_this_scan
+        ROBOT_STATS["videos_watched"] = max(ROBOT_STATS.get("videos_watched", 0), len(QUEUE_DATA.get("done", [])))
+        gh_write_json(STATS_FILE, ROBOT_STATS, "Updated historical charts & candles counter")
 
-    for item in top_picks:
-        all_tf_summary = deep_12_timeframes_xray(item)
-        item["tf_summary"] = all_tf_summary
-        item["scan_time"] = now_ist
-        strats_text = ", ".join(item["strategies_used"])
-        item["ai_reasoning"] = f"• Kya Sochkar Decision Liya: Chart par {strats_text} bana hai aur ML Win {item['ml_prob']}% hai.\n• 🎯 Mera Final Decision: {item['signal']} par entry lein aur Stop-Loss {item['stop_loss']} zaroor lagayein."
+        all_learned_knowledge = "\n".join(LEARNED_STRATEGIES)[:4000]
+        experience_summary = f"Videos Watched: {ROBOT_STATS['videos_watched']} | Historical Charts Read: {ROBOT_STATS['historical_charts_read']} | Historical Candles: {ROBOT_STATS['historical_candles_read']}"
 
-        if ai_client:
-            try:
-                prompt = f"""
-                You are an expert Pro Crypto Trader speaking directly to the user in Hinglish.
-                Combine ALL your knowledge:
-                1. Lifetime Experience: {experience_summary}
-                2. All Learned YouTube Video Rules: {all_learned_knowledge}
-                3. 90+ Global Coins Live Market Breadth (5m-1Y): {market_breadth}
-                4. Live Breaking News & Macro Charts: {macro_charts_and_news}
-                5. Live Coin Setup: {item['symbol']} | Signal: {item['signal']} | Entry: {item['entry']} | SL: {item['stop_loss']} | Target: {item['target']} | RSI: {item['rsi']} | ML Win: {item['ml_prob']}%
-                6. Marked Chart Levels: Demand/Support={item['support']}, Supply/Resistance={item['resistance']} | Strategies: {strats_text}
-                7. All 12 Timeframes (5m to 1Y): {all_tf_summary}
+        for item in top_picks:
+            all_tf_summary = deep_12_timeframes_xray(item)
+            item["tf_summary"] = all_tf_summary
+            item["entry_time"] = now_ist
+            item["exit_time"] = exit_window
+            item["entry_inr"] = round(item["entry"] * usd_inr, 2)
+            item["sl_inr"] = round(item["stop_loss"] * usd_inr, 2)
+            item["tgt_inr"] = round(item["target"] * usd_inr, 2)
 
-                Write your thought process and clear personal verdict in this EXACT 3-line Hinglish format:
-                • Kya Sochkar Decision Liya: (explain clearly what pattern/order block/sweep you saw on chart, how YouTube rules & past charts matched, and what 12 timeframes/news say)
-                • Risk & Timing Check: (check if RSI or 5m candle says enter immediately or wait for small pullback)
-                • 🎯 Mera Final Decision: (give a bold, clear verdict like "✅ ABHI BUY KAREIN" or "✅ ABHI SELL KAREIN" or "⏳ PULLBACK KA WAIT KAREIN" with 1-line reason)
-                """
-                resp = ai_client.models.generate_content(model=ACTIVE_MODEL, contents=prompt)
-                item["ai_reasoning"] = resp.text.strip()
-            except Exception:
-                pass
+            strats_text = ", ".join(item["strategies_used"])
+            item["ai_reasoning"] = f"• Kya Sochkar Decision Liya: Chart par {strats_text} bana hai aur ML Win {item['ml_prob']}% hai.\n• 🎯 Mera Final Decision: {item['signal']} par entry lein (Entry: {now_ist}, Exit Window: {exit_window})."
 
-    LATEST_SCAN_CACHE = {
-        "total_scanned": charts_this_scan,
-        "learned_total": len(LEARNED_STRATEGIES),
-        "videos_watched": ROBOT_STATS["videos_watched"],
-        "historical_charts": ROBOT_STATS["historical_charts_read"],
-        "historical_candles": ROBOT_STATS["historical_candles_read"],
-        "updated_at": now_ist,
-        "signals": top_picks
-    }
-    gh_write_json(TRADES_FILE, LATEST_SCAN_CACHE, "24/7 Pro-Trader Marked Chart Scan")
+            if ai_client:
+                try:
+                    prompt = f"""
+                    You are an expert Pro Crypto Trader speaking directly to the user in Hinglish.
+                    Combine ALL your accumulated knowledge:
+                    1. Lifetime Experience: {experience_summary}
+                    2. All Learned YouTube Video Rules: {all_learned_knowledge}
+                    3. Global Coins Live Breadth (5m-1Y): {market_breadth}
+                    4. Live Breaking News & Macro Charts: {macro_charts_and_news}
+                    5. Live Coin Setup: {item['symbol']} | Signal: {item['signal']} | Entry: ${item['entry']} (₹{item['entry_inr']}) | SL: ${item['stop_loss']} (₹{item['sl_inr']}) | Target: ${item['target']} (₹{item['tgt_inr']}) | RSI: {item['rsi']} | ML Win: {item['ml_prob']}%
+                    6. Entry Time: {now_ist} | Expected Exit Window: {exit_window}
+                    7. Marked Chart Levels: Demand/Support={item['support']}, Supply/Resistance={item['resistance']} | Applied Strategies: {strats_text}
+                    8. All 12 Timeframes (5m to 1Y): {all_tf_summary}
+
+                    Write your thought process and clear personal verdict in this EXACT 3-line Hinglish format:
+                    • Kya Sochkar Decision Liya: (explain clearly what live candles/order block/sweep you saw on chart, how 30+ YouTube videos & past charts matched, and what 5m-1Y timeframes & news say)
+                    • Time & Currency Plan: (confirm Entry Time {now_ist}, Expected Exit {exit_window}, and ₹ INR levels)
+                    • 🎯 Mera Final Decision: (give a bold, clear verdict like "✅ TRADE LENA HAI: ABHI BUY KAREIN" or "✅ TRADE LENA HAI: ABHI SELL KAREIN" or "⏳ ABHI TRADE NAHI LENA HAI: PULLBACK KA WAIT KAREIN" with 1-line reason)
+                    """
+                    resp = ai_client.models.generate_content(model=ACTIVE_MODEL, contents=prompt)
+                    item["ai_reasoning"] = resp.text.strip()
+                except Exception:
+                    pass
+
+        LATEST_SCAN_CACHE = {
+            "total_scanned": charts_this_scan,
+            "learned_total": len(LEARNED_STRATEGIES),
+            "videos_watched": ROBOT_STATS["videos_watched"],
+            "historical_charts": ROBOT_STATS["historical_charts_read"],
+            "historical_candles": ROBOT_STATS["historical_candles_read"],
+            "updated_at": now_ist,
+            "signals": top_picks
+        }
+        gh_write_json(TRADES_FILE, LATEST_SCAN_CACHE, "24/7 Pro-Trader Marked Chart Scan")
+    finally:
+        IS_SCANNING = False
     return LATEST_SCAN_CACHE
 
 def worker_charts_and_news_24x7():
-    time.sleep(20)
+    time.sleep(12)
     while True:
         try:
             run_full_market_scan()
         except Exception:
             pass
-        time.sleep(900)
+        time.sleep(600)
 
 threading.Thread(target=worker_youtube_24x7, daemon=True).start()
 threading.Thread(target=worker_charts_and_news_24x7, daemon=True).start()
@@ -582,4 +607,11 @@ def start_channel_learning(data: ChannelInput):
 
 @app.get("/api/signals")
 def get_live_signals():
+    if LATEST_SCAN_CACHE.get("signals"):
+        LATEST_SCAN_CACHE["learned_total"] = len(LEARNED_STRATEGIES)
+        LATEST_SCAN_CACHE["videos_watched"] = max(ROBOT_STATS.get("videos_watched", 0), len(QUEUE_DATA.get("done", [])))
+        LATEST_SCAN_CACHE["historical_charts"] = ROBOT_STATS.get("historical_charts_read", 0)
+        if not IS_SCANNING:
+            threading.Thread(target=run_full_market_scan, daemon=True).start()
+        return LATEST_SCAN_CACHE
     return run_full_market_scan()
