@@ -16,13 +16,14 @@ from sklearn.ensemble import RandomForestClassifier
 from google import genai
 from google.genai import types
 
-app = FastAPI(title="Permanent Memory ML & AI Trading Robot")
+app = FastAPI(title="Crash-Proof ML & AI Trading Robot")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "")
 GH_TOKEN = os.environ.get("GITHUB_TOKEN", "")
 GH_REPO = "niteshver367-bot/Ai-trading-robot"
 MEMORY_FILE = "memory.json"
+QUEUE_FILE = "queue.json"
 
 ai_client = genai.Client(api_key=GEMINI_KEY) if GEMINI_KEY else None
 ACTIVE_MODEL = "gemini-3.5-flash-lite"
@@ -32,11 +33,12 @@ DEFAULT_STRATEGIES = [
     "Risk Rule: Hamesha strict Stop-Loss lagayein, overbought RSI (>75) mein buying chase na karein, aur sideways market se bachein."
 ]
 
-def load_permanent_memory():
+# GitHub se kisi bhi JSON file ko read karna
+def gh_read_json(filename, default_val):
     if not GH_TOKEN:
-        return DEFAULT_STRATEGIES.copy()
+        return default_val
     try:
-        u = "".join(["https://", "api.", "github.com", f"/repos/{GH_REPO}/contents/{MEMORY_FILE}"])
+        u = "".join(["https://", "api.", "github.com", f"/repos/{GH_REPO}/contents/{filename}"])
         headers = {"Authorization": f"token {GH_TOKEN}"}
         res = requests.get(u, headers=headers, timeout=6)
         if res.status_code == 200:
@@ -44,45 +46,48 @@ def load_permanent_memory():
             if raw.strip():
                 content = base64.b64decode(raw).decode("utf-8").strip()
                 if content:
-                    data = json.loads(content)
-                    if isinstance(data, list) and len(data) > 0:
-                        return data
+                    return json.loads(content)
     except Exception:
         pass
-    return DEFAULT_STRATEGIES.copy()
+    return default_val
 
-def save_permanent_memory(strategies_list):
+# GitHub par kisi bhi JSON file ko permanent save karna
+def gh_write_json(filename, data_obj, commit_msg="Robot auto-update"):
     if not GH_TOKEN:
         return
     try:
-        u = "".join(["https://", "api.", "github.com", f"/repos/{GH_REPO}/contents/{MEMORY_FILE}"])
+        u = "".join(["https://", "api.", "github.com", f"/repos/{GH_REPO}/contents/{filename}"])
         headers = {"Authorization": f"token {GH_TOKEN}"}
         res = requests.get(u, headers=headers, timeout=6)
         sha = res.json().get("sha") if res.status_code == 200 else None
 
-        encoded = base64.b64encode(json.dumps(strategies_list, indent=2).encode("utf-8")).decode("utf-8")
-        payload = {"message": "Robot auto-saved strategy", "content": encoded}
+        encoded = base64.b64encode(json.dumps(data_obj, indent=2).encode("utf-8")).decode("utf-8")
+        payload = {"message": commit_msg, "content": encoded}
         if sha:
             payload["sha"] = sha
         requests.put(u, headers=headers, json=payload, timeout=8)
     except Exception:
         pass
 
-LEARNED_STRATEGIES = load_permanent_memory()
-VIDEO_QUEUE = []
-PROCESSED_VIDEOS = set()
-AUTO_STATUS = {"running": False, "learned_count": len(LEARNED_STRATEGIES), "last_note": ""}
+LEARNED_STRATEGIES = gh_read_json(MEMORY_FILE, DEFAULT_STRATEGIES.copy())
+QUEUE_DATA = gh_read_json(QUEUE_FILE, {"pending": [], "done": []})
+AUTO_STATUS = {"running": False, "last_note": ""}
 
 class ChannelInput(BaseModel):
     channel_url: str
 
 def background_video_learner():
-    global AUTO_STATUS, LEARNED_STRATEGIES
+    global AUTO_STATUS, LEARNED_STRATEGIES, QUEUE_DATA
+    time.sleep(10)  # Server boot hone ke 10 sec baad shuru ho
     while True:
-        if VIDEO_QUEUE and ai_client:
+        pending = QUEUE_DATA.get("pending", [])
+        done = QUEUE_DATA.get("done", [])
+        if pending and ai_client:
             AUTO_STATUS["running"] = True
-            vid_url = VIDEO_QUEUE.pop(0)
-            if vid_url in PROCESSED_VIDEOS:
+            vid_url = pending[0]
+            if vid_url in done:
+                pending.pop(0)
+                gh_write_json(QUEUE_FILE, QUEUE_DATA, "Skip duplicate video")
                 continue
             try:
                 AUTO_STATUS["last_note"] = f"Dekh raha hai: {vid_url.split('v=')[-1]}"
@@ -98,18 +103,30 @@ def background_video_learner():
                 summary = response.text.strip()
                 if summary and summary not in LEARNED_STRATEGIES:
                     LEARNED_STRATEGIES.append(summary)
-                    save_permanent_memory(LEARNED_STRATEGIES)
-                PROCESSED_VIDEOS.add(vid_url)
-                AUTO_STATUS["learned_count"] = len(LEARNED_STRATEGIES)
-                AUTO_STATUS["last_note"] = "Saved! Agla video 60 sec mein..."
+                    gh_write_json(MEMORY_FILE, LEARNED_STRATEGIES, "Saved new video strategy")
+                done.append(vid_url)
+                pending.pop(0)
+                QUEUE_DATA = {"pending": pending, "done": done}
+                gh_write_json(QUEUE_FILE, QUEUE_DATA, "Updated video queue")
+                AUTO_STATUS["last_note"] = "Saved! Agla video 90 sec mein..."
             except Exception as e:
-                # Agar video bahut lamba (Live stream) hai ya limit hit hui toh note dikhayega
-                err_msg = str(e)[:60]
-                AUTO_STATUS["last_note"] = f"Skipped 1 long/restricted video ({err_msg})"
-            time.sleep(60)
+                err_str = str(e)
+                # Agar rate limit (429) hai toh video delete na karein, 2 min baad dubara try karein
+                if "429" in err_str or "quota" in err_str.lower():
+                    AUTO_STATUS["last_note"] = "API busy, 2 min baad dubara try karega..."
+                    time.sleep(120)
+                    continue
+                else:
+                    # Agar video restricted/too long hai toh done mein daal kar aage badhein
+                    done.append(vid_url)
+                    pending.pop(0)
+                    QUEUE_DATA = {"pending": pending, "done": done}
+                    gh_write_json(QUEUE_FILE, QUEUE_DATA, "Skipped restricted video")
+                    AUTO_STATUS["last_note"] = "1 restricted/long video skip kiya"
+            time.sleep(90)
         else:
             AUTO_STATUS["running"] = False
-            time.sleep(5)
+            time.sleep(10)
 
 threading.Thread(target=background_video_learner, daemon=True).start()
 
@@ -123,22 +140,27 @@ def serve_app():
 @app.get("/api/auto-status")
 def get_auto_status():
     return {
-        "running": AUTO_STATUS["running"],
-        "remaining_videos": len(VIDEO_QUEUE),
+        "running": len(QUEUE_DATA.get("pending", [])) > 0,
+        "remaining_videos": len(QUEUE_DATA.get("pending", [])),
         "learned_count": len(LEARNED_STRATEGIES),
         "last_note": AUTO_STATUS["last_note"]
     }
 
 @app.post("/api/start-channel-learning")
 def start_channel_learning(data: ChannelInput):
+    global QUEUE_DATA
     url = data.channel_url.strip()
+    pending = QUEUE_DATA.get("pending", [])
+    done = QUEUE_DATA.get("done", [])
     try:
         if "watch?v=" in url or "youtu.be/" in url:
             vid_id = url.split("youtu.be/")[1].split("?")[0] if "youtu.be/" in url else url.split("v=")[1].split("&")[0]
             clean_url = "".join(["https://", "www.", "youtube.com", "/watch?v=", vid_id])
-            if clean_url not in PROCESSED_VIDEOS:
-                VIDEO_QUEUE.append(clean_url)
-            return {"message": "Video queue mein jud gaya! Seekhne ke baad GitHub par permanent save ho jayega.", "queued": len(VIDEO_QUEUE)}
+            if clean_url not in done and clean_url not in pending:
+                pending.append(clean_url)
+                QUEUE_DATA = {"pending": pending, "done": done}
+                gh_write_json(QUEUE_FILE, QUEUE_DATA, "Added single video to queue")
+            return {"message": "Video permanent queue mein jud gaya!", "queued": len(pending)}
 
         headers = {"User-Agent": "Mozilla/5.0"}
         html = requests.get(url, headers=headers, timeout=8).text
@@ -149,8 +171,7 @@ def start_channel_learning(data: ChannelInput):
         channel_id = match.group(1)
         rss_url = "".join(["https://", "www.", "youtube.com", f"/feeds/videos.xml?channel_id={channel_id}"])
         rss_xml = requests.get(rss_url, timeout=8).text
-        
-        # Sirf normal videos uthana (YouTube Shorts ko filter karke hatana)
+
         entries = re.findall(r'<entry>(.*?)</entry>', rss_xml, re.DOTALL)
         added = 0
         for entry in entries:
@@ -159,11 +180,13 @@ def start_channel_learning(data: ChannelInput):
             vid_match = re.search(r'<yt:videoId>([a-zA-Z0-9_-]{11})</yt:videoId>', entry)
             if vid_match:
                 v_link = "".join(["https://", "www.", "youtube.com", "/watch?v=", vid_match.group(1)])
-                if v_link not in PROCESSED_VIDEOS and v_link not in VIDEO_QUEUE:
-                    VIDEO_QUEUE.append(v_link)
+                if v_link not in done and v_link not in pending:
+                    pending.append(v_link)
                     added += 1
 
-        return {"message": f"Channel ki {added} full videos mil gayi! (Shorts hata diye gaye). Robot sab dekhega.", "queued": len(VIDEO_QUEUE)}
+        QUEUE_DATA = {"pending": pending, "done": done}
+        gh_write_json(QUEUE_FILE, QUEUE_DATA, "Saved channel video queue")
+        return {"message": f"Channel ki {added} full videos permanent queue mein jud gayi! Server restart hone par bhi nahi rukega.", "queued": len(pending)}
     except Exception as e:
         return {"error": f"Channel read karne mein dikkat aayi: {str(e)}"}
 
