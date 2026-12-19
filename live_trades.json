@@ -2,541 +2,285 @@
   "total_scanned": 600,
   "learned_total": 89,
   "videos_watched": 127,
-  "historical_charts": 98760,
-  "historical_candles": 1872420,
-  "updated_at": "01:28 AM IST",
+  "historical_charts": 99360,
+  "historical_candles": 1883870,
+  "updated_at": "01:29 AM IST",
   "signals": [
     {
-      "exch": "okx",
-      "raw_sym": "MORPHO-USDT-SWAP",
-      "symbol": "MORPHO/USDT (+15.81%)",
-      "gain_pct": 15.81,
-      "signal": "LONG (BUY)",
-      "side": "LONG",
-      "ml_prob": 60.4,
-      "entry": 1.7227,
-      "stop_loss": 1.69474,
-      "target": 1.78234,
-      "rsi": 56.3,
-      "profit_pct": 3.46,
-      "risk_pct": 1.62,
-      "profit_10k": 346.0,
-      "risk_10k": 162.0,
+      "exch": "gate",
+      "raw_sym": "TAO_USDT",
+      "symbol": "TAO/USDT (+9.78%)",
+      "gain_pct": 9.78,
+      "signal": "SHORT (SELL)",
+      "side": "SHORT",
+      "ml_prob": 83.3,
+      "entry": 177.4,
+      "stop_loss": 179.16884,
+      "target": 173.62648,
+      "rsi": 41.5,
+      "profit_pct": 2.13,
+      "risk_pct": 1.0,
+      "profit_10k": 213.0,
+      "risk_10k": 100.0,
       "strategies_used": [
-        "24h Gainer (+15.81%)",
-        "EMA 9/21/50 Bullish Stack",
-        "Bullish Momentum (RSI 56.3)"
+        "24h Gainer (+9.78%)",
+        "SMC Liquidity Sweep + Demand OB",
+        "Top Rejection Setup (RSI 41.5)"
       ],
       "chart_candles": [
         {
-          "o": 1.6783,
-          "h": 1.6861,
-          "l": 1.6745,
-          "c": 1.6771,
-          "e": 1.676033
+          "o": 179.4,
+          "h": 180.5,
+          "l": 179.4,
+          "c": 180.4,
+          "e": 178.349379
         },
         {
-          "o": 1.677,
-          "h": 1.6816,
-          "l": 1.6633,
-          "c": 1.6692,
-          "e": 1.675412
+          "o": 180.4,
+          "h": 181.3,
+          "l": 180.1,
+          "c": 180.2,
+          "e": 178.517618
         },
         {
-          "o": 1.6691,
-          "h": 1.6746,
-          "l": 1.66,
-          "c": 1.6614,
-          "e": 1.674138
+          "o": 180.2,
+          "h": 181.3,
+          "l": 180.1,
+          "c": 181.1,
+          "e": 178.75238
         },
         {
-          "o": 1.6618,
-          "h": 1.6815,
-          "l": 1.6605,
-          "c": 1.6788,
-          "e": 1.674562
+          "o": 181.1,
+          "h": 181.1,
+          "l": 179.7,
+          "c": 180.0,
+          "e": 178.8658
         },
         {
-          "o": 1.6792,
-          "h": 1.6792,
-          "l": 1.6613,
-          "c": 1.669,
-          "e": 1.674056
+          "o": 179.9,
+          "h": 180.4,
+          "l": 179.4,
+          "c": 180.2,
+          "e": 178.987091
         },
         {
-          "o": 1.6693,
-          "h": 1.6875,
-          "l": 1.6639,
-          "c": 1.6853,
-          "e": 1.675078
+          "o": 180.1,
+          "h": 180.7,
+          "l": 179.4,
+          "c": 180.7,
+          "e": 179.14281
         },
         {
-          "o": 1.6852,
-          "h": 1.7006,
-          "l": 1.6826,
-          "c": 1.6861,
-          "e": 1.67608
+          "o": 180.6,
+          "h": 180.6,
+          "l": 179.1,
+          "c": 179.3,
+          "e": 179.1571
         },
         {
-          "o": 1.6868,
-          "h": 1.7048,
-          "l": 1.6868,
-          "c": 1.6942,
-          "e": 1.677728
+          "o": 179.4,
+          "h": 179.8,
+          "l": 178.2,
+          "c": 179.1,
+          "e": 179.151909
         },
         {
-          "o": 1.6929,
-          "h": 1.6991,
-          "l": 1.6829,
-          "c": 1.684,
-          "e": 1.678298
+          "o": 179.0,
+          "h": 179.1,
+          "l": 178.1,
+          "c": 178.3,
+          "e": 179.074462
         },
         {
-          "o": 1.6835,
-          "h": 1.6925,
-          "l": 1.6746,
-          "c": 1.6875,
-          "e": 1.679134
+          "o": 178.5,
+          "h": 179.3,
+          "l": 178.3,
+          "c": 178.6,
+          "e": 179.03133
         },
         {
-          "o": 1.6864,
-          "h": 1.7122,
-          "l": 1.6835,
-          "c": 1.7037,
-          "e": 1.681368
+          "o": 178.5,
+          "h": 179.2,
+          "l": 178.4,
+          "c": 178.9,
+          "e": 179.01939
         },
         {
-          "o": 1.7042,
-          "h": 1.7122,
-          "l": 1.6988,
-          "c": 1.7105,
-          "e": 1.684016
+          "o": 178.8,
+          "h": 179.2,
+          "l": 178.2,
+          "c": 179.1,
+          "e": 179.026719
         },
         {
-          "o": 1.7093,
-          "h": 1.7388,
-          "l": 1.7093,
-          "c": 1.7295,
-          "e": 1.688151
+          "o": 179.1,
+          "h": 180.5,
+          "l": 178.8,
+          "c": 180.5,
+          "e": 179.160653
         },
         {
-          "o": 1.7296,
-          "h": 1.7299,
-          "l": 1.7135,
-          "c": 1.7197,
-          "e": 1.691019
+          "o": 180.4,
+          "h": 182.8,
+          "l": 180.1,
+          "c": 182.0,
+          "e": 179.418776
         },
         {
-          "o": 1.7197,
-          "h": 1.7383,
-          "l": 1.7194,
-          "c": 1.7347,
-          "e": 1.69499
+          "o": 181.9,
+          "h": 182.4,
+          "l": 180.6,
+          "c": 180.6,
+          "e": 179.52616
         },
         {
-          "o": 1.7349,
-          "h": 1.7453,
-          "l": 1.7335,
-          "c": 1.7392,
-          "e": 1.699009
+          "o": 180.6,
+          "h": 181.1,
+          "l": 180.3,
+          "c": 180.9,
+          "e": 179.651054
         },
         {
-          "o": 1.7392,
-          "h": 1.7432,
-          "l": 1.7234,
-          "c": 1.7364,
-          "e": 1.702408
+          "o": 180.9,
+          "h": 181.5,
+          "l": 180.3,
+          "c": 180.3,
+          "e": 179.710049
         },
         {
-          "o": 1.7358,
-          "h": 1.7372,
-          "l": 1.7199,
-          "c": 1.7372,
-          "e": 1.705571
+          "o": 180.2,
+          "h": 181.5,
+          "l": 180.1,
+          "c": 181.1,
+          "e": 179.836409
         },
         {
-          "o": 1.7368,
-          "h": 1.7466,
-          "l": 1.7268,
-          "c": 1.7298,
-          "e": 1.707774
+          "o": 181.1,
+          "h": 181.6,
+          "l": 180.2,
+          "c": 180.5,
+          "e": 179.896735
         },
         {
-          "o": 1.7296,
-          "h": 1.7351,
-          "l": 1.71,
-          "c": 1.7197,
-          "e": 1.708858
+          "o": 180.4,
+          "h": 181.1,
+          "l": 178.1,
+          "c": 178.6,
+          "e": 179.77885
         },
         {
-          "o": 1.7199,
-          "h": 1.731,
-          "l": 1.7024,
-          "c": 1.7211,
-          "e": 1.709971
+          "o": 178.5,
+          "h": 178.9,
+          "l": 177.3,
+          "c": 178.2,
+          "e": 179.635318
         },
         {
-          "o": 1.7232,
-          "h": 1.7316,
-          "l": 1.718,
-          "c": 1.7236,
-          "e": 1.71121
+          "o": 178.2,
+          "h": 178.6,
+          "l": 178.0,
+          "c": 178.5,
+          "e": 179.532107
         },
         {
-          "o": 1.7232,
-          "h": 1.7335,
-          "l": 1.7151,
-          "c": 1.7189,
-          "e": 1.711909
+          "o": 178.4,
+          "h": 178.7,
+          "l": 177.7,
+          "c": 178.0,
+          "e": 179.392825
         },
         {
-          "o": 1.7196,
-          "h": 1.727,
-          "l": 1.7096,
-          "c": 1.721,
-          "e": 1.712735
+          "o": 178.0,
+          "h": 178.9,
+          "l": 177.9,
+          "c": 178.4,
+          "e": 179.302568
         },
         {
-          "o": 1.721,
-          "h": 1.7325,
-          "l": 1.7163,
-          "c": 1.7264,
-          "e": 1.713978
+          "o": 178.3,
+          "h": 178.7,
+          "l": 178.1,
+          "c": 178.4,
+          "e": 179.220516
         },
         {
-          "o": 1.7265,
-          "h": 1.7367,
-          "l": 1.709,
-          "c": 1.7128,
-          "e": 1.713871
+          "o": 178.5,
+          "h": 179.1,
+          "l": 178.1,
+          "c": 178.5,
+          "e": 179.155015
         },
         {
-          "o": 1.7114,
-          "h": 1.7186,
-          "l": 1.7014,
-          "c": 1.7144,
-          "e": 1.713919
+          "o": 178.5,
+          "h": 178.6,
+          "l": 177.6,
+          "c": 178.1,
+          "e": 179.059105
         },
         {
-          "o": 1.7145,
-          "h": 1.7237,
-          "l": 1.711,
-          "c": 1.7222,
-          "e": 1.714672
+          "o": 178.0,
+          "h": 178.2,
+          "l": 177.6,
+          "c": 177.7,
+          "e": 178.93555
         },
         {
-          "o": 1.7222,
-          "h": 1.7351,
-          "l": 1.7175,
-          "c": 1.7265,
-          "e": 1.715747
+          "o": 177.5,
+          "h": 177.8,
+          "l": 176.8,
+          "c": 177.1,
+          "e": 178.768681
         },
         {
-          "o": 1.7265,
-          "h": 1.735,
-          "l": 1.722,
-          "c": 1.7227,
-          "e": 1.716379
+          "o": 177.1,
+          "h": 177.7,
+          "l": 176.9,
+          "c": 177.4,
+          "e": 178.644256
         }
       ],
-      "support": 1.66,
-      "resistance": 1.7466,
-      "sweep_idx": 2,
+      "support": 176.8,
+      "resistance": 182.8,
+      "sweep_idx": 13,
       "trendline": {
-        "i1": 2,
-        "v1": 1.66,
-        "i2": 26,
-        "v2": 1.7014
+        "i1": 13,
+        "v1": 182.8,
+        "i2": 18,
+        "v2": 181.6
       },
-      "has_bos": false,
+      "has_bos": true,
       "marking_details": [
-        "\ud83d\ude80 Futures 24h Top Gainer: +15.81% upar chal raha hai.",
-        "\ud83d\udfe9 DEMAND OB ($1.66): Pichhli 30 candles ka sabse mazboot buying zone jahan se price bounce hua.",
-        "\ud83d\udfe5 SUPPLY OB ($1.7466): Upar ka selling zone jahan sellers active hain.",
-        "\u2b55 SWEEP ($1.66) & Trendline: $1.66 se $1.7014 ko jod kar liquidity sweep aur trend mark kiya."
+        "\ud83d\ude80 Futures 24h Top Gainer: +9.78% upar chal raha hai.",
+        "\ud83d\udfe9 DEMAND OB ($176.8): Pichhli 30 candles ka sabse mazboot buying zone jahan se price bounce hua.",
+        "\ud83d\udfe5 SUPPLY OB ($182.8): Upar ka selling zone jahan sellers active hain.",
+        "\u2b55 SWEEP ($182.8) & Trendline: $182.8 se $181.6 ko jod kar liquidity sweep aur trend mark kiya."
       ],
-      "tf_summary": "5m:UP | 15m:UP | 1H:UP | 4H:UP | 6H:UP | 12H:UP | 1D:UP | 1W:UP | 1M:UP | 2M:DOWN | 3M:DOWN | 1Y:UP",
-      "entry_time": "01:28 AM IST",
-      "exit_time": "02:13 AM \u2013 03:28 AM IST",
-      "entry_inr": 159.3,
-      "sl_inr": 156.71,
-      "tgt_inr": 164.81,
-      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: All 89 saved strategies & chart setup (24h Gainer (+15.81%), EMA 9/21/50 Bullish Stack, Bullish Momentum (RSI 56.3)) ke hisab se Expected Profit +3.46% (\u20b9346 on \u20b910k) hai.\n\u2022 \ud83c\udfaf Mera Final Decision: LONG (BUY) par entry lein (Entry: 01:28 AM IST, Exit Window: 02:13 AM \u2013 03:28 AM IST)."
-    },
-    {
-      "exch": "okx",
-      "raw_sym": "APR-USDT-SWAP",
-      "symbol": "APR/USDT (+13.08%)",
-      "gain_pct": 13.08,
-      "signal": "LONG (BUY)",
-      "side": "LONG",
-      "ml_prob": 59.3,
-      "entry": 0.02086,
-      "stop_loss": 0.02009,
-      "target": 0.02251,
-      "rsi": 50.2,
-      "profit_pct": 7.91,
-      "risk_pct": 3.69,
-      "profit_10k": 791.0,
-      "risk_10k": 369.0,
-      "strategies_used": [
-        "24h Gainer (+13.08%)",
-        "EMA 9/21/50 Bullish Stack"
-      ],
-      "chart_candles": [
-        {
-          "o": 0.02001,
-          "h": 0.02029,
-          "l": 0.01995,
-          "c": 0.02024,
-          "e": 0.019791
-        },
-        {
-          "o": 0.02024,
-          "h": 0.02045,
-          "l": 0.02015,
-          "c": 0.02025,
-          "e": 0.019833
-        },
-        {
-          "o": 0.02025,
-          "h": 0.02031,
-          "l": 0.01999,
-          "c": 0.02001,
-          "e": 0.019849
-        },
-        {
-          "o": 0.02,
-          "h": 0.02014,
-          "l": 0.01995,
-          "c": 0.01997,
-          "e": 0.01986
-        },
-        {
-          "o": 0.02,
-          "h": 0.02008,
-          "l": 0.01994,
-          "c": 0.02006,
-          "e": 0.019878
-        },
-        {
-          "o": 0.02004,
-          "h": 0.02009,
-          "l": 0.01997,
-          "c": 0.01997,
-          "e": 0.019887
-        },
-        {
-          "o": 0.01996,
-          "h": 0.02009,
-          "l": 0.0197,
-          "c": 0.01977,
-          "e": 0.019876
-        },
-        {
-          "o": 0.01977,
-          "h": 0.0199,
-          "l": 0.01974,
-          "c": 0.0199,
-          "e": 0.019878
-        },
-        {
-          "o": 0.0199,
-          "h": 0.01993,
-          "l": 0.0198,
-          "c": 0.01987,
-          "e": 0.019877
-        },
-        {
-          "o": 0.01987,
-          "h": 0.01991,
-          "l": 0.01984,
-          "c": 0.0199,
-          "e": 0.019879
-        },
-        {
-          "o": 0.01989,
-          "h": 0.01997,
-          "l": 0.01981,
-          "c": 0.01994,
-          "e": 0.019885
-        },
-        {
-          "o": 0.01993,
-          "h": 0.01998,
-          "l": 0.0199,
-          "c": 0.01997,
-          "e": 0.019893
-        },
-        {
-          "o": 0.01996,
-          "h": 0.02005,
-          "l": 0.01988,
-          "c": 0.02005,
-          "e": 0.019907
-        },
-        {
-          "o": 0.02006,
-          "h": 0.02015,
-          "l": 0.02004,
-          "c": 0.02006,
-          "e": 0.019921
-        },
-        {
-          "o": 0.02006,
-          "h": 0.02033,
-          "l": 0.02006,
-          "c": 0.02027,
-          "e": 0.019953
-        },
-        {
-          "o": 0.02026,
-          "h": 0.02058,
-          "l": 0.02013,
-          "c": 0.02054,
-          "e": 0.020006
-        },
-        {
-          "o": 0.02054,
-          "h": 0.02058,
-          "l": 0.02024,
-          "c": 0.02035,
-          "e": 0.020037
-        },
-        {
-          "o": 0.02037,
-          "h": 0.02042,
-          "l": 0.02025,
-          "c": 0.02039,
-          "e": 0.020069
-        },
-        {
-          "o": 0.0204,
-          "h": 0.02153,
-          "l": 0.02033,
-          "c": 0.02129,
-          "e": 0.02018
-        },
-        {
-          "o": 0.02131,
-          "h": 0.02156,
-          "l": 0.02081,
-          "c": 0.02114,
-          "e": 0.020268
-        },
-        {
-          "o": 0.02112,
-          "h": 0.02188,
-          "l": 0.02096,
-          "c": 0.02182,
-          "e": 0.020409
-        },
-        {
-          "o": 0.02184,
-          "h": 0.02212,
-          "l": 0.02085,
-          "c": 0.02114,
-          "e": 0.020475
-        },
-        {
-          "o": 0.02112,
-          "h": 0.02163,
-          "l": 0.02084,
-          "c": 0.02163,
-          "e": 0.02058
-        },
-        {
-          "o": 0.02162,
-          "h": 0.02212,
-          "l": 0.02108,
-          "c": 0.02151,
-          "e": 0.020665
-        },
-        {
-          "o": 0.02152,
-          "h": 0.02216,
-          "l": 0.02127,
-          "c": 0.02192,
-          "e": 0.020779
-        },
-        {
-          "o": 0.02193,
-          "h": 0.02213,
-          "l": 0.02163,
-          "c": 0.02185,
-          "e": 0.020876
-        },
-        {
-          "o": 0.02183,
-          "h": 0.02191,
-          "l": 0.02139,
-          "c": 0.02165,
-          "e": 0.020947
-        },
-        {
-          "o": 0.02165,
-          "h": 0.0218,
-          "l": 0.02131,
-          "c": 0.0214,
-          "e": 0.020988
-        },
-        {
-          "o": 0.02137,
-          "h": 0.02145,
-          "l": 0.02111,
-          "c": 0.02116,
-          "e": 0.021003
-        },
-        {
-          "o": 0.02117,
-          "h": 0.02117,
-          "l": 0.02066,
-          "c": 0.02086,
-          "e": 0.02099
-        }
-      ],
-      "support": 0.0197,
-      "resistance": 0.02216,
-      "sweep_idx": 6,
-      "trendline": {
-        "i1": 6,
-        "v1": 0.0197,
-        "i2": 15,
-        "v2": 0.02013
-      },
-      "has_bos": false,
-      "marking_details": [
-        "\ud83d\ude80 Futures 24h Top Gainer: +13.08% upar chal raha hai.",
-        "\ud83d\udfe9 DEMAND OB ($0.0197): Pichhli 30 candles ka sabse mazboot buying zone jahan se price bounce hua.",
-        "\ud83d\udfe5 SUPPLY OB ($0.02216): Upar ka selling zone jahan sellers active hain.",
-        "\u2b55 SWEEP ($0.0197) & Trendline: $0.0197 se $0.02013 ko jod kar liquidity sweep aur trend mark kiya."
-      ],
-      "tf_summary": "5m:DOWN | 15m:UP | 1H:UP | 4H:UP | 6H:UP | 12H:UP | 1D:UP | 1W:UP | 1M:DOWN | 2M:DOWN | 3M:DOWN | 1Y:DOWN",
-      "entry_time": "01:28 AM IST",
-      "exit_time": "02:13 AM \u2013 03:28 AM IST",
-      "entry_inr": 1.93,
-      "sl_inr": 1.86,
-      "tgt_inr": 2.08,
-      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: All 89 saved strategies & chart setup (24h Gainer (+13.08%), EMA 9/21/50 Bullish Stack) ke hisab se Expected Profit +7.91% (\u20b9791 on \u20b910k) hai.\n\u2022 \ud83c\udfaf Mera Final Decision: LONG (BUY) par entry lein (Entry: 01:28 AM IST, Exit Window: 02:13 AM \u2013 03:28 AM IST)."
+      "tf_summary": "5m:DOWN | 15m:DOWN | 1H:DOWN | 4H:UP | 6H:UP | 12H:UP | 1D:UP | 1W:UP | 1M:DOWN | 2M:DOWN | 3M:DOWN | 1Y:DOWN",
+      "entry_time": "01:29 AM IST",
+      "exit_time": "02:14 AM \u2013 03:29 AM IST",
+      "entry_inr": 16404.18,
+      "sl_inr": 16567.74,
+      "tgt_inr": 16055.24,
+      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: All 89 saved strategies & chart setup (24h Gainer (+9.78%), SMC Liquidity Sweep + Demand OB, Top Rejection Setup (RSI 41.5)) ke hisab se Expected Profit +2.13% (\u20b9213 on \u20b910k) hai.\n\u2022 \ud83c\udfaf Mera Final Decision: SHORT (SELL) par entry lein (Entry: 01:29 AM IST, Exit Window: 02:14 AM \u2013 03:29 AM IST)."
     },
     {
       "exch": "okx",
       "raw_sym": "AERO-USDT-SWAP",
-      "symbol": "AERO/USDT (+9.94%)",
-      "gain_pct": 9.94,
+      "symbol": "AERO/USDT (+9.73%)",
+      "gain_pct": 9.73,
       "signal": "LONG (BUY)",
       "side": "LONG",
-      "ml_prob": 62.3,
-      "entry": 0.3981,
-      "stop_loss": 0.39382,
-      "target": 0.40724,
-      "rsi": 50.5,
+      "ml_prob": 64.4,
+      "entry": 0.3982,
+      "stop_loss": 0.39392,
+      "target": 0.40734,
+      "rsi": 50.9,
       "profit_pct": 2.3,
-      "risk_pct": 1.08,
+      "risk_pct": 1.07,
       "profit_10k": 230.0,
-      "risk_10k": 108.0,
+      "risk_10k": 107.0,
       "strategies_used": [
-        "24h Gainer (+9.94%)",
+        "24h Gainer (+9.73%)",
         "EMA 9/21/50 Bullish Stack"
       ],
       "chart_candles": [
@@ -747,8 +491,8 @@
           "o": 0.4001,
           "h": 0.4006,
           "l": 0.3971,
-          "c": 0.3981,
-          "e": 0.398461
+          "c": 0.3982,
+          "e": 0.39847
         }
       ],
       "support": 0.3889,
@@ -762,280 +506,24 @@
       },
       "has_bos": false,
       "marking_details": [
-        "\ud83d\ude80 Futures 24h Top Gainer: +9.94% upar chal raha hai.",
+        "\ud83d\ude80 Futures 24h Top Gainer: +9.73% upar chal raha hai.",
         "\ud83d\udfe9 DEMAND OB ($0.3889): Pichhli 30 candles ka sabse mazboot buying zone jahan se price bounce hua.",
         "\ud83d\udfe5 SUPPLY OB ($0.4031): Upar ka selling zone jahan sellers active hain.",
         "\u2b55 SWEEP ($0.3889) & Trendline: $0.3889 se $0.3952 ko jod kar liquidity sweep aur trend mark kiya."
       ],
       "tf_summary": "5m:DOWN | 15m:UP | 1H:UP | 4H:UP | 6H:UP | 12H:UP | 1D:DOWN | 1W:UP | 1M:UP | 2M:DOWN | 3M:DOWN | 1Y:UP",
-      "entry_time": "01:28 AM IST",
-      "exit_time": "02:13 AM \u2013 03:28 AM IST",
-      "entry_inr": 36.81,
-      "sl_inr": 36.42,
-      "tgt_inr": 37.66,
-      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: All 89 saved strategies & chart setup (24h Gainer (+9.94%), EMA 9/21/50 Bullish Stack) ke hisab se Expected Profit +2.3% (\u20b9230 on \u20b910k) hai.\n\u2022 \ud83c\udfaf Mera Final Decision: LONG (BUY) par entry lein (Entry: 01:28 AM IST, Exit Window: 02:13 AM \u2013 03:28 AM IST)."
-    },
-    {
-      "exch": "gate",
-      "raw_sym": "TAO_USDT",
-      "symbol": "TAO/USDT (+9.72%)",
-      "gain_pct": 9.72,
-      "signal": "SHORT (SELL)",
-      "side": "SHORT",
-      "ml_prob": 83.3,
-      "entry": 177.3,
-      "stop_loss": 179.06884,
-      "target": 173.52648,
-      "rsi": 40.7,
-      "profit_pct": 2.13,
-      "risk_pct": 1.0,
-      "profit_10k": 213.0,
-      "risk_10k": 100.0,
-      "strategies_used": [
-        "24h Gainer (+9.72%)",
-        "Top Rejection Setup (RSI 40.7)"
-      ],
-      "chart_candles": [
-        {
-          "o": 179.4,
-          "h": 180.5,
-          "l": 179.4,
-          "c": 180.4,
-          "e": 178.349379
-        },
-        {
-          "o": 180.4,
-          "h": 181.3,
-          "l": 180.1,
-          "c": 180.2,
-          "e": 178.517618
-        },
-        {
-          "o": 180.2,
-          "h": 181.3,
-          "l": 180.1,
-          "c": 181.1,
-          "e": 178.75238
-        },
-        {
-          "o": 181.1,
-          "h": 181.1,
-          "l": 179.7,
-          "c": 180.0,
-          "e": 178.8658
-        },
-        {
-          "o": 179.9,
-          "h": 180.4,
-          "l": 179.4,
-          "c": 180.2,
-          "e": 178.987091
-        },
-        {
-          "o": 180.1,
-          "h": 180.7,
-          "l": 179.4,
-          "c": 180.7,
-          "e": 179.14281
-        },
-        {
-          "o": 180.6,
-          "h": 180.6,
-          "l": 179.1,
-          "c": 179.3,
-          "e": 179.1571
-        },
-        {
-          "o": 179.4,
-          "h": 179.8,
-          "l": 178.2,
-          "c": 179.1,
-          "e": 179.151909
-        },
-        {
-          "o": 179.0,
-          "h": 179.1,
-          "l": 178.1,
-          "c": 178.3,
-          "e": 179.074462
-        },
-        {
-          "o": 178.5,
-          "h": 179.3,
-          "l": 178.3,
-          "c": 178.6,
-          "e": 179.03133
-        },
-        {
-          "o": 178.5,
-          "h": 179.2,
-          "l": 178.4,
-          "c": 178.9,
-          "e": 179.01939
-        },
-        {
-          "o": 178.8,
-          "h": 179.2,
-          "l": 178.2,
-          "c": 179.1,
-          "e": 179.026719
-        },
-        {
-          "o": 179.1,
-          "h": 180.5,
-          "l": 178.8,
-          "c": 180.5,
-          "e": 179.160653
-        },
-        {
-          "o": 180.4,
-          "h": 182.8,
-          "l": 180.1,
-          "c": 182.0,
-          "e": 179.418776
-        },
-        {
-          "o": 181.9,
-          "h": 182.4,
-          "l": 180.6,
-          "c": 180.6,
-          "e": 179.52616
-        },
-        {
-          "o": 180.6,
-          "h": 181.1,
-          "l": 180.3,
-          "c": 180.9,
-          "e": 179.651054
-        },
-        {
-          "o": 180.9,
-          "h": 181.5,
-          "l": 180.3,
-          "c": 180.3,
-          "e": 179.710049
-        },
-        {
-          "o": 180.2,
-          "h": 181.5,
-          "l": 180.1,
-          "c": 181.1,
-          "e": 179.836409
-        },
-        {
-          "o": 181.1,
-          "h": 181.6,
-          "l": 180.2,
-          "c": 180.5,
-          "e": 179.896735
-        },
-        {
-          "o": 180.4,
-          "h": 181.1,
-          "l": 178.1,
-          "c": 178.6,
-          "e": 179.77885
-        },
-        {
-          "o": 178.5,
-          "h": 178.9,
-          "l": 177.3,
-          "c": 178.2,
-          "e": 179.635318
-        },
-        {
-          "o": 178.2,
-          "h": 178.6,
-          "l": 178.0,
-          "c": 178.5,
-          "e": 179.532107
-        },
-        {
-          "o": 178.4,
-          "h": 178.7,
-          "l": 177.7,
-          "c": 178.0,
-          "e": 179.392825
-        },
-        {
-          "o": 178.0,
-          "h": 178.9,
-          "l": 177.9,
-          "c": 178.4,
-          "e": 179.302568
-        },
-        {
-          "o": 178.3,
-          "h": 178.7,
-          "l": 178.1,
-          "c": 178.4,
-          "e": 179.220516
-        },
-        {
-          "o": 178.5,
-          "h": 179.1,
-          "l": 178.1,
-          "c": 178.5,
-          "e": 179.155015
-        },
-        {
-          "o": 178.5,
-          "h": 178.6,
-          "l": 177.6,
-          "c": 178.1,
-          "e": 179.059105
-        },
-        {
-          "o": 178.0,
-          "h": 178.2,
-          "l": 177.6,
-          "c": 177.7,
-          "e": 178.93555
-        },
-        {
-          "o": 177.5,
-          "h": 177.8,
-          "l": 176.8,
-          "c": 177.1,
-          "e": 178.768681
-        },
-        {
-          "o": 177.1,
-          "h": 177.7,
-          "l": 176.9,
-          "c": 177.3,
-          "e": 178.635165
-        }
-      ],
-      "support": 176.8,
-      "resistance": 182.8,
-      "sweep_idx": 13,
-      "trendline": {
-        "i1": 13,
-        "v1": 182.8,
-        "i2": 18,
-        "v2": 181.6
-      },
-      "has_bos": false,
-      "marking_details": [
-        "\ud83d\ude80 Futures 24h Top Gainer: +9.72% upar chal raha hai.",
-        "\ud83d\udfe9 DEMAND OB ($176.8): Pichhli 30 candles ka sabse mazboot buying zone jahan se price bounce hua.",
-        "\ud83d\udfe5 SUPPLY OB ($182.8): Upar ka selling zone jahan sellers active hain.",
-        "\u2b55 SWEEP ($182.8) & Trendline: $182.8 se $181.6 ko jod kar liquidity sweep aur trend mark kiya."
-      ],
-      "tf_summary": "5m:DOWN | 15m:DOWN | 1H:DOWN | 4H:UP | 6H:UP | 12H:UP | 1D:UP | 1W:UP | 1M:DOWN | 2M:DOWN | 3M:DOWN | 1Y:DOWN",
-      "entry_time": "01:28 AM IST",
-      "exit_time": "02:13 AM \u2013 03:28 AM IST",
-      "entry_inr": 16394.93,
-      "sl_inr": 16558.5,
-      "tgt_inr": 16045.99,
-      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: All 89 saved strategies & chart setup (24h Gainer (+9.72%), Top Rejection Setup (RSI 40.7)) ke hisab se Expected Profit +2.13% (\u20b9213 on \u20b910k) hai.\n\u2022 \ud83c\udfaf Mera Final Decision: SHORT (SELL) par entry lein (Entry: 01:28 AM IST, Exit Window: 02:13 AM \u2013 03:28 AM IST)."
+      "entry_time": "01:29 AM IST",
+      "exit_time": "02:14 AM \u2013 03:29 AM IST",
+      "entry_inr": 36.82,
+      "sl_inr": 36.43,
+      "tgt_inr": 37.67,
+      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: All 89 saved strategies & chart setup (24h Gainer (+9.73%), EMA 9/21/50 Bullish Stack) ke hisab se Expected Profit +2.3% (\u20b9230 on \u20b910k) hai.\n\u2022 \ud83c\udfaf Mera Final Decision: LONG (BUY) par entry lein (Entry: 01:29 AM IST, Exit Window: 02:14 AM \u2013 03:29 AM IST)."
     },
     {
       "exch": "okx",
       "raw_sym": "AR-USDT-SWAP",
-      "symbol": "AR/USDT (+9.71%)",
-      "gain_pct": 9.71,
+      "symbol": "AR/USDT (+9.7%)",
+      "gain_pct": 9.7,
       "signal": "SHORT (SELL)",
       "side": "SHORT",
       "ml_prob": 68.0,
@@ -1048,7 +536,7 @@
       "profit_10k": 307.0,
       "risk_10k": 144.0,
       "strategies_used": [
-        "24h Gainer (+9.71%)",
+        "24h Gainer (+9.7%)",
         "Bearish Break of Structure (BOS)",
         "Top Rejection Setup (RSI 40.0)"
       ],
@@ -1275,18 +763,532 @@
       },
       "has_bos": true,
       "marking_details": [
-        "\ud83d\ude80 Futures 24h Top Gainer: +9.71% upar chal raha hai.",
+        "\ud83d\ude80 Futures 24h Top Gainer: +9.7% upar chal raha hai.",
         "\ud83d\udfe9 DEMAND OB ($2.124): Pichhli 30 candles ka sabse mazboot buying zone jahan se price bounce hua.",
         "\ud83d\udfe5 SUPPLY OB ($2.223): Upar ka selling zone jahan sellers active hain.",
         "\u2b55 SWEEP ($2.223) & Trendline: $2.205 se $2.223 ko jod kar liquidity sweep aur trend mark kiya."
       ],
       "tf_summary": "5m:DOWN | 15m:DOWN | 1H:DOWN | 4H:UP | 6H:UP | 12H:UP | 1D:DOWN | 1W:UP | 1M:DOWN | 2M:DOWN | 3M:DOWN | 1Y:UP",
-      "entry_time": "01:28 AM IST",
-      "exit_time": "02:13 AM \u2013 03:28 AM IST",
+      "entry_time": "01:29 AM IST",
+      "exit_time": "02:14 AM \u2013 03:29 AM IST",
       "entry_inr": 197.52,
       "sl_inr": 200.36,
       "tgt_inr": 191.45,
-      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: All 89 saved strategies & chart setup (24h Gainer (+9.71%), Bearish Break of Structure (BOS), Top Rejection Setup (RSI 40.0)) ke hisab se Expected Profit +3.07% (\u20b9307 on \u20b910k) hai.\n\u2022 \ud83c\udfaf Mera Final Decision: SHORT (SELL) par entry lein (Entry: 01:28 AM IST, Exit Window: 02:13 AM \u2013 03:28 AM IST)."
+      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: All 89 saved strategies & chart setup (24h Gainer (+9.7%), Bearish Break of Structure (BOS), Top Rejection Setup (RSI 40.0)) ke hisab se Expected Profit +3.07% (\u20b9307 on \u20b910k) hai.\n\u2022 \ud83c\udfaf Mera Final Decision: SHORT (SELL) par entry lein (Entry: 01:29 AM IST, Exit Window: 02:14 AM \u2013 03:29 AM IST)."
+    },
+    {
+      "exch": "okx",
+      "raw_sym": "PROS-USDT-SWAP",
+      "symbol": "PROS/USDT (+9.26%)",
+      "gain_pct": 9.26,
+      "signal": "LONG (BUY)",
+      "side": "LONG",
+      "ml_prob": 65.7,
+      "entry": 0.598,
+      "stop_loss": 0.58872,
+      "target": 0.61779,
+      "rsi": 57.8,
+      "profit_pct": 3.31,
+      "risk_pct": 1.55,
+      "profit_10k": 331.0,
+      "risk_10k": 155.0,
+      "strategies_used": [
+        "24h Gainer (+9.26%)",
+        "EMA 9/21/50 Bullish Stack",
+        "Bullish Momentum (RSI 57.8)"
+      ],
+      "chart_candles": [
+        {
+          "o": 0.5806,
+          "h": 0.5837,
+          "l": 0.5788,
+          "c": 0.5805,
+          "e": 0.5691
+        },
+        {
+          "o": 0.58,
+          "h": 0.5851,
+          "l": 0.5766,
+          "c": 0.5851,
+          "e": 0.570554
+        },
+        {
+          "o": 0.5845,
+          "h": 0.5926,
+          "l": 0.5845,
+          "c": 0.5924,
+          "e": 0.57254
+        },
+        {
+          "o": 0.5924,
+          "h": 0.5927,
+          "l": 0.5869,
+          "c": 0.5897,
+          "e": 0.5741
+        },
+        {
+          "o": 0.5897,
+          "h": 0.5938,
+          "l": 0.587,
+          "c": 0.5899,
+          "e": 0.575537
+        },
+        {
+          "o": 0.5898,
+          "h": 0.5929,
+          "l": 0.5876,
+          "c": 0.5894,
+          "e": 0.576797
+        },
+        {
+          "o": 0.5895,
+          "h": 0.5936,
+          "l": 0.5878,
+          "c": 0.5928,
+          "e": 0.578252
+        },
+        {
+          "o": 0.5929,
+          "h": 0.5943,
+          "l": 0.5878,
+          "c": 0.5899,
+          "e": 0.579311
+        },
+        {
+          "o": 0.5896,
+          "h": 0.5909,
+          "l": 0.5842,
+          "c": 0.5867,
+          "e": 0.579982
+        },
+        {
+          "o": 0.5871,
+          "h": 0.5955,
+          "l": 0.5864,
+          "c": 0.5939,
+          "e": 0.581248
+        },
+        {
+          "o": 0.5941,
+          "h": 0.6014,
+          "l": 0.5934,
+          "c": 0.5973,
+          "e": 0.582707
+        },
+        {
+          "o": 0.5978,
+          "h": 0.6,
+          "l": 0.5923,
+          "c": 0.5938,
+          "e": 0.583715
+        },
+        {
+          "o": 0.5942,
+          "h": 0.5955,
+          "l": 0.5822,
+          "c": 0.5868,
+          "e": 0.583996
+        },
+        {
+          "o": 0.5876,
+          "h": 0.5933,
+          "l": 0.5863,
+          "c": 0.591,
+          "e": 0.584633
+        },
+        {
+          "o": 0.592,
+          "h": 0.5948,
+          "l": 0.5894,
+          "c": 0.591,
+          "e": 0.585211
+        },
+        {
+          "o": 0.591,
+          "h": 0.5936,
+          "l": 0.5887,
+          "c": 0.5928,
+          "e": 0.585901
+        },
+        {
+          "o": 0.5929,
+          "h": 0.6035,
+          "l": 0.5926,
+          "c": 0.5993,
+          "e": 0.587119
+        },
+        {
+          "o": 0.5994,
+          "h": 0.6022,
+          "l": 0.5971,
+          "c": 0.5988,
+          "e": 0.588181
+        },
+        {
+          "o": 0.5988,
+          "h": 0.6037,
+          "l": 0.5952,
+          "c": 0.5978,
+          "e": 0.589056
+        },
+        {
+          "o": 0.5981,
+          "h": 0.5982,
+          "l": 0.588,
+          "c": 0.593,
+          "e": 0.589414
+        },
+        {
+          "o": 0.5923,
+          "h": 0.5945,
+          "l": 0.59,
+          "c": 0.5925,
+          "e": 0.589695
+        },
+        {
+          "o": 0.593,
+          "h": 0.5945,
+          "l": 0.5909,
+          "c": 0.592,
+          "e": 0.589904
+        },
+        {
+          "o": 0.5926,
+          "h": 0.5959,
+          "l": 0.5903,
+          "c": 0.5935,
+          "e": 0.590231
+        },
+        {
+          "o": 0.5932,
+          "h": 0.6002,
+          "l": 0.5927,
+          "c": 0.5977,
+          "e": 0.59091
+        },
+        {
+          "o": 0.5977,
+          "h": 0.6006,
+          "l": 0.5967,
+          "c": 0.5983,
+          "e": 0.591582
+        },
+        {
+          "o": 0.5987,
+          "h": 0.605,
+          "l": 0.5987,
+          "c": 0.6029,
+          "e": 0.592611
+        },
+        {
+          "o": 0.603,
+          "h": 0.6036,
+          "l": 0.596,
+          "c": 0.598,
+          "e": 0.593101
+        },
+        {
+          "o": 0.5981,
+          "h": 0.6012,
+          "l": 0.5973,
+          "c": 0.5999,
+          "e": 0.593719
+        },
+        {
+          "o": 0.5996,
+          "h": 0.6002,
+          "l": 0.595,
+          "c": 0.5954,
+          "e": 0.593872
+        },
+        {
+          "o": 0.5951,
+          "h": 0.5988,
+          "l": 0.5944,
+          "c": 0.598,
+          "e": 0.594247
+        }
+      ],
+      "support": 0.5766,
+      "resistance": 0.605,
+      "sweep_idx": 1,
+      "trendline": {
+        "i1": 1,
+        "v1": 0.5766,
+        "i2": 19,
+        "v2": 0.588
+      },
+      "has_bos": false,
+      "marking_details": [
+        "\ud83d\ude80 Futures 24h Top Gainer: +9.26% upar chal raha hai.",
+        "\ud83d\udfe9 DEMAND OB ($0.5766): Pichhli 30 candles ka sabse mazboot buying zone jahan se price bounce hua.",
+        "\ud83d\udfe5 SUPPLY OB ($0.605): Upar ka selling zone jahan sellers active hain.",
+        "\u2b55 SWEEP ($0.5766) & Trendline: $0.5766 se $0.588 ko jod kar liquidity sweep aur trend mark kiya."
+      ],
+      "tf_summary": "5m:DOWN | 15m:UP | 1H:UP | 4H:UP | 6H:DOWN | 12H:DOWN | 1D:UP | 1W:DOWN | 1M:UP | 2M:DOWN | 3M:UP | 1Y:DOWN",
+      "entry_time": "01:29 AM IST",
+      "exit_time": "02:14 AM \u2013 03:29 AM IST",
+      "entry_inr": 55.3,
+      "sl_inr": 54.44,
+      "tgt_inr": 57.13,
+      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: All 89 saved strategies & chart setup (24h Gainer (+9.26%), EMA 9/21/50 Bullish Stack, Bullish Momentum (RSI 57.8)) ke hisab se Expected Profit +3.31% (\u20b9331 on \u20b910k) hai.\n\u2022 \ud83c\udfaf Mera Final Decision: LONG (BUY) par entry lein (Entry: 01:29 AM IST, Exit Window: 02:14 AM \u2013 03:29 AM IST)."
+    },
+    {
+      "exch": "gate",
+      "raw_sym": "HANA_USDT",
+      "symbol": "HANA/USDT (+7.93%)",
+      "gain_pct": 7.93,
+      "signal": "SHORT (SELL)",
+      "side": "SHORT",
+      "ml_prob": 67.6,
+      "entry": 0.0158,
+      "stop_loss": 0.01631,
+      "target": 0.01471,
+      "rsi": 48.0,
+      "profit_pct": 6.9,
+      "risk_pct": 3.23,
+      "profit_10k": 690.0,
+      "risk_10k": 323.0,
+      "strategies_used": [
+        "24h Gainer (+7.93%)",
+        "EMA 9/21/50 Bearish Stack",
+        "Top Rejection Setup (RSI 48.0)"
+      ],
+      "chart_candles": [
+        {
+          "o": 0.01851,
+          "h": 0.01921,
+          "l": 0.01819,
+          "c": 0.01827,
+          "e": 0.017218
+        },
+        {
+          "o": 0.01821,
+          "h": 0.0185,
+          "l": 0.01762,
+          "c": 0.01803,
+          "e": 0.017292
+        },
+        {
+          "o": 0.01797,
+          "h": 0.01797,
+          "l": 0.01708,
+          "c": 0.01735,
+          "e": 0.017297
+        },
+        {
+          "o": 0.01733,
+          "h": 0.0175,
+          "l": 0.01675,
+          "c": 0.01675,
+          "e": 0.017248
+        },
+        {
+          "o": 0.01675,
+          "h": 0.01675,
+          "l": 0.01572,
+          "c": 0.01613,
+          "e": 0.017146
+        },
+        {
+          "o": 0.01615,
+          "h": 0.01623,
+          "l": 0.01575,
+          "c": 0.01586,
+          "e": 0.017029
+        },
+        {
+          "o": 0.01589,
+          "h": 0.01621,
+          "l": 0.01587,
+          "c": 0.01595,
+          "e": 0.016931
+        },
+        {
+          "o": 0.01597,
+          "h": 0.01604,
+          "l": 0.01576,
+          "c": 0.01595,
+          "e": 0.016842
+        },
+        {
+          "o": 0.01591,
+          "h": 0.01594,
+          "l": 0.01536,
+          "c": 0.01539,
+          "e": 0.01671
+        },
+        {
+          "o": 0.01532,
+          "h": 0.01563,
+          "l": 0.01528,
+          "c": 0.01547,
+          "e": 0.016597
+        },
+        {
+          "o": 0.01542,
+          "h": 0.01598,
+          "l": 0.0154,
+          "c": 0.01561,
+          "e": 0.016507
+        },
+        {
+          "o": 0.01561,
+          "h": 0.01576,
+          "l": 0.01553,
+          "c": 0.01559,
+          "e": 0.016424
+        },
+        {
+          "o": 0.01562,
+          "h": 0.01567,
+          "l": 0.0155,
+          "c": 0.01562,
+          "e": 0.016351
+        },
+        {
+          "o": 0.01557,
+          "h": 0.016,
+          "l": 0.01556,
+          "c": 0.01591,
+          "e": 0.016311
+        },
+        {
+          "o": 0.01593,
+          "h": 0.01609,
+          "l": 0.01591,
+          "c": 0.01593,
+          "e": 0.016276
+        },
+        {
+          "o": 0.0159,
+          "h": 0.01592,
+          "l": 0.01578,
+          "c": 0.01586,
+          "e": 0.016238
+        },
+        {
+          "o": 0.01586,
+          "h": 0.01606,
+          "l": 0.01586,
+          "c": 0.01606,
+          "e": 0.016222
+        },
+        {
+          "o": 0.01609,
+          "h": 0.01616,
+          "l": 0.01518,
+          "c": 0.01533,
+          "e": 0.016141
+        },
+        {
+          "o": 0.01532,
+          "h": 0.01557,
+          "l": 0.01525,
+          "c": 0.01545,
+          "e": 0.016078
+        },
+        {
+          "o": 0.01547,
+          "h": 0.0155,
+          "l": 0.01531,
+          "c": 0.01537,
+          "e": 0.016014
+        },
+        {
+          "o": 0.01538,
+          "h": 0.01553,
+          "l": 0.01537,
+          "c": 0.01541,
+          "e": 0.015959
+        },
+        {
+          "o": 0.01543,
+          "h": 0.01551,
+          "l": 0.01539,
+          "c": 0.01546,
+          "e": 0.015914
+        },
+        {
+          "o": 0.01542,
+          "h": 0.01542,
+          "l": 0.01532,
+          "c": 0.01538,
+          "e": 0.015865
+        },
+        {
+          "o": 0.01537,
+          "h": 0.01551,
+          "l": 0.01534,
+          "c": 0.01549,
+          "e": 0.015831
+        },
+        {
+          "o": 0.01551,
+          "h": 0.01558,
+          "l": 0.01545,
+          "c": 0.01555,
+          "e": 0.015805
+        },
+        {
+          "o": 0.01553,
+          "h": 0.01586,
+          "l": 0.01538,
+          "c": 0.01575,
+          "e": 0.0158
+        },
+        {
+          "o": 0.01577,
+          "h": 0.01611,
+          "l": 0.01577,
+          "c": 0.01594,
+          "e": 0.015813
+        },
+        {
+          "o": 0.01594,
+          "h": 0.01613,
+          "l": 0.01594,
+          "c": 0.01611,
+          "e": 0.01584
+        },
+        {
+          "o": 0.01611,
+          "h": 0.01614,
+          "l": 0.01593,
+          "c": 0.01593,
+          "e": 0.015848
+        },
+        {
+          "o": 0.01587,
+          "h": 0.01589,
+          "l": 0.01572,
+          "c": 0.0158,
+          "e": 0.015844
+        }
+      ],
+      "support": 0.01518,
+      "resistance": 0.01921,
+      "sweep_idx": 0,
+      "trendline": {
+        "i1": 0,
+        "v1": 0.01921,
+        "i2": 17,
+        "v2": 0.01616
+      },
+      "has_bos": false,
+      "marking_details": [
+        "\ud83d\ude80 Futures 24h Top Gainer: +7.93% upar chal raha hai.",
+        "\ud83d\udfe9 DEMAND OB ($0.01518): Pichhli 30 candles ka sabse mazboot buying zone jahan se price bounce hua.",
+        "\ud83d\udfe5 SUPPLY OB ($0.01921): Upar ka selling zone jahan sellers active hain.",
+        "\u2b55 SWEEP ($0.01921) & Trendline: $0.01921 se $0.01616 ko jod kar liquidity sweep aur trend mark kiya."
+      ],
+      "tf_summary": "5m:DOWN | 15m:DOWN | 1H:DOWN | 4H:UP | 6H:UP | 12H:UP | 1D:UP | 1W:UP | 1M:UP | 2M:UP | 3M:UP | 1Y:UP",
+      "entry_time": "01:29 AM IST",
+      "exit_time": "02:14 AM \u2013 03:29 AM IST",
+      "entry_inr": 1.46,
+      "sl_inr": 1.51,
+      "tgt_inr": 1.36,
+      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: All 89 saved strategies & chart setup (24h Gainer (+7.93%), EMA 9/21/50 Bearish Stack, Top Rejection Setup (RSI 48.0)) ke hisab se Expected Profit +6.9% (\u20b9690 on \u20b910k) hai.\n\u2022 \ud83c\udfaf Mera Final Decision: SHORT (SELL) par entry lein (Entry: 01:29 AM IST, Exit Window: 02:14 AM \u2013 03:29 AM IST)."
     }
   ]
 }
