@@ -314,6 +314,7 @@ def analyze_stage1_ml(coin_tuple):
         support_lvl = round(float(recent_30['low'].min()), 6)
         resistance_lvl = round(float(recent_30['high'].max()), 6)
         sweep_idx = int(recent_30['low'].idxmin()) if prob_up >= 50 else int(recent_30['high'].idxmax())
+        sweep_price = support_lvl if prob_up >= 50 else resistance_lvl
 
         if prob_up >= 50:
             t_idx1 = int(recent_30['low'].iloc[:15].idxmin())
@@ -325,6 +326,14 @@ def analyze_stage1_ml(coin_tuple):
             t_val1 = round(float(recent_30['high'].iloc[t_idx1]), 6)
             t_idx2 = int(recent_30['high'].iloc[15:].idxmax())
             t_val2 = round(float(recent_30['high'].iloc[t_idx2]), 6)
+
+        # Chart Par Ki Gayi Har Marking Ka Exact Explanation (Kyu Mark Kiya)
+        marking_details = [
+            f"🟩 DEMAND OB (${support_lvl}): Pichhli 30 candles ka sabse mazboot buying zone jahan se price bounce hua.",
+            f"🟥 SUPPLY OB (${resistance_lvl}): Upar ka selling zone jahan sellers active hain.",
+            f"⭕ SWEEP (${sweep_price}): Is candle ne fake breakout karke retail stop-loss hunt kiye aur wapas palta.",
+            f"📐 Trendline & EMA21: ${t_val1} se ${t_val2} ko jod kar trend direction aur entry momentum mark kiya."
+        ]
 
         applied_strategies = []
         if curr['ema_9'] > curr['ema_21'] > curr['ema_50']:
@@ -372,7 +381,8 @@ def analyze_stage1_ml(coin_tuple):
                 "resistance": resistance_lvl,
                 "sweep_idx": sweep_idx,
                 "trendline": {"i1": t_idx1, "v1": t_val1, "i2": t_idx2, "v2": t_val2},
-                "has_bos": has_bos
+                "has_bos": has_bos,
+                "marking_details": marking_details
             }
         elif prob_up <= 32 and curr['rsi'] < 50:
             return {
@@ -386,7 +396,8 @@ def analyze_stage1_ml(coin_tuple):
                 "resistance": resistance_lvl,
                 "sweep_idx": sweep_idx,
                 "trendline": {"i1": t_idx1, "v1": t_val1, "i2": t_idx2, "v2": t_val2},
-                "has_bos": has_bos
+                "has_bos": has_bos,
+                "marking_details": marking_details
             }
     except Exception:
         return None
@@ -507,7 +518,7 @@ def run_full_market_scan():
                     4. Live Breaking News & Macro Charts: {macro_charts_and_news}
                     5. Live Coin Setup: {item['symbol']} | Signal: {item['signal']} | Entry: ${item['entry']} (₹{item['entry_inr']}) | SL: ${item['stop_loss']} (₹{item['sl_inr']}) | Target: ${item['target']} (₹{item['tgt_inr']}) | RSI: {item['rsi']} | ML Win: {item['ml_prob']}%
                     6. Entry Time: {now_ist} | Expected Exit Window: {exit_window}
-                    7. Marked Chart Levels: Demand/Support={item['support']}, Supply/Resistance={item['resistance']} | Applied Strategies: {strats_text}
+                    7. Marked Chart Levels: Demand/Support={item['support']}, Supply/Resistance={item['resistance']} | Strategies: {strats_text}
                     8. All 12 Timeframes (5m to 1Y): {all_tf_summary}
 
                     Write your thought process and clear personal verdict in this EXACT 3-line Hinglish format:
