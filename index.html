@@ -32,7 +32,7 @@
   <div id="signalsList"></div>
 
   <script>
-    const API_URL = ["https://", "onrender.com", "/api/signals"].join("");
+    const API_URL = ["https://", "ai-trading-robot-3dsx.", "onrender.com", "/api/signals"].join("");
 
     async function loadSignals() {
       const btn = document.getElementById("scanBtn");
@@ -44,6 +44,7 @@
 
       try {
         const res = await fetch(API_URL);
+        if (!res.ok) throw new Error("Server Error: " + res.status);
         const data = await res.json();
         status.innerText = `Scanned ${data.total_scanned} coins • Best Setups: ${data.signals.length}`;
         if (data.signals.length === 0) {
@@ -66,7 +67,7 @@
             </div>`;
         });
       } catch (e) {
-        status.innerText = "Server start ho raha hai (Render free server ko jagne mein 30 sec lagte hain). Dobara button dabayein.";
+        status.innerText = "Status: " + e.message + " (30 sec baad dobara dabayein)";
       }
       btn.disabled = false; btn.innerText = "Scan 500 Coins";
     }
