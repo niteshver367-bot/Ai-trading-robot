@@ -1,0 +1,75 @@
+{
+  "total_scanned": 1080,
+  "learned_total": 31,
+  "videos_watched": 25,
+  "historical_charts": 1080,
+  "historical_candles": 18650,
+  "updated_at": "08:29 PM IST",
+  "signals": [
+    {
+      "exch": "gate",
+      "raw_sym": "XAG_USDT",
+      "symbol": "XAGUSDT (GATE)",
+      "signal": "SHORT (SELL)",
+      "side": "SHORT",
+      "ml_prob": 99.7,
+      "entry": 43.02,
+      "stop_loss": 43.05442,
+      "target": 42.94657,
+      "rsi": 49.1,
+      "ai_verdict": "\u23f0 Live Time: 08:29 PM IST\n\ud83d\udcca [5m:UP | 15m:DOWN | 1H:DOWN | 4H:DOWN | 6H:UP | 12H:UP | 1D:UP | 1W:DOWN | 1M:UP | 2M:DOWN | 3M:DOWN | 1Y:DOWN]\n\ud83c\udf10 ETH/BTC: UP (Altcoins Strong)\n\ud83e\udd16 Bhai, sentiment Extreme Fear hai aur XAGUSDT ka 15m se 1H tak trend DOWN hai, isliye 43.02 par **SELL** ka setup valid hai, bas 15m chart par ek chote pullback ka wait karo entry ke liye."
+    },
+    {
+      "exch": "okx",
+      "raw_sym": "PENGU-USDT-SWAP",
+      "symbol": "PENGUUSDT (OKX)",
+      "signal": "SHORT (SELL)",
+      "side": "SHORT",
+      "ml_prob": 98.9,
+      "entry": 0.003405,
+      "stop_loss": 0.00342,
+      "target": 0.00337,
+      "rsi": 42.1,
+      "ai_verdict": "\u23f0 Live Time: 08:29 PM IST\n\ud83d\udcca [5m:DOWN | 15m:DOWN | 1H:DOWN | 4H:UP | 6H:UP | 12H:UP | 1D:UP | 1W:UP | 1M:DOWN | 2M:DOWN | 3M:DOWN | 1Y:DOWN]\n\ud83c\udf10 ETH/BTC: UP (Altcoins Strong)\n\ud83e\udd16 Bhai, sentiment Extreme Fear hai aur lower timeframes (5m, 15m, 1H) mein trend **DOWN** hai, isliye PENGUUSDT mein 0.003405 par diye gaye **SHORT setup** ke mutabiq entry le sakte hain ya phir 5m/15m chart par thode pullback ka wait karke sell karein."
+    },
+    {
+      "exch": "gate",
+      "raw_sym": "PIEVERSE_USDT",
+      "symbol": "PIEVERSEUSDT (GATE)",
+      "signal": "SHORT (SELL)",
+      "side": "SHORT",
+      "ml_prob": 98.2,
+      "entry": 3.6008,
+      "stop_loss": 3.66346,
+      "target": 3.46713,
+      "rsi": 27.5,
+      "ai_verdict": "\u23f0 Live Time: 08:29 PM IST\n\ud83d\udcca [5m:DOWN | 15m:DOWN | 1H:DOWN | 4H:DOWN | 6H:DOWN | 12H:DOWN | 1D:DOWN | 1W:DOWN | 1M:UP | 2M:UP | 3M:UP | 1Y:UP]\n\ud83c\udf10 ETH/BTC: UP (Altcoins Strong)\n\ud83e\udd16 Bhai, PIEVERSEUSDT ka 5m aur 15m se lekar 1D tak sabhi timeframes me trend DOWN hai aur RSI bhi 27.5 hai, isliye current setup ke mutabiq 3.6008 par **SELL (Short)** kar sakte hain ya chote pullback ka wait karke entry le sakte hain."
+    },
+    {
+      "exch": "gate",
+      "raw_sym": "NVDA_USDT",
+      "symbol": "NVDAUSDT (GATE)",
+      "signal": "SHORT (SELL)",
+      "side": "SHORT",
+      "ml_prob": 98.1,
+      "entry": 141.33,
+      "stop_loss": 141.57673,
+      "target": 140.80365,
+      "rsi": 45.1,
+      "ai_verdict": "\u23f0 Live Time: 08:29 PM IST\n\ud83d\udcca [5m:DOWN | 15m:DOWN | 1H:DOWN | 4H:UP | 6H:UP | 12H:UP | 1D:DOWN | 1W:UP | 1M:UP | 2M:DOWN | 3M:DOWN]\n\ud83c\udf10 ETH/BTC: UP (Altcoins Strong)\n\ud83e\udd16 Bhai, 5m aur 15m charts par trend clearly DOWN hai aur RSI 45.1 par hai, isliye 141.33 ke current level par short sell kar sakte hain ya fir thode pullback ka wait karke entry le sakte hain."
+    },
+    {
+      "exch": "gate",
+      "raw_sym": "CL_USDT",
+      "symbol": "CLUSDT (GATE)",
+      "signal": "SHORT (SELL)",
+      "side": "SHORT",
+      "ml_prob": 97.1,
+      "entry": 81.05,
+      "stop_loss": 81.09759,
+      "target": 80.94848,
+      "rsi": 48.4,
+      "ai_verdict": "\u23f0 Live Time: 08:29 PM IST\n\ud83d\udcca [5m:DOWN | 15m:DOWN | 1H:DOWN | 4H:UP | 6H:UP | 12H:UP | 1D:UP | 1W:UP | 1M:DOWN | 2M:DOWN | 3M:DOWN | 1Y:DOWN]\n\ud83c\udf10 ETH/BTC: UP (Altcoins Strong)\n\ud83e\udd16 Current 5m/15m charts par trend DOWN hai aur RSI 48.4 par hai, isliye 81.05 par **SHORT (SELL)** execute karo ya thoda pullback ka wait karke entry lo!"
+    }
+  ]
+}
