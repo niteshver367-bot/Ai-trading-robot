@@ -1,784 +1,27 @@
 {
   "total_scanned": 900,
   "learned_total": 40,
-  "videos_watched": 52,
-  "historical_charts": 1980,
-  "historical_candles": 34110,
-  "updated_at": "09:01 PM IST",
+  "videos_watched": 65,
+  "historical_charts": 5580,
+  "historical_candles": 95950,
+  "updated_at": "09:20 PM IST",
   "signals": [
-    {
-      "exch": "okx",
-      "raw_sym": "PENGU-USDT-SWAP",
-      "symbol": "PENGUUSDT (OKX)",
-      "signal": "SHORT (SELL)",
-      "side": "SHORT",
-      "ml_prob": 100.0,
-      "entry": 0.003408,
-      "stop_loss": 0.00343,
-      "target": 0.00337,
-      "rsi": 45.3,
-      "strategies_used": [
-        "Bearish Momentum (RSI 45.3)"
-      ],
-      "chart_candles": [
-        {
-          "o": 0.003447,
-          "h": 0.003464,
-          "l": 0.003447,
-          "c": 0.003458,
-          "e": 0.00344
-        },
-        {
-          "o": 0.003458,
-          "h": 0.003468,
-          "l": 0.003456,
-          "c": 0.003465,
-          "e": 0.003442
-        },
-        {
-          "o": 0.003466,
-          "h": 0.003468,
-          "l": 0.003441,
-          "c": 0.003451,
-          "e": 0.003443
-        },
-        {
-          "o": 0.003452,
-          "h": 0.003457,
-          "l": 0.003445,
-          "c": 0.003451,
-          "e": 0.003444
-        },
-        {
-          "o": 0.003452,
-          "h": 0.003454,
-          "l": 0.003442,
-          "c": 0.003443,
-          "e": 0.003444
-        },
-        {
-          "o": 0.003443,
-          "h": 0.003449,
-          "l": 0.003441,
-          "c": 0.003442,
-          "e": 0.003444
-        },
-        {
-          "o": 0.003443,
-          "h": 0.003447,
-          "l": 0.003432,
-          "c": 0.003432,
-          "e": 0.003443
-        },
-        {
-          "o": 0.003432,
-          "h": 0.003434,
-          "l": 0.003416,
-          "c": 0.003423,
-          "e": 0.003441
-        },
-        {
-          "o": 0.003424,
-          "h": 0.003426,
-          "l": 0.0034,
-          "c": 0.003418,
-          "e": 0.003439
-        },
-        {
-          "o": 0.003417,
-          "h": 0.003428,
-          "l": 0.003417,
-          "c": 0.00342,
-          "e": 0.003437
-        },
-        {
-          "o": 0.00342,
-          "h": 0.003421,
-          "l": 0.003413,
-          "c": 0.003416,
-          "e": 0.003435
-        },
-        {
-          "o": 0.003416,
-          "h": 0.003423,
-          "l": 0.003416,
-          "c": 0.00342,
-          "e": 0.003434
-        },
-        {
-          "o": 0.003421,
-          "h": 0.00343,
-          "l": 0.003415,
-          "c": 0.00342,
-          "e": 0.003433
-        },
-        {
-          "o": 0.00342,
-          "h": 0.003428,
-          "l": 0.003412,
-          "c": 0.003413,
-          "e": 0.003431
-        },
-        {
-          "o": 0.003412,
-          "h": 0.003416,
-          "l": 0.003411,
-          "c": 0.003414,
-          "e": 0.003429
-        },
-        {
-          "o": 0.003415,
-          "h": 0.003418,
-          "l": 0.003407,
-          "c": 0.003417,
-          "e": 0.003428
-        },
-        {
-          "o": 0.003416,
-          "h": 0.003429,
-          "l": 0.003398,
-          "c": 0.003399,
-          "e": 0.003425
-        },
-        {
-          "o": 0.003398,
-          "h": 0.003408,
-          "l": 0.003397,
-          "c": 0.003408,
-          "e": 0.003424
-        },
-        {
-          "o": 0.003408,
-          "h": 0.003417,
-          "l": 0.003407,
-          "c": 0.003414,
-          "e": 0.003423
-        },
-        {
-          "o": 0.003414,
-          "h": 0.003418,
-          "l": 0.003407,
-          "c": 0.003409,
-          "e": 0.003422
-        },
-        {
-          "o": 0.003409,
-          "h": 0.003417,
-          "l": 0.003406,
-          "c": 0.003408,
-          "e": 0.00342
-        },
-        {
-          "o": 0.003408,
-          "h": 0.003412,
-          "l": 0.003402,
-          "c": 0.003409,
-          "e": 0.003419
-        },
-        {
-          "o": 0.003409,
-          "h": 0.003412,
-          "l": 0.003404,
-          "c": 0.003409,
-          "e": 0.003418
-        },
-        {
-          "o": 0.003408,
-          "h": 0.00341,
-          "l": 0.0034,
-          "c": 0.003403,
-          "e": 0.003417
-        },
-        {
-          "o": 0.003404,
-          "h": 0.003417,
-          "l": 0.003404,
-          "c": 0.003413,
-          "e": 0.003417
-        },
-        {
-          "o": 0.003413,
-          "h": 0.003414,
-          "l": 0.003405,
-          "c": 0.003408,
-          "e": 0.003416
-        },
-        {
-          "o": 0.003407,
-          "h": 0.00341,
-          "l": 0.003405,
-          "c": 0.003406,
-          "e": 0.003415
-        },
-        {
-          "o": 0.003405,
-          "h": 0.003407,
-          "l": 0.003398,
-          "c": 0.003402,
-          "e": 0.003414
-        },
-        {
-          "o": 0.003402,
-          "h": 0.003406,
-          "l": 0.003399,
-          "c": 0.003404,
-          "e": 0.003413
-        },
-        {
-          "o": 0.003404,
-          "h": 0.003409,
-          "l": 0.003403,
-          "c": 0.003408,
-          "e": 0.003412
-        }
-      ],
-      "support": 0.003397,
-      "resistance": 0.003468,
-      "sweep_idx": 1,
-      "trendline": {
-        "i1": 1,
-        "v1": 0.003468,
-        "i2": 16,
-        "v2": 0.003429
-      },
-      "has_bos": false,
-      "marking_details": [
-        "\ud83d\udfe9 DEMAND OB ($0.003397): Pichhli 30 candles ka sabse mazboot buying zone jahan se price bounce hua.",
-        "\ud83d\udfe5 SUPPLY OB ($0.003468): Upar ka selling zone jahan sellers active hain.",
-        "\u2b55 SWEEP ($0.003468): Is candle ne fake breakout karke retail stop-loss hunt kiye aur wapas palta.",
-        "\ud83d\udcd0 Trendline & EMA21: $0.003468 se $0.003429 ko jod kar trend direction aur entry momentum mark kiya."
-      ],
-      "tf_summary": "5m:UP | 15m:DOWN | 1H:DOWN | 4H:UP | 6H:UP | 12H:UP | 1D:UP | 1W:UP | 1M:DOWN | 2M:DOWN | 3M:DOWN | 1Y:DOWN",
-      "entry_time": "09:01 PM IST",
-      "exit_time": "09:46 PM \u2013 11:01 PM IST",
-      "entry_inr": 0.32,
-      "sl_inr": 0.32,
-      "tgt_inr": 0.31,
-      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: Market breadth poori tarah bear mode mein hai (23 bearish coins, 0 bullish), aur sentiment 'Extreme Fear' (12/100) par hai. 1H aur 15m timeframes down hain, jisme PENGUUSDT par supply zone aur BOS ke baad bearish momentum (RSI 45.3) dikh raha hai\u2014yeh exact setup hamari learned strategies (CHoCH, FVG retest, aur liquidity sweep ke baad sell) se match hota hai.\n\u2022 Time & Currency Plan: Entry Time: 09:01 PM IST | Expected Exit Window: 09:46 PM \u2013 11:01 PM IST | Entry: $0.003408 (\u20b90.32), SL: $0.00343 (\u20b90.32), Target: $0.00337 (\u20b90.31).\n\u2022 \ud83c\udfaf Mera Final Decision: \u2705 TRADE LENA HAI: ABHI SELL KAREIN kyunki live market structure, 1H/15m downtrend, aur strict ML win-rate rules bearish short setup ko fully support kar rahe hain."
-    },
-    {
-      "exch": "okx",
-      "raw_sym": "SHIB-USDT-SWAP",
-      "symbol": "SHIBUSDT (OKX)",
-      "signal": "SHORT (SELL)",
-      "side": "SHORT",
-      "ml_prob": 100.0,
-      "entry": 3.306e-06,
-      "stop_loss": 0.0,
-      "target": 0.0,
-      "rsi": 40.0,
-      "strategies_used": [
-        "Bearish Momentum (RSI 40.0)"
-      ],
-      "chart_candles": [
-        {
-          "o": 3e-06,
-          "h": 3e-06,
-          "l": 3e-06,
-          "c": 3e-06,
-          "e": 3e-06
-        },
-        {
-          "o": 3e-06,
-          "h": 3e-06,
-          "l": 3e-06,
-          "c": 3e-06,
-          "e": 3e-06
-        },
-        {
-          "o": 3e-06,
-          "h": 3e-06,
-          "l": 3e-06,
-          "c": 3e-06,
-          "e": 3e-06
-        },
-        {
-          "o": 3e-06,
-          "h": 3e-06,
-          "l": 3e-06,
-          "c": 3e-06,
-          "e": 3e-06
-        },
-        {
-          "o": 3e-06,
-          "h": 3e-06,
-          "l": 3e-06,
-          "c": 3e-06,
-          "e": 3e-06
-        },
-        {
-          "o": 3e-06,
-          "h": 3e-06,
-          "l": 3e-06,
-          "c": 3e-06,
-          "e": 3e-06
-        },
-        {
-          "o": 3e-06,
-          "h": 3e-06,
-          "l": 3e-06,
-          "c": 3e-06,
-          "e": 3e-06
-        },
-        {
-          "o": 3e-06,
-          "h": 3e-06,
-          "l": 3e-06,
-          "c": 3e-06,
-          "e": 3e-06
-        },
-        {
-          "o": 3e-06,
-          "h": 3e-06,
-          "l": 3e-06,
-          "c": 3e-06,
-          "e": 3e-06
-        },
-        {
-          "o": 3e-06,
-          "h": 3e-06,
-          "l": 3e-06,
-          "c": 3e-06,
-          "e": 3e-06
-        },
-        {
-          "o": 3e-06,
-          "h": 3e-06,
-          "l": 3e-06,
-          "c": 3e-06,
-          "e": 3e-06
-        },
-        {
-          "o": 3e-06,
-          "h": 3e-06,
-          "l": 3e-06,
-          "c": 3e-06,
-          "e": 3e-06
-        },
-        {
-          "o": 3e-06,
-          "h": 3e-06,
-          "l": 3e-06,
-          "c": 3e-06,
-          "e": 3e-06
-        },
-        {
-          "o": 3e-06,
-          "h": 3e-06,
-          "l": 3e-06,
-          "c": 3e-06,
-          "e": 3e-06
-        },
-        {
-          "o": 3e-06,
-          "h": 3e-06,
-          "l": 3e-06,
-          "c": 3e-06,
-          "e": 3e-06
-        },
-        {
-          "o": 3e-06,
-          "h": 3e-06,
-          "l": 3e-06,
-          "c": 3e-06,
-          "e": 3e-06
-        },
-        {
-          "o": 3e-06,
-          "h": 3e-06,
-          "l": 3e-06,
-          "c": 3e-06,
-          "e": 3e-06
-        },
-        {
-          "o": 3e-06,
-          "h": 3e-06,
-          "l": 3e-06,
-          "c": 3e-06,
-          "e": 3e-06
-        },
-        {
-          "o": 3e-06,
-          "h": 3e-06,
-          "l": 3e-06,
-          "c": 3e-06,
-          "e": 3e-06
-        },
-        {
-          "o": 3e-06,
-          "h": 3e-06,
-          "l": 3e-06,
-          "c": 3e-06,
-          "e": 3e-06
-        },
-        {
-          "o": 3e-06,
-          "h": 3e-06,
-          "l": 3e-06,
-          "c": 3e-06,
-          "e": 3e-06
-        },
-        {
-          "o": 3e-06,
-          "h": 3e-06,
-          "l": 3e-06,
-          "c": 3e-06,
-          "e": 3e-06
-        },
-        {
-          "o": 3e-06,
-          "h": 3e-06,
-          "l": 3e-06,
-          "c": 3e-06,
-          "e": 3e-06
-        },
-        {
-          "o": 3e-06,
-          "h": 3e-06,
-          "l": 3e-06,
-          "c": 3e-06,
-          "e": 3e-06
-        },
-        {
-          "o": 3e-06,
-          "h": 3e-06,
-          "l": 3e-06,
-          "c": 3e-06,
-          "e": 3e-06
-        },
-        {
-          "o": 3e-06,
-          "h": 3e-06,
-          "l": 3e-06,
-          "c": 3e-06,
-          "e": 3e-06
-        },
-        {
-          "o": 3e-06,
-          "h": 3e-06,
-          "l": 3e-06,
-          "c": 3e-06,
-          "e": 3e-06
-        },
-        {
-          "o": 3e-06,
-          "h": 3e-06,
-          "l": 3e-06,
-          "c": 3e-06,
-          "e": 3e-06
-        },
-        {
-          "o": 3e-06,
-          "h": 3e-06,
-          "l": 3e-06,
-          "c": 3e-06,
-          "e": 3e-06
-        },
-        {
-          "o": 3e-06,
-          "h": 3e-06,
-          "l": 3e-06,
-          "c": 3e-06,
-          "e": 3e-06
-        }
-      ],
-      "support": 3e-06,
-      "resistance": 3e-06,
-      "sweep_idx": 0,
-      "trendline": {
-        "i1": 0,
-        "v1": 3e-06,
-        "i2": 19,
-        "v2": 3e-06
-      },
-      "has_bos": false,
-      "marking_details": [
-        "\ud83d\udfe9 DEMAND OB ($3e-06): Pichhli 30 candles ka sabse mazboot buying zone jahan se price bounce hua.",
-        "\ud83d\udfe5 SUPPLY OB ($3e-06): Upar ka selling zone jahan sellers active hain.",
-        "\u2b55 SWEEP ($3e-06): Is candle ne fake breakout karke retail stop-loss hunt kiye aur wapas palta.",
-        "\ud83d\udcd0 Trendline & EMA21: $3e-06 se $3e-06 ko jod kar trend direction aur entry momentum mark kiya."
-      ],
-      "tf_summary": "5m:UP | 15m:DOWN | 1H:DOWN | 4H:UP | 6H:UP | 12H:UP | 1D:UP | 1W:UP | 1M:DOWN | 2M:DOWN | 3M:DOWN | 1Y:DOWN",
-      "entry_time": "09:01 PM IST",
-      "exit_time": "09:46 PM \u2013 11:01 PM IST",
-      "entry_inr": 0.0,
-      "sl_inr": 0.0,
-      "tgt_inr": 0.0,
-      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: Market breadth poori tarah bear control mein hai (0 Bullish vs 23 Bearish) aur Sentiment Extreme Fear (12/100) par hai. Mere 1980 historical charts aur 51 masterclass videos ke anusaar, jab 1H aur 15m timeframes DOWN hain aur RSI 40 par bearish momentum dikha raha hai, toh yeh ek classic CHoCH aur FVG mitigation ke baad ka sell setup hai. S&P report Ethereum ke favor mein hai lekin SHIB jaise memecoins par downward pressure heavy hai.\n\u2022 Time & Currency Plan: Entry Time 09:01 PM IST fix hai, aur Expected Exit Window 09:46 PM \u2013 11:01 PM IST ke beech rahegi. SHIBUSDT (OKX) par entry \u20b90.0 ($3.306e-06) ke supply zone se short karni hai, jiska SL aur Target market structure ke anusaar set hai.\n\u2022 \ud83c\udfaf Mera Final Decision: \u2705 TRADE LENA HAI: ABHI SELL KAREIN kyunki Bearish Momentum (RSI 40) aur 1H/15m downtrend confirm kar rahe hain ki supply zone se rejection par short entry hi sabse safe aur profitable trade hai."
-    },
-    {
-      "exch": "gate",
-      "raw_sym": "CL_USDT",
-      "symbol": "CLUSDT (GATE)",
-      "signal": "SHORT (SELL)",
-      "side": "SHORT",
-      "ml_prob": 100.0,
-      "entry": 81.03,
-      "stop_loss": 81.07409,
-      "target": 80.93594,
-      "rsi": 42.3,
-      "strategies_used": [
-        "Bearish Momentum (RSI 42.3)"
-      ],
-      "chart_candles": [
-        {
-          "o": 81.09,
-          "h": 81.09,
-          "l": 81.03,
-          "c": 81.06,
-          "e": 81.057936
-        },
-        {
-          "o": 81.06,
-          "h": 81.06,
-          "l": 81.0,
-          "c": 81.04,
-          "e": 81.056305
-        },
-        {
-          "o": 81.03,
-          "h": 81.05,
-          "l": 81.01,
-          "c": 81.04,
-          "e": 81.054823
-        },
-        {
-          "o": 81.04,
-          "h": 81.06,
-          "l": 81.02,
-          "c": 81.05,
-          "e": 81.054385
-        },
-        {
-          "o": 81.04,
-          "h": 81.06,
-          "l": 81.04,
-          "c": 81.05,
-          "e": 81.053986
-        },
-        {
-          "o": 81.06,
-          "h": 81.07,
-          "l": 81.05,
-          "c": 81.07,
-          "e": 81.055442
-        },
-        {
-          "o": 81.07,
-          "h": 81.09,
-          "l": 81.06,
-          "c": 81.09,
-          "e": 81.058583
-        },
-        {
-          "o": 81.09,
-          "h": 81.09,
-          "l": 81.06,
-          "c": 81.09,
-          "e": 81.061439
-        },
-        {
-          "o": 81.09,
-          "h": 81.11,
-          "l": 81.08,
-          "c": 81.09,
-          "e": 81.064036
-        },
-        {
-          "o": 81.08,
-          "h": 81.12,
-          "l": 81.08,
-          "c": 81.11,
-          "e": 81.068214
-        },
-        {
-          "o": 81.11,
-          "h": 81.15,
-          "l": 81.08,
-          "c": 81.12,
-          "e": 81.072922
-        },
-        {
-          "o": 81.12,
-          "h": 81.13,
-          "l": 81.07,
-          "c": 81.09,
-          "e": 81.074475
-        },
-        {
-          "o": 81.08,
-          "h": 81.1,
-          "l": 81.08,
-          "c": 81.09,
-          "e": 81.075886
-        },
-        {
-          "o": 81.09,
-          "h": 81.1,
-          "l": 81.07,
-          "c": 81.08,
-          "e": 81.07626
-        },
-        {
-          "o": 81.08,
-          "h": 81.09,
-          "l": 81.06,
-          "c": 81.08,
-          "e": 81.0766
-        },
-        {
-          "o": 81.07,
-          "h": 81.08,
-          "l": 81.03,
-          "c": 81.03,
-          "e": 81.072364
-        },
-        {
-          "o": 81.03,
-          "h": 81.04,
-          "l": 81.0,
-          "c": 81.04,
-          "e": 81.069422
-        },
-        {
-          "o": 81.03,
-          "h": 81.05,
-          "l": 81.02,
-          "c": 81.04,
-          "e": 81.066747
-        },
-        {
-          "o": 81.05,
-          "h": 81.05,
-          "l": 81.03,
-          "c": 81.03,
-          "e": 81.063406
-        },
-        {
-          "o": 81.04,
-          "h": 81.05,
-          "l": 81.03,
-          "c": 81.04,
-          "e": 81.061278
-        },
-        {
-          "o": 81.04,
-          "h": 81.04,
-          "l": 81.04,
-          "c": 81.04,
-          "e": 81.059344
-        },
-        {
-          "o": 81.04,
-          "h": 81.04,
-          "l": 81.02,
-          "c": 81.04,
-          "e": 81.057585
-        },
-        {
-          "o": 81.03,
-          "h": 81.06,
-          "l": 81.02,
-          "c": 81.06,
-          "e": 81.057805
-        },
-        {
-          "o": 81.06,
-          "h": 81.07,
-          "l": 81.05,
-          "c": 81.06,
-          "e": 81.058005
-        },
-        {
-          "o": 81.05,
-          "h": 81.06,
-          "l": 81.05,
-          "c": 81.06,
-          "e": 81.058186
-        },
-        {
-          "o": 81.04,
-          "h": 81.07,
-          "l": 81.04,
-          "c": 81.04,
-          "e": 81.056533
-        },
-        {
-          "o": 81.06,
-          "h": 81.07,
-          "l": 81.04,
-          "c": 81.04,
-          "e": 81.05503
-        },
-        {
-          "o": 81.05,
-          "h": 81.05,
-          "l": 81.04,
-          "c": 81.04,
-          "e": 81.053663
-        },
-        {
-          "o": 81.04,
-          "h": 81.05,
-          "l": 81.03,
-          "c": 81.04,
-          "e": 81.052421
-        },
-        {
-          "o": 81.04,
-          "h": 81.04,
-          "l": 81.03,
-          "c": 81.03,
-          "e": 81.050383
-        }
-      ],
-      "support": 81.0,
-      "resistance": 81.15,
-      "sweep_idx": 10,
-      "trendline": {
-        "i1": 10,
-        "v1": 81.15,
-        "i2": 15,
-        "v2": 81.08
-      },
-      "has_bos": false,
-      "marking_details": [
-        "\ud83d\udfe9 DEMAND OB ($81.0): Pichhli 30 candles ka sabse mazboot buying zone jahan se price bounce hua.",
-        "\ud83d\udfe5 SUPPLY OB ($81.15): Upar ka selling zone jahan sellers active hain.",
-        "\u2b55 SWEEP ($81.15): Is candle ne fake breakout karke retail stop-loss hunt kiye aur wapas palta.",
-        "\ud83d\udcd0 Trendline & EMA21: $81.15 se $81.08 ko jod kar trend direction aur entry momentum mark kiya."
-      ],
-      "tf_summary": "5m:DOWN | 15m:DOWN | 1H:DOWN | 4H:UP | 6H:UP | 12H:UP | 1D:UP | 1W:UP | 1M:DOWN | 2M:DOWN | 3M:DOWN | 1Y:DOWN",
-      "entry_time": "09:01 PM IST",
-      "exit_time": "09:46 PM \u2013 11:01 PM IST",
-      "entry_inr": 7492.84,
-      "sl_inr": 7496.92,
-      "tgt_inr": 7484.15,
-      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: Market breadth poori tarah se Bearish hai (0 Bullish vs 23 Bearish coins), aur sentiment bhi Extreme Fear (12/100) par hai. CLUSDT (GATE) ke 5m, 15m, aur 1H timeframes DOWN hain, RSI 42.3 par bearish momentum dikha raha hai, aur humare tested SMC rules ke mutabiq Supply Zone / Mitigation Block se CHoCH aur FVG rejection milne par yeh ek perfect SHORT setup ban raha hai.\n\u2022 Time & Currency Plan: Entry Time: 09:01 PM IST | Expected Exit Window: 09:46 PM \u2013 11:01 PM IST | Entry Price: $81.03 (\u20b97492.84), Stop-Loss: $81.07409 (\u20b97496.92), aur Target: $80.93594 (\u20b97484.15).\n\u2022 \ud83c\udfaf Mera Final Decision: \u2705 TRADE LENA HAI: ABHI SELL KAREIN kyunki lower timeframes aur order block ki bearish confluence ek high-probability short trade de rahi hai."
-    },
     {
       "exch": "okx",
       "raw_sym": "DOOD-USDT-SWAP",
       "symbol": "DOODUSDT (OKX)",
       "signal": "SHORT (SELL)",
       "side": "SHORT",
-      "ml_prob": 99.9,
-      "entry": 0.001107,
+      "ml_prob": 100.0,
+      "entry": 0.001108,
       "stop_loss": 0.00111,
       "target": 0.0011,
-      "rsi": 38.3,
+      "rsi": 41.7,
       "strategies_used": [
         "EMA 9/21/50 Bearish Stack",
-        "Bearish Momentum (RSI 38.3)"
+        "Bearish Momentum (RSI 41.7)"
       ],
       "chart_candles": [
-        {
-          "o": 0.001128,
-          "h": 0.001129,
-          "l": 0.001127,
-          "c": 0.001128,
-          "e": 0.001127
-        },
         {
           "o": 0.001129,
           "h": 0.001131,
@@ -976,36 +219,793 @@
           "e": 0.001111
         },
         {
-          "o": 0.001107,
-          "h": 0.001107,
-          "l": 0.001107,
-          "c": 0.001107,
+          "o": 0.001106,
+          "h": 0.001106,
+          "l": 0.001105,
+          "c": 0.001106,
           "e": 0.001111
+        },
+        {
+          "o": 0.001107,
+          "h": 0.001108,
+          "l": 0.001107,
+          "c": 0.001108,
+          "e": 0.00111
         }
       ],
       "support": 0.001103,
       "resistance": 0.001132,
-      "sweep_idx": 3,
+      "sweep_idx": 2,
       "trendline": {
-        "i1": 3,
+        "i1": 2,
         "v1": 0.001132,
         "i2": 15,
-        "v2": 0.001117
+        "v2": 0.001115
       },
       "has_bos": false,
       "marking_details": [
         "\ud83d\udfe9 DEMAND OB ($0.001103): Pichhli 30 candles ka sabse mazboot buying zone jahan se price bounce hua.",
         "\ud83d\udfe5 SUPPLY OB ($0.001132): Upar ka selling zone jahan sellers active hain.",
         "\u2b55 SWEEP ($0.001132): Is candle ne fake breakout karke retail stop-loss hunt kiye aur wapas palta.",
-        "\ud83d\udcd0 Trendline & EMA21: $0.001132 se $0.001117 ko jod kar trend direction aur entry momentum mark kiya."
+        "\ud83d\udcd0 Trendline & EMA21: $0.001132 se $0.001115 ko jod kar trend direction aur entry momentum mark kiya."
       ],
       "tf_summary": "5m:UP | 15m:DOWN | 1H:DOWN | 4H:UP | 6H:UP | 12H:UP | 1D:UP | 1W:UP | 1M:DOWN | 2M:DOWN | 3M:DOWN | 1Y:DOWN",
-      "entry_time": "09:01 PM IST",
-      "exit_time": "09:46 PM \u2013 11:01 PM IST",
+      "entry_time": "09:20 PM IST",
+      "exit_time": "10:05 PM \u2013 11:20 PM IST",
       "entry_inr": 0.1,
       "sl_inr": 0.1,
       "tgt_inr": 0.1,
-      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: Market breadth poori tarah se Bearish hai (0 Bullish vs 23 Bearish coins), sentiment 'Extreme Fear' (12/100) par hai, aur 1H/15m timeframes down trend show kar rahe hain. 1,980 historical charts aur YouTube video rules ke mutabiq, EMA 9/21/50 Bearish Stack aur RSI (38.3) ke bearish momentum ko dekh kar DOODUSDT par supply zone se rejection aur CHoCH confirm ho raha hai.\n\u2022 Time & Currency Plan: Entry Time: 09:01 PM IST | Expected Exit Window: 09:46 PM \u2013 11:01 PM IST | Entry Level: $0.001107 (\u20b90.1), Stop-Loss: $0.00111 (\u20b90.1), Target: $0.0011 (\u20b90.1).\n\u2022 \ud83c\udfaf Mera Final Decision: \u2705 TRADE LENA HAI: ABHI SELL KAREIN (Kyunki market breadth aur 1H bearish structure ke hisaab se yeh short trade high-probability setup de rahi hai)."
+      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: Market breadth me 25 Bearish coins ke samne sirf 2 Bullish hain aur Sentiment Extreme Fear (12/100) par hai, upar se DOODUSDT 15m aur 1H charts par DOWN trend mein hai. 9/21/50 EMA ka bearish stack aur RSI 41.7 bearish momentum confirm kar raha hai, jabki mere 5,580 historical charts aur YouTube strategies (9/20 EMA crossover & New York session manipulation rules) ke mutabiq yeh ek perfect short setup hai.\n\u2022 Time & Currency Plan: Entry Time 09:20 PM IST par execute karein, Expected Exit Window 10:05 PM \u2013 11:20 PM IST rahegi, aur levels \u20b90.1 (Entry: $0.001108, SL: $0.00111, Target: $0.0011) ke hisab se strict risk management ke sath trade manage karein.\n\u2022 \ud83c\udfaf Mera Final Decision: \u2705 TRADE LENA HAI: ABHI SELL KAREIN kyunki overall macro bearish pressure aur EMA bearish stack milkar short side par high-probability setup de rahe hain."
+    },
+    {
+      "exch": "gate",
+      "raw_sym": "CL_USDT",
+      "symbol": "CLUSDT (GATE)",
+      "signal": "SHORT (SELL)",
+      "side": "SHORT",
+      "ml_prob": 100.0,
+      "entry": 81.03,
+      "stop_loss": 81.07201,
+      "target": 80.94037,
+      "rsi": 42.3,
+      "strategies_used": [
+        "Bearish Momentum (RSI 42.3)"
+      ],
+      "chart_candles": [
+        {
+          "o": 81.06,
+          "h": 81.06,
+          "l": 81.0,
+          "c": 81.04,
+          "e": 81.056305
+        },
+        {
+          "o": 81.03,
+          "h": 81.05,
+          "l": 81.01,
+          "c": 81.04,
+          "e": 81.054823
+        },
+        {
+          "o": 81.04,
+          "h": 81.06,
+          "l": 81.02,
+          "c": 81.05,
+          "e": 81.054385
+        },
+        {
+          "o": 81.04,
+          "h": 81.06,
+          "l": 81.04,
+          "c": 81.05,
+          "e": 81.053986
+        },
+        {
+          "o": 81.06,
+          "h": 81.07,
+          "l": 81.05,
+          "c": 81.07,
+          "e": 81.055442
+        },
+        {
+          "o": 81.07,
+          "h": 81.09,
+          "l": 81.06,
+          "c": 81.09,
+          "e": 81.058583
+        },
+        {
+          "o": 81.09,
+          "h": 81.09,
+          "l": 81.06,
+          "c": 81.09,
+          "e": 81.06144
+        },
+        {
+          "o": 81.09,
+          "h": 81.11,
+          "l": 81.08,
+          "c": 81.09,
+          "e": 81.064036
+        },
+        {
+          "o": 81.08,
+          "h": 81.12,
+          "l": 81.08,
+          "c": 81.11,
+          "e": 81.068214
+        },
+        {
+          "o": 81.11,
+          "h": 81.15,
+          "l": 81.08,
+          "c": 81.12,
+          "e": 81.072922
+        },
+        {
+          "o": 81.12,
+          "h": 81.13,
+          "l": 81.07,
+          "c": 81.09,
+          "e": 81.074475
+        },
+        {
+          "o": 81.08,
+          "h": 81.1,
+          "l": 81.08,
+          "c": 81.09,
+          "e": 81.075886
+        },
+        {
+          "o": 81.09,
+          "h": 81.1,
+          "l": 81.07,
+          "c": 81.08,
+          "e": 81.07626
+        },
+        {
+          "o": 81.08,
+          "h": 81.09,
+          "l": 81.06,
+          "c": 81.08,
+          "e": 81.0766
+        },
+        {
+          "o": 81.07,
+          "h": 81.08,
+          "l": 81.03,
+          "c": 81.03,
+          "e": 81.072364
+        },
+        {
+          "o": 81.03,
+          "h": 81.04,
+          "l": 81.0,
+          "c": 81.04,
+          "e": 81.069422
+        },
+        {
+          "o": 81.03,
+          "h": 81.05,
+          "l": 81.02,
+          "c": 81.04,
+          "e": 81.066747
+        },
+        {
+          "o": 81.05,
+          "h": 81.05,
+          "l": 81.03,
+          "c": 81.03,
+          "e": 81.063406
+        },
+        {
+          "o": 81.04,
+          "h": 81.05,
+          "l": 81.03,
+          "c": 81.04,
+          "e": 81.061278
+        },
+        {
+          "o": 81.04,
+          "h": 81.04,
+          "l": 81.04,
+          "c": 81.04,
+          "e": 81.059344
+        },
+        {
+          "o": 81.04,
+          "h": 81.04,
+          "l": 81.02,
+          "c": 81.04,
+          "e": 81.057585
+        },
+        {
+          "o": 81.03,
+          "h": 81.06,
+          "l": 81.02,
+          "c": 81.06,
+          "e": 81.057805
+        },
+        {
+          "o": 81.06,
+          "h": 81.07,
+          "l": 81.05,
+          "c": 81.06,
+          "e": 81.058005
+        },
+        {
+          "o": 81.05,
+          "h": 81.06,
+          "l": 81.05,
+          "c": 81.06,
+          "e": 81.058186
+        },
+        {
+          "o": 81.04,
+          "h": 81.07,
+          "l": 81.04,
+          "c": 81.04,
+          "e": 81.056533
+        },
+        {
+          "o": 81.06,
+          "h": 81.07,
+          "l": 81.04,
+          "c": 81.04,
+          "e": 81.05503
+        },
+        {
+          "o": 81.05,
+          "h": 81.05,
+          "l": 81.04,
+          "c": 81.04,
+          "e": 81.053663
+        },
+        {
+          "o": 81.04,
+          "h": 81.05,
+          "l": 81.03,
+          "c": 81.04,
+          "e": 81.052421
+        },
+        {
+          "o": 81.04,
+          "h": 81.04,
+          "l": 81.03,
+          "c": 81.03,
+          "e": 81.050383
+        },
+        {
+          "o": 81.04,
+          "h": 81.04,
+          "l": 81.03,
+          "c": 81.03,
+          "e": 81.04853
+        }
+      ],
+      "support": 81.0,
+      "resistance": 81.15,
+      "sweep_idx": 9,
+      "trendline": {
+        "i1": 9,
+        "v1": 81.15,
+        "i2": 22,
+        "v2": 81.07
+      },
+      "has_bos": false,
+      "marking_details": [
+        "\ud83d\udfe9 DEMAND OB ($81.0): Pichhli 30 candles ka sabse mazboot buying zone jahan se price bounce hua.",
+        "\ud83d\udfe5 SUPPLY OB ($81.15): Upar ka selling zone jahan sellers active hain.",
+        "\u2b55 SWEEP ($81.15): Is candle ne fake breakout karke retail stop-loss hunt kiye aur wapas palta.",
+        "\ud83d\udcd0 Trendline & EMA21: $81.15 se $81.07 ko jod kar trend direction aur entry momentum mark kiya."
+      ],
+      "tf_summary": "5m:DOWN | 15m:DOWN | 1H:DOWN | 4H:UP | 6H:UP | 12H:UP | 1D:UP | 1W:UP | 1M:DOWN | 2M:DOWN | 3M:DOWN | 1Y:DOWN",
+      "entry_time": "09:20 PM IST",
+      "exit_time": "10:05 PM \u2013 11:20 PM IST",
+      "entry_inr": 7492.84,
+      "sl_inr": 7496.73,
+      "tgt_inr": 7484.56,
+      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: Market sentiment Extreme Fear (12/100) mein hai, 75+ coins breadth mein 25 Bearish ke mukable sirf 2 Bullish hain, aur lower timeframes (5m, 15m, 1H) saaf DOWN trend dikha rahe hain jabki ETH/BTC up hone se altcoins aur specific pairs par pressure hai. Mere 5,580+ historical charts read aur YouTube strategies (jaise 9 & 20 EMA downtrend rules aur New York high-volume manipulation setups) ke mutabiq, CLUSDT par $81.03 ki entry, RSI 42.3 bearish momentum, aur supply/resistance ($81.15) rejection ke base par ye ek perfect short setup ban raha hai.\n\u2022 Time & Currency Plan: Entry Time 09:20 PM IST (US high-volume window ke andar) fix hai, jiska Expected Exit Window 10:05 PM \u2013 11:20 PM IST ke beech rahega; isme Entry \u20b97492.84 ($81.03), Stop-Loss \u20b97496.73 ($81.07), aur Target \u20b97484.56 ($80.94) par set kiya gaya hai taaki 1:3 ka risk-reward ratio maintain ho sake.\n\u2022 \ud83c\udfaf Mera Final Decision: \u2705 TRADE LENA HAI: ABHI SELL KAREIN kyunki lower timeframes aur extreme fear sentiment pure bearish momentum ke sath short trade ke liye strong confirmation de rahe hain."
+    },
+    {
+      "exch": "okx",
+      "raw_sym": "IOST-USDT-SWAP",
+      "symbol": "IOSTUSDT (OKX)",
+      "signal": "SHORT (SELL)",
+      "side": "SHORT",
+      "ml_prob": 98.9,
+      "entry": 0.0005377,
+      "stop_loss": 0.00054,
+      "target": 0.00053,
+      "rsi": 49.0,
+      "strategies_used": [
+        "EMA 9/21/50 Bearish Stack"
+      ],
+      "chart_candles": [
+        {
+          "o": 0.000541,
+          "h": 0.000542,
+          "l": 0.00054,
+          "c": 0.00054,
+          "e": 0.000541
+        },
+        {
+          "o": 0.00054,
+          "h": 0.000541,
+          "l": 0.000539,
+          "c": 0.000541,
+          "e": 0.000541
+        },
+        {
+          "o": 0.000541,
+          "h": 0.000543,
+          "l": 0.000541,
+          "c": 0.000541,
+          "e": 0.000541
+        },
+        {
+          "o": 0.000541,
+          "h": 0.000543,
+          "l": 0.000541,
+          "c": 0.000542,
+          "e": 0.000541
+        },
+        {
+          "o": 0.000542,
+          "h": 0.000542,
+          "l": 0.000541,
+          "c": 0.000541,
+          "e": 0.000541
+        },
+        {
+          "o": 0.000541,
+          "h": 0.000541,
+          "l": 0.000539,
+          "c": 0.000539,
+          "e": 0.000541
+        },
+        {
+          "o": 0.000539,
+          "h": 0.000539,
+          "l": 0.000538,
+          "c": 0.000539,
+          "e": 0.000541
+        },
+        {
+          "o": 0.000538,
+          "h": 0.000539,
+          "l": 0.000537,
+          "c": 0.000538,
+          "e": 0.00054
+        },
+        {
+          "o": 0.000538,
+          "h": 0.000538,
+          "l": 0.000538,
+          "c": 0.000538,
+          "e": 0.00054
+        },
+        {
+          "o": 0.000538,
+          "h": 0.000538,
+          "l": 0.000538,
+          "c": 0.000538,
+          "e": 0.00054
+        },
+        {
+          "o": 0.000538,
+          "h": 0.000539,
+          "l": 0.000538,
+          "c": 0.000538,
+          "e": 0.00054
+        },
+        {
+          "o": 0.000538,
+          "h": 0.000539,
+          "l": 0.000538,
+          "c": 0.000538,
+          "e": 0.00054
+        },
+        {
+          "o": 0.000538,
+          "h": 0.000539,
+          "l": 0.000536,
+          "c": 0.000536,
+          "e": 0.000539
+        },
+        {
+          "o": 0.000537,
+          "h": 0.000538,
+          "l": 0.000537,
+          "c": 0.000538,
+          "e": 0.000539
+        },
+        {
+          "o": 0.000538,
+          "h": 0.000538,
+          "l": 0.000537,
+          "c": 0.000537,
+          "e": 0.000539
+        },
+        {
+          "o": 0.000537,
+          "h": 0.000538,
+          "l": 0.000536,
+          "c": 0.000537,
+          "e": 0.000539
+        },
+        {
+          "o": 0.000537,
+          "h": 0.000537,
+          "l": 0.000536,
+          "c": 0.000537,
+          "e": 0.000539
+        },
+        {
+          "o": 0.000537,
+          "h": 0.000538,
+          "l": 0.000537,
+          "c": 0.000538,
+          "e": 0.000539
+        },
+        {
+          "o": 0.000538,
+          "h": 0.000538,
+          "l": 0.000536,
+          "c": 0.000537,
+          "e": 0.000538
+        },
+        {
+          "o": 0.000537,
+          "h": 0.000538,
+          "l": 0.000536,
+          "c": 0.000537,
+          "e": 0.000538
+        },
+        {
+          "o": 0.000537,
+          "h": 0.000537,
+          "l": 0.000536,
+          "c": 0.000536,
+          "e": 0.000538
+        },
+        {
+          "o": 0.000536,
+          "h": 0.000536,
+          "l": 0.000536,
+          "c": 0.000536,
+          "e": 0.000538
+        },
+        {
+          "o": 0.000536,
+          "h": 0.000537,
+          "l": 0.000535,
+          "c": 0.000536,
+          "e": 0.000538
+        },
+        {
+          "o": 0.000537,
+          "h": 0.000538,
+          "l": 0.000537,
+          "c": 0.000538,
+          "e": 0.000538
+        },
+        {
+          "o": 0.000538,
+          "h": 0.000538,
+          "l": 0.000537,
+          "c": 0.000538,
+          "e": 0.000538
+        },
+        {
+          "o": 0.000538,
+          "h": 0.000538,
+          "l": 0.000537,
+          "c": 0.000537,
+          "e": 0.000538
+        },
+        {
+          "o": 0.000537,
+          "h": 0.000538,
+          "l": 0.000537,
+          "c": 0.000537,
+          "e": 0.000538
+        },
+        {
+          "o": 0.000538,
+          "h": 0.000538,
+          "l": 0.000537,
+          "c": 0.000537,
+          "e": 0.000538
+        },
+        {
+          "o": 0.000537,
+          "h": 0.000538,
+          "l": 0.000537,
+          "c": 0.000538,
+          "e": 0.000538
+        },
+        {
+          "o": 0.000537,
+          "h": 0.000538,
+          "l": 0.000537,
+          "c": 0.000538,
+          "e": 0.000538
+        }
+      ],
+      "support": 0.000535,
+      "resistance": 0.000543,
+      "sweep_idx": 2,
+      "trendline": {
+        "i1": 2,
+        "v1": 0.000543,
+        "i2": 29,
+        "v2": 0.000538
+      },
+      "has_bos": false,
+      "marking_details": [
+        "\ud83d\udfe9 DEMAND OB ($0.000535): Pichhli 30 candles ka sabse mazboot buying zone jahan se price bounce hua.",
+        "\ud83d\udfe5 SUPPLY OB ($0.000543): Upar ka selling zone jahan sellers active hain.",
+        "\u2b55 SWEEP ($0.000543): Is candle ne fake breakout karke retail stop-loss hunt kiye aur wapas palta.",
+        "\ud83d\udcd0 Trendline & EMA21: $0.000543 se $0.000538 ko jod kar trend direction aur entry momentum mark kiya."
+      ],
+      "tf_summary": "5m:UP | 15m:DOWN | 1H:DOWN | 4H:UP | 6H:UP | 12H:UP | 1D:UP | 1W:UP | 1M:UP | 2M:DOWN | 3M:DOWN | 1Y:DOWN",
+      "entry_time": "09:20 PM IST",
+      "exit_time": "10:05 PM \u2013 11:20 PM IST",
+      "entry_inr": 0.05,
+      "sl_inr": 0.05,
+      "tgt_inr": 0.05,
+      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: Market breadth heavily bearish (2 vs 25) aur Sentiment 'Extreme Fear' (12/100) hone ke bawajood, 5m-1Y timeframes me mixed signals the; lekin mere 5,580+ historical charts aur EMA 9/21/50 bearish stack ke anusaar IOSTUSDT par exact short setup (Supply \u20b90.05 par) ban raha hai jise 98.9% ML win-rate aur US high-volume hours ki liquidity support kar rahi hai.\n\u2022 Time & Currency Plan: Entry Time 09:20 PM IST fix hai, aur expected exit window 10:05 PM \u2013 11:20 PM IST ke beech hogi, jisme Limit Order ke sath Entry \u20b90.05 ($0.0005377), Stop-Loss \u20b90.05 ($0.00054), aur Target \u20b90.05 ($0.00053) par set hai.\n\u2022 \ud83c\udfaf Mera Final Decision: \u2705 TRADE LENA HAI: ABHI SELL KAREIN kyunki IOSTUSDT par bearish EMA stack aur precise supply zone rejection mil raha hai, jise low leverage (2x-5x) ke sath execute karna safest rahega."
+    },
+    {
+      "exch": "gate",
+      "raw_sym": "AVAX_USDT",
+      "symbol": "AVAXUSDT (GATE)",
+      "signal": "SHORT (SELL)",
+      "side": "SHORT",
+      "ml_prob": 98.6,
+      "entry": 6.142,
+      "stop_loss": 6.1645,
+      "target": 6.09399,
+      "rsi": 45.7,
+      "strategies_used": [
+        "Bearish Momentum (RSI 45.7)"
+      ],
+      "chart_candles": [
+        {
+          "o": 6.198,
+          "h": 6.207,
+          "l": 6.187,
+          "c": 6.19,
+          "e": 6.153477
+        },
+        {
+          "o": 6.191,
+          "h": 6.198,
+          "l": 6.156,
+          "c": 6.188,
+          "e": 6.156616
+        },
+        {
+          "o": 6.189,
+          "h": 6.201,
+          "l": 6.183,
+          "c": 6.188,
+          "e": 6.159469
+        },
+        {
+          "o": 6.188,
+          "h": 6.195,
+          "l": 6.179,
+          "c": 6.19,
+          "e": 6.162244
+        },
+        {
+          "o": 6.191,
+          "h": 6.193,
+          "l": 6.18,
+          "c": 6.185,
+          "e": 6.164313
+        },
+        {
+          "o": 6.181,
+          "h": 6.187,
+          "l": 6.181,
+          "c": 6.181,
+          "e": 6.16583
+        },
+        {
+          "o": 6.18,
+          "h": 6.184,
+          "l": 6.176,
+          "c": 6.176,
+          "e": 6.166755
+        },
+        {
+          "o": 6.175,
+          "h": 6.18,
+          "l": 6.166,
+          "c": 6.176,
+          "e": 6.167595
+        },
+        {
+          "o": 6.177,
+          "h": 6.189,
+          "l": 6.177,
+          "c": 6.18,
+          "e": 6.168723
+        },
+        {
+          "o": 6.181,
+          "h": 6.184,
+          "l": 6.164,
+          "c": 6.178,
+          "e": 6.169566
+        },
+        {
+          "o": 6.177,
+          "h": 6.186,
+          "l": 6.171,
+          "c": 6.175,
+          "e": 6.17006
+        },
+        {
+          "o": 6.177,
+          "h": 6.181,
+          "l": 6.172,
+          "c": 6.177,
+          "e": 6.170691
+        },
+        {
+          "o": 6.181,
+          "h": 6.186,
+          "l": 6.166,
+          "c": 6.167,
+          "e": 6.170355
+        },
+        {
+          "o": 6.166,
+          "h": 6.171,
+          "l": 6.156,
+          "c": 6.158,
+          "e": 6.169232
+        },
+        {
+          "o": 6.156,
+          "h": 6.156,
+          "l": 6.142,
+          "c": 6.154,
+          "e": 6.167847
+        },
+        {
+          "o": 6.154,
+          "h": 6.16,
+          "l": 6.142,
+          "c": 6.143,
+          "e": 6.165589
+        },
+        {
+          "o": 6.142,
+          "h": 6.147,
+          "l": 6.126,
+          "c": 6.141,
+          "e": 6.163353
+        },
+        {
+          "o": 6.141,
+          "h": 6.154,
+          "l": 6.141,
+          "c": 6.154,
+          "e": 6.162503
+        },
+        {
+          "o": 6.154,
+          "h": 6.158,
+          "l": 6.148,
+          "c": 6.158,
+          "e": 6.162094
+        },
+        {
+          "o": 6.155,
+          "h": 6.155,
+          "l": 6.147,
+          "c": 6.147,
+          "e": 6.160721
+        },
+        {
+          "o": 6.148,
+          "h": 6.151,
+          "l": 6.135,
+          "c": 6.142,
+          "e": 6.15902
+        },
+        {
+          "o": 6.144,
+          "h": 6.153,
+          "l": 6.14,
+          "c": 6.152,
+          "e": 6.158381
+        },
+        {
+          "o": 6.15,
+          "h": 6.156,
+          "l": 6.143,
+          "c": 6.148,
+          "e": 6.157438
+        },
+        {
+          "o": 6.146,
+          "h": 6.155,
+          "l": 6.141,
+          "c": 6.155,
+          "e": 6.157216
+        },
+        {
+          "o": 6.156,
+          "h": 6.157,
+          "l": 6.144,
+          "c": 6.148,
+          "e": 6.156378
+        },
+        {
+          "o": 6.143,
+          "h": 6.143,
+          "l": 6.125,
+          "c": 6.127,
+          "e": 6.153707
+        },
+        {
+          "o": 6.126,
+          "h": 6.135,
+          "l": 6.122,
+          "c": 6.131,
+          "e": 6.151643
+        },
+        {
+          "o": 6.13,
+          "h": 6.136,
+          "l": 6.126,
+          "c": 6.136,
+          "e": 6.150221
+        },
+        {
+          "o": 6.137,
+          "h": 6.144,
+          "l": 6.135,
+          "c": 6.138,
+          "e": 6.14911
+        },
+        {
+          "o": 6.14,
+          "h": 6.148,
+          "l": 6.14,
+          "c": 6.142,
+          "e": 6.148464
+        }
+      ],
+      "support": 6.122,
+      "resistance": 6.207,
+      "sweep_idx": 0,
+      "trendline": {
+        "i1": 0,
+        "v1": 6.207,
+        "i2": 15,
+        "v2": 6.16
+      },
+      "has_bos": false,
+      "marking_details": [
+        "\ud83d\udfe9 DEMAND OB ($6.122): Pichhli 30 candles ka sabse mazboot buying zone jahan se price bounce hua.",
+        "\ud83d\udfe5 SUPPLY OB ($6.207): Upar ka selling zone jahan sellers active hain.",
+        "\u2b55 SWEEP ($6.207): Is candle ne fake breakout karke retail stop-loss hunt kiye aur wapas palta.",
+        "\ud83d\udcd0 Trendline & EMA21: $6.207 se $6.16 ko jod kar trend direction aur entry momentum mark kiya."
+      ],
+      "tf_summary": "5m:UP | 15m:DOWN | 1H:DOWN | 4H:UP | 6H:UP | 12H:UP | 1D:UP | 1W:UP | 1M:DOWN | 2M:DOWN | 3M:DOWN | 1Y:DOWN",
+      "entry_time": "09:20 PM IST",
+      "exit_time": "10:05 PM \u2013 11:20 PM IST",
+      "entry_inr": 567.95,
+      "sl_inr": 570.03,
+      "tgt_inr": 563.51,
+      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: Market breadth 25 bearish vs 2 \u0648\u0627\u0644\u062b bullish hai, Sentiment Extreme Fear (12/100) par hai, aur 15m/1H timeframes down hone ke saath AVAXUSDT par 98.6% ML win rate wala setup mil raha hai jisme 9 aur 20 EMA downtrend aur resistance rejection confirm kar rahe hain.\n\u2022 Time & Currency Plan: Entry Time 09:20 PM IST fix hai, Expected Exit Window 10:05 PM \u2013 11:20 PM IST rahegi, aur entry \u20b9567.95 ($6.142) par karke SL \u20b9570.03 ($6.1645) aur Target \u20b9563.51 ($6.09399) par set kiya hai.\n\u2022 \ud83c\udfaf Mera Final Decision: \u2705 TRADE LENA HAI: ABHI SELL KAREIN kyunki macro bearish sentiment aur 98.6% ML confidence ke sath short momentum strong hai."
     }
   ]
 }
