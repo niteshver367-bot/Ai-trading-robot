@@ -71,7 +71,7 @@ def save_permanent_memory(strategies_list):
 LEARNED_STRATEGIES = load_permanent_memory()
 VIDEO_QUEUE = []
 PROCESSED_VIDEOS = set()
-AUTO_STATUS = {"running": False, "learned_count": len(LEARNED_STRATEGIES)}
+AUTO_STATUS = {"running": False, "learned_count": len(LEARNED_STRATEGIES), "last_note": ""}
 
 class ChannelInput(BaseModel):
     channel_url: str
@@ -85,6 +85,7 @@ def background_video_learner():
             if vid_url in PROCESSED_VIDEOS:
                 continue
             try:
+                AUTO_STATUS["last_note"] = f"Dekh raha hai: {vid_url.split('v=')[-1]}"
                 response = ai_client.models.generate_content(
                     model=ACTIVE_MODEL,
                     contents=types.Content(
@@ -100,9 +101,12 @@ def background_video_learner():
                     save_permanent_memory(LEARNED_STRATEGIES)
                 PROCESSED_VIDEOS.add(vid_url)
                 AUTO_STATUS["learned_count"] = len(LEARNED_STRATEGIES)
-            except Exception:
-                pass
-            time.sleep(45)
+                AUTO_STATUS["last_note"] = "Saved! Agla video 60 sec mein..."
+            except Exception as e:
+                # Agar video bahut lamba (Live stream) hai ya limit hit hui toh note dikhayega
+                err_msg = str(e)[:60]
+                AUTO_STATUS["last_note"] = f"Skipped 1 long/restricted video ({err_msg})"
+            time.sleep(60)
         else:
             AUTO_STATUS["running"] = False
             time.sleep(5)
@@ -122,7 +126,7 @@ def get_auto_status():
         "running": AUTO_STATUS["running"],
         "remaining_videos": len(VIDEO_QUEUE),
         "learned_count": len(LEARNED_STRATEGIES),
-        "latest_rule": LEARNED_STRATEGIES[-1] if LEARNED_STRATEGIES else ""
+        "last_note": AUTO_STATUS["last_note"]
     }
 
 @app.post("/api/start-channel-learning")
@@ -145,16 +149,21 @@ def start_channel_learning(data: ChannelInput):
         channel_id = match.group(1)
         rss_url = "".join(["https://", "www.", "youtube.com", f"/feeds/videos.xml?channel_id={channel_id}"])
         rss_xml = requests.get(rss_url, timeout=8).text
-        video_ids = re.findall(r'<yt:videoId>([a-zA-Z0-9_-]{11})</yt:videoId>', rss_xml)
-
+        
+        # Sirf normal videos uthana (YouTube Shorts ko filter karke hatana)
+        entries = re.findall(r'<entry>(.*?)</entry>', rss_xml, re.DOTALL)
         added = 0
-        for vid in video_ids[:15]:
-            v_link = "".join(["https://", "www.", "youtube.com", "/watch?v=", vid])
-            if v_link not in PROCESSED_VIDEOS and v_link not in VIDEO_QUEUE:
-                VIDEO_QUEUE.append(v_link)
-                added += 1
+        for entry in entries:
+            if "/shorts/" in entry:
+                continue
+            vid_match = re.search(r'<yt:videoId>([a-zA-Z0-9_-]{11})</yt:videoId>', entry)
+            if vid_match:
+                v_link = "".join(["https://", "www.", "youtube.com", "/watch?v=", vid_match.group(1)])
+                if v_link not in PROCESSED_VIDEOS and v_link not in VIDEO_QUEUE:
+                    VIDEO_QUEUE.append(v_link)
+                    added += 1
 
-        return {"message": f"Channel ki {added} videos mil gayi! Robot ek-ek karke sab dekhega aur permanent save karega.", "queued": len(VIDEO_QUEUE)}
+        return {"message": f"Channel ki {added} full videos mil gayi! (Shorts hata diye gaye). Robot sab dekhega.", "queued": len(VIDEO_QUEUE)}
     except Exception as e:
         return {"error": f"Channel read karne mein dikkat aayi: {str(e)}"}
 
