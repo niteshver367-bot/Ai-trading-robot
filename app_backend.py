@@ -1,4 +1,9 @@
 import os
+import re
+import json
+import base64
+import time
+import threading
 import requests
 import pandas as pd
 import ta
@@ -10,53 +15,136 @@ from sklearn.ensemble import RandomForestClassifier
 from google import genai
 from google.genai import types
 
-app = FastAPI(title="Multimodal AI & ML Trading Robot")
+app = FastAPI(title="Permanent Memory ML & AI Trading Robot")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "")
-ai_client = genai.Client(api_key=GEMINI_KEY) if GEMINI_KEY else None
+GH_TOKEN = os.environ.get("GITHUB_TOKEN", "")
+GH_REPO = "niteshver367-bot/Ai-trading-robot"
+MEMORY_FILE = "memory.json"
 
-# Updated 2026 Active Gemini Model
+ai_client = genai.Client(api_key=GEMINI_KEY) if GEMINI_KEY else None
 ACTIVE_MODEL = "gemini-3.5-flash-lite"
 
-LEARNED_STRATEGIES = [
-    "SMC Liquidity Sweep: Look for fake breakouts below support or above resistance followed by strong reversal candle and high volume."
+DEFAULT_STRATEGIES = [
+    "SMC Liquidity Sweep: Support ke niche ya Resistance ke upar fake breakout (stop-loss hunt) ke baad strong reversal candle aur high volume par entry lein.",
+    "Risk Rule: Hamesha strict Stop-Loss lagayein, overbought RSI (>75) mein buying chase na karein, aur sideways market se bachein."
 ]
 
-class VideoInput(BaseModel):
-    youtube_url: str
-
-@app.get("/")
-def home():
-    return {"status": "Multimodal ML + Gemini AI Robot is Live!", "learned_count": len(LEARNED_STRATEGIES)}
-
-@app.post("/api/learn-video")
-def learn_from_youtube(data: VideoInput):
-    if not ai_client:
-        return {"error": "Render mein GEMINI_API_KEY set nahi hai."}
+# GitHub se Permanent Memory Load Karna
+def load_permanent_memory():
+    if not GH_TOKEN:
+        return DEFAULT_STRATEGIES.copy()
     try:
-        url = data.youtube_url.strip()
-        if "youtu.be/" in url:
-            vid_id = url.split("youtu.be/")[1].split("?")[0]
-            url = "".join(["https://", "www.", "youtube.com", "/watch?v=", vid_id])
-        elif "v=" in url:
-            vid_id = url.split("v=")[1].split("&")[0]
-            url = "".join(["https://", "www.", "youtube.com", "/watch?v=", vid_id])
+        u = "".join(["https://", "api.", "github.com", f"/repos/{GH_REPO}/contents/{MEMORY_FILE}"])
+        headers = {"Authorization": f"token {GH_TOKEN}"}
+        res = requests.get(u, headers=headers, timeout=6)
+        if res.status_code == 200:
+            content = base64.b64decode(res.json()["content"]).decode("utf-8")
+            return json.loads(content)
+    except Exception:
+        pass
+    return DEFAULT_STRATEGIES.copy()
 
-        response = ai_client.models.generate_content(
-            model=ACTIVE_MODEL,
-            contents=types.Content(
-                parts=[
-                    types.Part(file_data=types.FileData(file_uri=url)),
-                    types.Part(text="Watch and listen to this trading video carefully. Extract the exact crypto trading strategy rules (Entry, Stop-Loss, Target, Indicators, Chart Patterns) in 3 crisp bullet points in simple Hindi-English.")
-                ]
-            )
-        )
-        summary = response.text.strip()
-        LEARNED_STRATEGIES.append(summary)
-        return {"message": "Video dekh kar strategy seekh li gayi!", "learned_rule": summary}
+# GitHub par Permanent Memory Save Karna
+def save_permanent_memory(strategies_list):
+    if not GH_TOKEN:
+        return
+    try:
+        u = "".join(["https://", "api.", "github.com", f"/repos/{GH_REPO}/contents/{MEMORY_FILE}"])
+        headers = {"Authorization": f"token {GH_TOKEN}"}
+        res = requests.get(u, headers=headers, timeout=6)
+        sha = res.json().get("sha") if res.status_code == 200 else None
+
+        encoded = base64.b64encode(json.dumps(strategies_list, indent=2).encode("utf-8")).decode("utf-8")
+        payload = {"message": "Robot learned new video strategy", "content": encoded}
+        if sha:
+            payload["sha"] = sha
+        requests.put(u, headers=headers, json=payload, timeout=8)
+    except Exception:
+        pass
+
+LEARNED_STRATEGIES = load_permanent_memory()
+VIDEO_QUEUE = []
+PROCESSED_VIDEOS = set()
+AUTO_STATUS = {"running": False, "learned_count": len(LEARNED_STRATEGIES)}
+
+class ChannelInput(BaseModel):
+    channel_url: str
+
+def background_video_learner():
+    global AUTO_STATUS, LEARNED_STRATEGIES
+    while True:
+        if VIDEO_QUEUE and ai_client:
+            AUTO_STATUS["running"] = True
+            vid_url = VIDEO_QUEUE.pop(0)
+            if vid_url in PROCESSED_VIDEOS:
+                continue
+            try:
+                response = ai_client.models.generate_content(
+                    model=ACTIVE_MODEL,
+                    contents=types.Content(
+                        parts=[
+                            types.Part(file_data=types.FileData(file_uri=vid_url)),
+                            types.Part(text="Watch and listen to this crypto trading video. Extract the exact trading strategy rules (Entry, Stop-Loss, Target, Indicators) in 2 short bullet points in simple Hindi-English.")
+                        ]
+                    )
+                )
+                summary = response.text.strip()
+                LEARNED_STRATEGIES.append(summary)
+                PROCESSED_VIDEOS.add(vid_url)
+                AUTO_STATUS["learned_count"] = len(LEARNED_STRATEGIES)
+                save_permanent_memory(LEARNED_STRATEGIES)
+            except Exception:
+                pass
+            time.sleep(45)
+        else:
+            AUTO_STATUS["running"] = False
+            time.sleep(5)
+
+threading.Thread(target=background_video_learner, daemon=True).start()
+
+@app.get("/api/auto-status")
+def get_auto_status():
+    return {
+        "running": AUTO_STATUS["running"],
+        "remaining_videos": len(VIDEO_QUEUE),
+        "learned_count": len(LEARNED_STRATEGIES),
+        "latest_rule": LEARNED_STRATEGIES[-1] if LEARNED_STRATEGIES else ""
+    }
+
+@app.post("/api/start-channel-learning")
+def start_channel_learning(data: ChannelInput):
+    url = data.channel_url.strip()
+    try:
+        if "watch?v=" in url or "youtu.be/" in url:
+            vid_id = url.split("youtu.be/")[1].split("?")[0] if "youtu.be/" in url else url.split("v=")[1].split("&")[0]
+            clean_url = "".join(["https://", "www.", "youtube.com", "/watch?v=", vid_id])
+            if clean_url not in PROCESSED_VIDEOS:
+                VIDEO_QUEUE.append(clean_url)
+            return {"message": "Video queue mein jud gaya! Seekhne ke baad GitHub par permanent save ho jayega.", "queued": len(VIDEO_QUEUE)}
+
+        headers = {"User-Agent": "Mozilla/5.0"}
+        html = requests.get(url, headers=headers, timeout=8).text
+        match = re.search(r'"externalId":"(UC[a-zA-Z0-9_-]{22})"', html) or re.search(r'channel_id=(UC[a-zA-Z0-9_-]{22})', html)
+        if not match:
+            return {"error": "Channel ID nahi mili. Channel ka Home page link paste karein."}
+
+        channel_id = match.group(1)
+        rss_url = "".join(["https://", "www.", "youtube.com", f"/feeds/videos.xml?channel_id={channel_id}"])
+        rss_xml = requests.get(rss_url, timeout=8).text
+        video_ids = re.findall(r'<yt:videoId>([a-zA-Z0-9_-]{11})</yt:videoId>', rss_xml)
+
+        added = 0
+        for vid in video_ids[:15]:
+            v_link = "".join(["https://", "www.", "youtube.com", "/watch?v=", vid])
+            if v_link not in PROCESSED_VIDEOS and v_link not in VIDEO_QUEUE:
+                VIDEO_QUEUE.append(v_link)
+                added += 1
+
+        return {"message": f"Channel ki {added} videos mil gayi! Robot ek-ek karke sab dekhega aur permanent save karega.", "queued": len(VIDEO_QUEUE)}
     except Exception as e:
-        return {"error": f"Video process karne mein dikkat aayi: {str(e)}"}
+        return {"error": f"Channel read karne mein dikkat aayi: {str(e)}"}
 
 def fetch_top_coins(limit=100):
     u_okx = "".join(["https://", "www.", "okx.com", "/api/v5/market/tickers?instType=SWAP"])
@@ -137,14 +225,14 @@ def get_live_signals():
     top_picks = ml_candidates[:5]
 
     for item in top_picks:
-        item["ai_verdict"] = f"ML Model Win Chance: {item['ml_prob']}% | RSI: {item['rsi']}"
+        item["ai_verdict"] = f"ML Win Chance: {item['ml_prob']}% | RSI: {item['rsi']}"
         if ai_client:
             try:
-                strategies_context = "\n".join(LEARNED_STRATEGIES[-3:])
-                prompt = f"Based on these learned strategies:\n{strategies_context}\nEvaluate {item['symbol']} {item['signal']} at {item['entry']} (ML Win: {item['ml_prob']}%, RSI: {item['rsi']}). Give 1 short sentence advice."
+                strategies_context = "\n".join(LEARNED_STRATEGIES[-5:])
+                prompt = f"Based on these learned strategies:\n{strategies_context}\nEvaluate {item['symbol']} {item['signal']} at {item['entry']} (ML Win: {item['ml_prob']}%, RSI: {item['rsi']}). Give 1 short sentence advice in simple Hindi-English (Hinglish)."
                 resp = ai_client.models.generate_content(model=ACTIVE_MODEL, contents=prompt)
                 item["ai_verdict"] = resp.text.strip()
             except Exception:
                 pass
 
-    return {"total_scanned": len(coins), "signals": top_picks}
+    return {"total_scanned": len(coins), "learned_total": len(LEARNED_STRATEGIES), "signals": top_picks}
