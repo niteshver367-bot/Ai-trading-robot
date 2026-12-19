@@ -1,29 +1,29 @@
 {
   "total_scanned": 540,
   "learned_total": 40,
-  "videos_watched": 74,
-  "historical_charts": 10080,
-  "historical_candles": 179620,
-  "updated_at": "09:38 PM IST",
+  "videos_watched": 75,
+  "historical_charts": 10620,
+  "historical_candles": 190170,
+  "updated_at": "09:40 PM IST",
   "signals": [
     {
       "exch": "okx",
       "raw_sym": "SHIB-USDT-SWAP",
-      "symbol": "SHIBUSDT \u2022 CoinSwitch (+3.9%)",
+      "symbol": "SHIBUSDT \u2022 CoinSwitch (+3.54%)",
       "signal": "SHORT (SELL)",
       "side": "SHORT",
       "ml_prob": 100.0,
-      "entry": 3.304e-06,
+      "entry": 3.302e-06,
       "stop_loss": 0.0,
       "target": 0.0,
-      "rsi": 39.4,
+      "rsi": 38.1,
       "profit_pct": 100.0,
       "risk_pct": -100.0,
       "profit_10k": 10000.0,
       "risk_10k": -10000.0,
       "strategies_used": [
-        "CoinSwitch Gainer (+3.9%)",
-        "Bearish Pullback Setup (RSI 39.4)"
+        "CoinSwitch Gainer (+3.54%)",
+        "Bearish Pullback Setup (RSI 38.1)"
       ],
       "chart_candles": [
         {
@@ -248,36 +248,37 @@
       },
       "has_bos": false,
       "marking_details": [
-        "\ud83d\ude80 CoinSwitch 24h Gainer: +3.9% upar chal raha hai.",
+        "\ud83d\ude80 CoinSwitch 24h Gainer: +3.54% upar chal raha hai.",
         "\ud83d\udfe9 DEMAND OB ($3e-06): Pichhli 30 candles ka sabse mazboot buying zone jahan se price bounce hua.",
         "\ud83d\udfe5 SUPPLY OB ($3e-06): Upar ka selling zone jahan sellers active hain.",
         "\u2b55 SWEEP ($3e-06) & Trendline: $3e-06 se $3e-06 ko jod kar liquidity sweep aur trend mark kiya."
       ],
       "tf_summary": "5m:DOWN | 15m:DOWN | 1H:DOWN | 4H:UP | 6H:UP | 12H:UP | 1D:DOWN | 1W:UP | 1M:DOWN | 2M:DOWN | 3M:DOWN | 1Y:DOWN",
-      "entry_time": "09:38 PM IST",
-      "exit_time": "10:23 PM \u2013 11:38 PM IST",
+      "entry_time": "09:40 PM IST",
+      "exit_time": "10:25 PM \u2013 11:40 PM IST",
       "entry_inr": 0.0,
       "sl_inr": 0.0,
       "tgt_inr": 0.0,
-      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: Bhai, mere 10,080 historical charts aur 1.79 lakh candles ke experience ke mutabiq, CoinSwitch par SHIB (+3.9%) top gainer hai lekin market ka sentiment Extreme Fear (12/100) par hai aur 5m se 1H tak saare short-term timeframes DOWN hain. YouTube strategy ke breakout aur fake-out rule ko follow karte hue, jab price NY session ke range se reject ho kar supply zone (3e-06) par aayi, tab maine bearish pullback aur RSI 39.4 ko dekhte hue SHORT setup confirm kiya. S&P report ke mutabiq ETH strong hai par yahan breadth 3 vs 16 bearish hai, isliye ye short trade high-probability hai.\n\u2022 Profit & Time Plan: Is trade mein humara expected profit +100.0% (yani \u20b910,000 profit \u20b910,000 ke trade par) ka hai; entry humne 09:38 PM IST par li hai aur iska exact exit window 10:23 PM \u2013 11:38 PM IST ke beech rahega.\n\u2022 \ud83c\udfaf Mera Final Decision: \u2705 TRADE LENA HAI: ABHI SELL KAREIN (Kyunki market breadth bearish hai aur short-term timeframes mein downward momentum strong hai)."
+      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: Apne 10,620 historical charts aur 190,170 candles ke experience ke sath, maine CoinSwitch ke top gainer SHIBUSDT (+3.54%) ko analyze kiya. Market sentiment 'Extreme Fear' (12/100) par hai aur breadth 2 Bullish vs 19 Bearish hai. Lower timeframes (5m, 15m, 1H, 1D) DOWN hain jabki ETH/BTC strong hai aur S&P ne Ethereum ko lowest risk rank kiya hai. YouTube ki 9:30 AM/New York open pullback strategy aur Bearish Pullback setup (RSI 38.1) ko dekhte hue, resistance zone se ek solid shorting opportunity ban rahi hai.\n\u2022 Profit & Total Plan: Expected profit +100.0% (\u20b910,000 return on a \u20b910,000 trade) ka target hai. Entry time 09:40 PM IST fix ki gayi hai, aur exact exit window 10:25 PM se 11:40 PM IST ke beech rahegi.\n\u2022 \ud83c\udfaf Mera Final Decision: \u2705 TRADE LENA HAI: ABHI SELL KAREIN kyunki lower timeframes aur extreme fear sentiment bearish continuation ka clear signal de rahe hain."
     },
     {
       "exch": "okx",
       "raw_sym": "ETH-USDT-SWAP",
-      "symbol": "ETHUSDT \u2022 CoinSwitch (+5.41%)",
+      "symbol": "ETHUSDT \u2022 CoinSwitch (+4.79%)",
       "signal": "SHORT (SELL)",
       "side": "SHORT",
-      "ml_prob": 99.5,
-      "entry": 1562.19,
-      "stop_loss": 1570.69719,
-      "target": 1544.04133,
-      "rsi": 48.8,
+      "ml_prob": 99.6,
+      "entry": 1561.3,
+      "stop_loss": 1569.80719,
+      "target": 1543.15133,
+      "rsi": 47.5,
       "profit_pct": 1.16,
       "risk_pct": 0.54,
       "profit_10k": 116.0,
       "risk_10k": 54.0,
       "strategies_used": [
-        "CoinSwitch Gainer (+5.41%)"
+        "CoinSwitch Gainer (+4.79%)",
+        "Bearish Pullback Setup (RSI 47.5)"
       ],
       "chart_candles": [
         {
@@ -487,8 +488,8 @@
           "o": 1562.85,
           "h": 1563.5,
           "l": 1561.0,
-          "c": 1562.19,
-          "e": 1563.067952
+          "c": 1561.3,
+          "e": 1562.987043
         }
       ],
       "support": 1551.44,
@@ -502,36 +503,36 @@
       },
       "has_bos": false,
       "marking_details": [
-        "\ud83d\ude80 CoinSwitch 24h Gainer: +5.41% upar chal raha hai.",
+        "\ud83d\ude80 CoinSwitch 24h Gainer: +4.79% upar chal raha hai.",
         "\ud83d\udfe9 DEMAND OB ($1551.44): Pichhli 30 candles ka sabse mazboot buying zone jahan se price bounce hua.",
         "\ud83d\udfe5 SUPPLY OB ($1577.17): Upar ka selling zone jahan sellers active hain.",
         "\u2b55 SWEEP ($1577.17) & Trendline: $1577.17 se $1567.82 ko jod kar liquidity sweep aur trend mark kiya."
       ],
       "tf_summary": "5m:DOWN | 15m:DOWN | 1H:DOWN | 4H:UP | 6H:UP | 12H:UP | 1D:DOWN | 1W:UP | 1M:DOWN | 2M:DOWN | 3M:DOWN | 1Y:DOWN",
-      "entry_time": "09:38 PM IST",
-      "exit_time": "10:23 PM \u2013 11:38 PM IST",
-      "entry_inr": 144455.71,
-      "sl_inr": 145242.37,
-      "tgt_inr": 142777.5,
-      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: Bhai, 73 videos ke learning aur 1,79,620 historical candles ke data ko match karke, CoinSwitch ke top gainer ETHUSDT (+5.41%) pe strict **SHORT** setup ban raha hai. Market sentiment Extreme Fear (12/100) pe hai aur CoinSwitch gainers breadth me 16 Bearish vs 3 Bullish ka heavy pressure hai. Lower timeframes (5m, 15m, 1H) DOWN hain jabki 4H/6H/12H me temporary pump ke baad rejection dikh raha hai\u2014bilkul NY session ke fakeout aur New York open ke false manipulation candle jaisa, jahan price resistance ke paas jakar trap banata hai.\n\u2022 Profit & Time Plan: Entry time 09:38 PM IST par exact $1562.19 (\u20b91,44,455.71) se SHORT trade initiate ki hai, jiska Stop Loss \u20b91,45,242.37 ($1570.69) aur Target \u20b91,42,777.5 ($1544.04) par set hai. Expected profit +1.16% (\u20b9116 on \u20b910,000 trade) hai, aur exit window 10:23 PM se 11:38 PM IST ke beech ki targetted hai.\n\u2022 \ud83c\udfaf Mera Final Decision: \u2705 TRADE LENA HAI: ABHI SELL KAREIN (Kyunki high timeframe resistance aur bearish breadth ke beech ye ek high-probability short-selling trap capture karne ka best mauka hai)."
+      "entry_time": "09:40 PM IST",
+      "exit_time": "10:25 PM \u2013 11:40 PM IST",
+      "entry_inr": 144373.41,
+      "sl_inr": 145160.07,
+      "tgt_inr": 142695.2,
+      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: 10,620 historical charts aur 1.9L+ candles ke experience ke baad, CoinSwitch gainer ETH (+4.79%) par 15-min New York manipulation/pullback aur 9:30 AM range-break strategy match ki hai. Market sentiment Extreme Fear (12/100) hai, aur 5m-15m-1H timeframes DOWN hain jabki 4H-12H-1H up hain, upar se S&P report Ethereum ke favor mein hai par breadth 2 vs 19 bearish hone ki wajah se hum short setup le rahe hain.\n\u2022 Profit & Time Plan: Expected profit +1.16% (\u20b9116 on \u20b910,000 trade), Entry Time: 09:40 PM IST, aur Expected Exit Window: 10:25 PM \u2013 11:40 PM IST ke beech hogi.\n\u2022 \ud83c\udfaf Mera Final Decision: \u2705 TRADE LENA HAI: ABHI SELL KAREIN (Kyunki 15-min supply zone aur bearish pullback setup ke mutabiq short entry ka 99.6% ML win probability mil raha hai)."
     },
     {
       "exch": "okx",
       "raw_sym": "ADA-USDT-SWAP",
-      "symbol": "ADAUSDT \u2022 CoinSwitch (+4.12%)",
+      "symbol": "ADAUSDT \u2022 CoinSwitch (+3.64%)",
       "signal": "SHORT (SELL)",
       "side": "SHORT",
       "ml_prob": 99.4,
       "entry": 0.1338,
-      "stop_loss": 0.13455,
-      "target": 0.1322,
+      "stop_loss": 0.13456,
+      "target": 0.13218,
       "rsi": 42.9,
-      "profit_pct": 1.2,
-      "risk_pct": 0.56,
-      "profit_10k": 120.0,
-      "risk_10k": 56.0,
+      "profit_pct": 1.21,
+      "risk_pct": 0.57,
+      "profit_10k": 121.0,
+      "risk_10k": 57.0,
       "strategies_used": [
-        "CoinSwitch Gainer (+4.12%)",
+        "CoinSwitch Gainer (+3.64%)",
         "Bearish Pullback Setup (RSI 42.9)"
       ],
       "chart_candles": [
@@ -741,7 +742,7 @@
         {
           "o": 0.134,
           "h": 0.1342,
-          "l": 0.1338,
+          "l": 0.1337,
           "c": 0.1338,
           "e": 0.134212
         }
@@ -757,23 +758,23 @@
       },
       "has_bos": false,
       "marking_details": [
-        "\ud83d\ude80 CoinSwitch 24h Gainer: +4.12% upar chal raha hai.",
+        "\ud83d\ude80 CoinSwitch 24h Gainer: +3.64% upar chal raha hai.",
         "\ud83d\udfe9 DEMAND OB ($0.1331): Pichhli 30 candles ka sabse mazboot buying zone jahan se price bounce hua.",
         "\ud83d\udfe5 SUPPLY OB ($0.1361): Upar ka selling zone jahan sellers active hain.",
         "\u2b55 SWEEP ($0.1361) & Trendline: $0.1361 se $0.135 ko jod kar liquidity sweep aur trend mark kiya."
       ],
       "tf_summary": "5m:DOWN | 15m:DOWN | 1H:DOWN | 4H:UP | 6H:UP | 12H:UP | 1D:DOWN | 1W:UP | 1M:DOWN | 2M:DOWN | 3M:DOWN | 1Y:DOWN",
-      "entry_time": "09:38 PM IST",
-      "exit_time": "10:23 PM \u2013 11:38 PM IST",
+      "entry_time": "09:40 PM IST",
+      "exit_time": "10:25 PM \u2013 11:40 PM IST",
       "entry_inr": 12.37,
       "sl_inr": 12.44,
       "tgt_inr": 12.22,
-      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: Bhai, mere 73 YouTube video rules aur 1,79,620 historical candles ke anubhav ke mutabiq, ADA aaj ka CoinSwitch Top Gainer (+4.12%) hone ke bawajood 16 bearish vs 3 bullish market breadth aur 12/100 Extreme Fear sentiment me fas gaya hai. Lower timeframes (5m, 15m, 1H) DOWN hain aur 4H range breakout ke baad supply/resistance ($0.1361) se bearish pullback setup (RSI 42.9) confirm ho raha hai, jisme ML win rate bhi 99.4% hai!\n\u2022 Profit & Time Plan: Hum isme short (sell) trade plan kar rahe hain jisme expected profit +1.2% (\u20b9120 on \u20b910,000 trade) hai. Entry time 09:38 PM IST hai aur expected exit window 10:23 PM \u2013 11:38 PM IST ke beech rahegi.\n\u2022 \ud83c\udfaf Mera Final Decision: \u2705 TRADE LENA HAI: ABHI SELL KAREIN kyunki ADA gainer hone ke baad bhi bearish rejection aur lower timeframe downtrend me fast downside target hit karne ke liye taiyar hai!"
+      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: Bhai, 10,620 historical charts aur 1.9 lakh candles padhne ke baad, aaj CoinSwitch ke top gainer ADA pe nazar hai jo +3.64% up hai. Market me 'Extreme Fear' (12/100) chal raha hai aur overall CoinSwitch breadth 2 Bullish vs 19 Bearish hai. 5m, 15m aur 1H timeframes DOWN hain, aur hamari YouTube strategy (pullback/resistance rejection aur 9:30 AM/EST breakout ke baad supply level se re-test) bilkul match kar rahi hai. S&P ki news Ethereum ke favor me hai par ETH/BTC up hone ke bawajud high-timeframe trends aur 99.4% ML win rate ke sath hum yahan SHORT (SELL) setup bana rahe hain!\n\u2022 Profit & Time Plan: Expected profit +1.21% hai (yaani \u20b910,000 ke trade par \u20b9121 ka profit). Entry ka exact time 09:40 PM IST hai, aur hamara targeted exit window 10:25 PM se 11:40 PM IST ke beech rahega.\n\u2022 \ud83c\udfaf Mera Final Decision: \u2705 TRADE LENA HAI: ABHI SELL KAREIN (Kyunki resistance rejection aur bearish timeframe alignment ke sath ye short-term pullback setup ekdum solid profit dega)."
     },
     {
       "exch": "okx",
       "raw_sym": "NEO-USDT-SWAP",
-      "symbol": "NEOUSDT \u2022 CoinSwitch (+3.83%)",
+      "symbol": "NEOUSDT \u2022 CoinSwitch (+3.53%)",
       "signal": "SHORT (SELL)",
       "side": "SHORT",
       "ml_prob": 99.3,
@@ -786,7 +787,7 @@
       "profit_10k": 81.0,
       "risk_10k": 38.0,
       "strategies_used": [
-        "CoinSwitch Gainer (+3.83%)",
+        "CoinSwitch Gainer (+3.53%)",
         "Bearish Pullback Setup (RSI 45.9)"
       ],
       "chart_candles": [
@@ -1012,37 +1013,37 @@
       },
       "has_bos": false,
       "marking_details": [
-        "\ud83d\ude80 CoinSwitch 24h Gainer: +3.83% upar chal raha hai.",
+        "\ud83d\ude80 CoinSwitch 24h Gainer: +3.53% upar chal raha hai.",
         "\ud83d\udfe9 DEMAND OB ($1.406): Pichhli 30 candles ka sabse mazboot buying zone jahan se price bounce hua.",
         "\ud83d\udfe5 SUPPLY OB ($1.428): Upar ka selling zone jahan sellers active hain.",
         "\u2b55 SWEEP ($1.428) & Trendline: $1.428 se $1.415 ko jod kar liquidity sweep aur trend mark kiya."
       ],
       "tf_summary": "5m:DOWN | 15m:DOWN | 1H:DOWN | 4H:UP | 6H:UP | 12H:UP | 1D:UP | 1W:UP | 1M:DOWN | 2M:DOWN | 3M:DOWN | 1Y:DOWN",
-      "entry_time": "09:38 PM IST",
-      "exit_time": "10:23 PM \u2013 11:38 PM IST",
+      "entry_time": "09:40 PM IST",
+      "exit_time": "10:25 PM \u2013 11:40 PM IST",
       "entry_inr": 130.29,
       "sl_inr": 130.79,
       "tgt_inr": 129.23,
-      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: Bhai, mere 73 YouTube video lessons, 10,080 historical charts aur 1.79 lakh candles ka experience yehi bolta hai ki CoinSwitch ke top gainer NEOUSDT (+3.83%) mein abhi bearish pullback setup ban raha hai jahan RSI 45.9 par hai. Market overall Extreme Fear (12/100) mein hai aur 3 vs 16 breadth bearish hone ke sath 5m, 15m, 1H timeframes DOWN hain, jabki ETH/BTC up hone se altcoins mein manipulation wick par shorting ka solid NY open range break rule match ho gaya hai!\n\u2022 Profit & Time Plan: Target +0.81% expected profit (\u20b981 on \u20b910,000 trade) ka hai, jisme Entry Time 09:38 PM IST par hai aur Expected Exit Window 10:23 PM \u2013 11:38 PM IST ke beech rahegi.\n\u2022 \ud83c\udfaf Mera Final Decision: \u2705 TRADE LENA HAI: ABHI SELL KAREIN (Kyunki 99.3% ML win rate aur supply/resistance rejection ke sath ye short setup high-probability hai!)"
+      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: 10,620 historical charts aur 1.9L+ candles ke data ke mutabiq, CoinSwitch par NEOUSDT +3.53% up hai par overall market breadth 2 Bullish vs 19 Bearish hai aur Extreme Fear (12) chal raha hai. YouTube strategy ke 9:30/9:40 AM range breakout aur pullback rules ke hisaab se, 5m-1H timeframe DOWN hain jabki 4H-1D UP hain, aur supply zone se bearish pullback setup ban raha hai jisme ML win rate 99.3% hai.\n\u2022 Profit & Time Plan: Expected profit +0.81% (\u20b981 on \u20b910,000 trade), Entry Time: 09:40 PM IST, aur Expected Exit Window: 10:25 PM \u2013 11:40 PM IST.\n\u2022 \ud83c\udfaf Mera Final Decision: \u2705 TRADE LENA HAI: ABHI SELL KAREIN kyunki short-term timeframes mein bearish pullback aur supply/resistance rejection confirm ho raha hai."
     },
     {
       "exch": "okx",
       "raw_sym": "APT-USDT-SWAP",
-      "symbol": "APTUSDT \u2022 CoinSwitch (+6.58%)",
+      "symbol": "APTUSDT \u2022 CoinSwitch (+6.04%)",
       "signal": "SHORT (SELL)",
       "side": "SHORT",
-      "ml_prob": 97.9,
-      "entry": 0.3758,
-      "stop_loss": 0.37847,
-      "target": 0.3701,
-      "rsi": 43.8,
-      "profit_pct": 1.52,
-      "risk_pct": 0.71,
-      "profit_10k": 152.0,
-      "risk_10k": 71.0,
+      "ml_prob": 98.3,
+      "entry": 0.3756,
+      "stop_loss": 0.3783,
+      "target": 0.36983,
+      "rsi": 43.2,
+      "profit_pct": 1.54,
+      "risk_pct": 0.72,
+      "profit_10k": 154.0,
+      "risk_10k": 72.0,
       "strategies_used": [
-        "CoinSwitch Gainer (+6.58%)",
-        "Bearish Pullback Setup (RSI 43.8)"
+        "CoinSwitch Gainer (+6.04%)",
+        "Bearish Pullback Setup (RSI 43.2)"
       ],
       "chart_candles": [
         {
@@ -1251,9 +1252,9 @@
         {
           "o": 0.3765,
           "h": 0.377,
-          "l": 0.3758,
-          "c": 0.3758,
-          "e": 0.377349
+          "l": 0.3755,
+          "c": 0.3756,
+          "e": 0.377331
         }
       ],
       "support": 0.3744,
@@ -1267,18 +1268,18 @@
       },
       "has_bos": false,
       "marking_details": [
-        "\ud83d\ude80 CoinSwitch 24h Gainer: +6.58% upar chal raha hai.",
+        "\ud83d\ude80 CoinSwitch 24h Gainer: +6.04% upar chal raha hai.",
         "\ud83d\udfe9 DEMAND OB ($0.3744): Pichhli 30 candles ka sabse mazboot buying zone jahan se price bounce hua.",
         "\ud83d\udfe5 SUPPLY OB ($0.3886): Upar ka selling zone jahan sellers active hain.",
         "\u2b55 SWEEP ($0.3886) & Trendline: $0.3886 se $0.3796 ko jod kar liquidity sweep aur trend mark kiya."
       ],
       "tf_summary": "5m:DOWN | 15m:DOWN | 1H:DOWN | 4H:UP | 6H:UP | 12H:UP | 1D:DOWN | 1W:UP | 1M:UP | 2M:DOWN | 3M:DOWN | 1Y:DOWN",
-      "entry_time": "09:38 PM IST",
-      "exit_time": "10:23 PM \u2013 11:38 PM IST",
-      "entry_inr": 34.75,
-      "sl_inr": 35.0,
-      "tgt_inr": 34.22,
-      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: Bhai, 10,080 historical charts aur 1.79 lakh candles ke experience ke baad, CoinSwitch gainers me breadth overall bearish (16 bearish vs 3 bullish) hai aur sentiment Extreme Fear (12/100) par hai. APTUSDT (+6.58%) par New York range breakout aur bearish pullback setup (RSI 43.8, Supply @ $0.3886) ke rules match ho rahe hain, jisse 5m-15m-1H timeframe DOWN hain.\n\u2022 Profit +1.52% expected [\u20b9152 on \u20b910k trade], Entry Time: 09:38 PM IST, aur Exit Window: 10:23 PM \u2013 11:38 PM IST ke beech plan ki gayi hai.\n\u2022 \ud83c\udfaf Mera Final Decision: \u2705 TRADE LENA HAI: ABHI SELL KAREIN kyunki 97.9% ML win rate aur bearish confluence resistance ke paas shorting ka solid mauka de rahe hain."
+      "entry_time": "09:40 PM IST",
+      "exit_time": "10:25 PM \u2013 11:40 PM IST",
+      "entry_inr": 34.73,
+      "sl_inr": 34.98,
+      "tgt_inr": 34.2,
+      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: Apne 10,620 historical charts aur 190,170 candles ke experience ke sath, CoinSwitch ke top gainer APT ko analyze kiya. Market sentiment 'Extreme Fear' (12/100) par hai aur breadth 2 Bullish vs 19 Bearish hone ke bawajud APT +6.04% up hai, jisme YouTube ke 9:30 AM/NY open breakout aur pullback strategy ke mutabiq supply zone ($0.3886) se rejection aur 5m-15m-1H bearish timeframes alignment mil rahi hai. ML win rate bhi 98.3% hai!\n\u2022 Profit & Time Plan: Expected profit +1.54% (\u20b9154 profit on a \u20b910,000 trade) targetted hai; Entry Time 09:40 PM IST par hai aur Expected Exit Window 10:25 PM \u2013 11:40 PM IST ke beech hogi.\n\u2022 \ud83c\udfaf Mera Final Decision: \u2705 TRADE LENA HAI: ABHI SELL KAREIN (Kyunki multi-timeframe bearish alignment aur supply/resistance pullback rule ke hisab se yahan short entry par quick gain ka setup 98.3% probability de raha hai)."
     }
   ]
 }
