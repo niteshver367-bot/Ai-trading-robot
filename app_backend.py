@@ -16,6 +16,9 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], all
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "")
 ai_client = genai.Client(api_key=GEMINI_KEY) if GEMINI_KEY else None
 
+# Updated 2026 Active Gemini Model
+ACTIVE_MODEL = "gemini-3.5-flash-lite"
+
 LEARNED_STRATEGIES = [
     "SMC Liquidity Sweep: Look for fake breakouts below support or above resistance followed by strong reversal candle and high volume."
 ]
@@ -41,7 +44,7 @@ def learn_from_youtube(data: VideoInput):
             url = "".join(["https://", "www.", "youtube.com", "/watch?v=", vid_id])
 
         response = ai_client.models.generate_content(
-            model="gemini-2.5-flash",
+            model=ACTIVE_MODEL,
             contents=types.Content(
                 parts=[
                     types.Part(file_data=types.FileData(file_uri=url)),
@@ -139,7 +142,7 @@ def get_live_signals():
             try:
                 strategies_context = "\n".join(LEARNED_STRATEGIES[-3:])
                 prompt = f"Based on these learned strategies:\n{strategies_context}\nEvaluate {item['symbol']} {item['signal']} at {item['entry']} (ML Win: {item['ml_prob']}%, RSI: {item['rsi']}). Give 1 short sentence advice."
-                resp = ai_client.models.generate_content(model="gemini-2.5-flash", contents=prompt)
+                resp = ai_client.models.generate_content(model=ACTIVE_MODEL, contents=prompt)
                 item["ai_verdict"] = resp.text.strip()
             except Exception:
                 pass
