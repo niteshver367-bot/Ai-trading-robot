@@ -18,7 +18,7 @@ from sklearn.ensemble import RandomForestClassifier
 from google import genai
 from google.genai import types
 
-app = FastAPI(title="CoinSwitch Top Gainers Pro-Chart AI Robot")
+app = FastAPI(title="CoinSwitch Futures Gainers Pro-Chart AI Robot")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "")
@@ -34,19 +34,6 @@ ACTIVE_MODEL = "gemini-3.5-flash-lite"
 
 IST = timezone(timedelta(hours=5, minutes=30))
 IS_SCANNING = False
-
-COINSWITCH_COINS = {
-    "BTC", "ETH", "SOL", "XRP", "DOGE", "ADA", "AVAX", "SHIB", "DOT", "LINK",
-    "TRX", "MATIC", "POL", "BCH", "LTC", "NEAR", "UNI", "APT", "ICP", "FIL",
-    "ATOM", "ARB", "OP", "INJ", "RNDR", "RENDER", "SUI", "SEI", "TIA", "PEPE",
-    "FLOKI", "BONK", "WIF", "FET", "AGIX", "GRT", "AAVE", "MKR", "SNX", "COMP",
-    "SAND", "MANA", "AXS", "GALA", "CHZ", "CRV", "LDO", "RUNE", "FTM", "S",
-    "ALGO", "VET", "EGLD", "THETA", "EOS", "XTZ", "FLOW", "KAVA", "ZEC", "DASH",
-    "NEO", "IOTA", "ONT", "ZIL", "ENJ", "BAT", "1INCH", "DYDX", "ENS", "IMX",
-    "BLUR", "JASMY", "ROSE", "ONE", "CELO", "ANKR", "GMT", "APE", "PENGU",
-    "TON", "NOT", "DOGS", "HMSTR", "EIGEN", "ENA", "W", "JUP", "PYTH", "STRK",
-    "MANTA", "ALT", "DYM", "PIXEL", "PORTAL", "AEVO", "ETHFI", "BOME", "ONDO", "TAO"
-}
 
 SEARCH_TOPICS = [
     "crypto+futures+trading+strategy+hindi",
@@ -78,7 +65,7 @@ def gh_read_json(filename, default_val):
         pass
     return default_val
 
-def gh_write_json(filename, data_obj, commit_msg="24/7 CoinSwitch Gainers AI update"):
+def gh_write_json(filename, data_obj, commit_msg="24/7 Futures Gainers AI update"):
     if not GH_TOKEN:
         return
     try:
@@ -231,23 +218,12 @@ def read_all_crypto_macro_charts_and_news():
 
     return " || ".join(macro_notes) if macro_notes else "Global Crypto Charts Normal"
 
+# Saare USDT Futures TOP GAINERS (Jaise MMT, INIT, VELO, WLD, MORPHO, TRUST) Nikalna
 def fetch_coinswitch_gainers():
     gainers = []
     seen = set()
 
-    cs_live_set = set(COINSWITCH_COINS)
-    try:
-        u_cs = "".join(["https://", "coinswitch.co", "/pro/api/v1/realtime-rates/ticker/all"])
-        cs_res = requests.get(u_cs, headers={"User-Agent": "Mozilla/5.0"}, timeout=4)
-        if cs_res.status_code == 200:
-            cs_json = cs_res.json()
-            for sym_key in str(cs_json).split("'"):
-                clean_k = sym_key.upper().replace("/INR", "").replace("/USDT", "").replace("INR", "").replace("USDT", "")
-                if clean_k in COINSWITCH_COINS:
-                    cs_live_set.add(clean_k)
-    except Exception:
-        pass
-
+    # 1. OKX USDT Perpetual Futures Top Gainers
     try:
         u_okx = "".join(["https://", "www.", "okx.com", "/api/v5/market/tickers?instType=SWAP"])
         data = requests.get(u_okx, timeout=5).json().get("data", [])
@@ -255,18 +231,20 @@ def fetch_coinswitch_gainers():
             if not d['instId'].endswith('-USDT-SWAP'):
                 continue
             base = d['instId'].replace("-USDT-SWAP", "")
-            if base not in cs_live_set or base in seen:
+            if base in seen:
                 continue
             last_p = float(d.get('last', 0))
             open_24h = float(d.get('open24h', 0))
-            if open_24h > 0:
+            vol_usdt = float(d.get('volCcy24h', 0))
+            if open_24h > 0 and vol_usdt > 500000:
                 pct_chg = ((last_p - open_24h) / open_24h) * 100
-                if pct_chg > 0.5:
+                if pct_chg >= 2.0:  # Top Gainers (+2% se upar)
                     seen.add(base)
-                    gainers.append(("okx", d['instId'], base + "USDT", round(pct_chg, 2)))
+                    gainers.append(("okx", d['instId'], base + "/USDT", round(pct_chg, 2)))
     except Exception:
         pass
 
+    # 2. Gate.io USDT Perpetual Futures Top Gainers (MMT, SKYAI, INIT, VELO, TRUST, MORPHO sab isme milenge!)
     try:
         u_gate = "".join(["https://", "api.", "gateio.ws", "/api/v4/futures/usdt/tickers"])
         g_data = requests.get(u_gate, timeout=5).json()
@@ -274,17 +252,19 @@ def fetch_coinswitch_gainers():
             if not d['contract'].endswith('_USDT'):
                 continue
             base = d['contract'].replace("_USDT", "")
-            if base not in cs_live_set or base in seen:
+            if base in seen:
                 continue
             pct_chg = float(d.get('change_percentage', 0))
-            if pct_chg > 0.5:
+            vol_usdt = float(d.get('volume_24h_settle', 0))
+            if pct_chg >= 2.0 and vol_usdt > 500000:  # Top Gainers (+2% se upar)
                 seen.add(base)
-                gainers.append(("gate", d['contract'], base + "USDT", round(pct_chg, 2)))
+                gainers.append(("gate", d['contract'], base + "/USDT", round(pct_chg, 2)))
     except Exception:
         pass
 
+    # Sabse zyada % badhne wale Top Gainers ko sabse upar rakhna (Bilkul CoinSwitch Gainers tab ki tarah!)
     gainers.sort(key=lambda x: x[3], reverse=True)
-    return gainers[:45]
+    return gainers[:50]
 
 def analyze_stage1_ml(coin_tuple):
     exch, raw_sym, clean_sym, gain_pct = coin_tuple
@@ -367,13 +347,13 @@ def analyze_stage1_ml(coin_tuple):
             t_val2 = round(float(recent_30['high'].iloc[t_idx2]), 6)
 
         marking_details = [
-            f"🚀 CoinSwitch 24h Gainer: +{gain_pct}% upar chal raha hai.",
+            f"🚀 Futures 24h Top Gainer: +{gain_pct}% upar chal raha hai.",
             f"🟩 DEMAND OB (${support_lvl}): Pichhli 30 candles ka sabse mazboot buying zone jahan se price bounce hua.",
             f"🟥 SUPPLY OB (${resistance_lvl}): Upar ka selling zone jahan sellers active hain.",
             f"⭕ SWEEP (${sweep_price}) & Trendline: ${t_val1} se ${t_val2} ko jod kar liquidity sweep aur trend mark kiya."
         ]
 
-        applied_strategies = [f"CoinSwitch Gainer (+{gain_pct}%)"]
+        applied_strategies = [f"24h Gainer (+{gain_pct}%)"]
         if curr['ema_9'] > curr['ema_21'] > curr['ema_50']:
             applied_strategies.append("EMA 9/21/50 Bullish Stack")
         elif curr['ema_9'] < curr['ema_21'] < curr['ema_50']:
@@ -399,18 +379,19 @@ def analyze_stage1_ml(coin_tuple):
             applied_strategies.append("Bearish Break of Structure (BOS)")
             has_bos = True
 
-        if 52 <= curr['rsi'] <= 72:
+        if 52 <= curr['rsi'] <= 75:
             applied_strategies.append(f"Bullish Momentum (RSI {round(curr['rsi'], 1)})")
         elif 30 <= curr['rsi'] <= 48:
-            applied_strategies.append(f"Bearish Pullback Setup (RSI {round(curr['rsi'], 1)})")
+            applied_strategies.append(f"Top Rejection Setup (RSI {round(curr['rsi'], 1)})")
 
-        if prob_up >= 62 and curr['rsi'] > 50:
+        if prob_up >= 58 and curr['rsi'] > 50:
             sl = round(price - (1.5 * atr), 5)
             tgt = round(price + (3.2 * atr), 5)
             profit_pct = round(((tgt - price) / price) * 100, 2)
             risk_pct = round(((price - sl) / price) * 100, 2)
             return {
-                "exch": exch, "raw_sym": raw_sym, "symbol": f"{clean_sym} • CoinSwitch (+{gain_pct}%)",
+                "exch": exch, "raw_sym": raw_sym, "symbol": f"{clean_sym} (+{gain_pct}%)",
+                "gain_pct": gain_pct,
                 "signal": "LONG (BUY)", "side": "LONG", "ml_prob": round(prob_up, 1),
                 "entry": price, "stop_loss": sl, "target": tgt, "rsi": round(curr['rsi'], 1),
                 "profit_pct": profit_pct, "risk_pct": risk_pct,
@@ -425,13 +406,14 @@ def analyze_stage1_ml(coin_tuple):
                 "has_bos": has_bos,
                 "marking_details": marking_details
             }
-        elif prob_up <= 35 and curr['rsi'] < 50:
+        elif prob_up <= 40 and curr['rsi'] < 50:
             sl = round(price + (1.5 * atr), 5)
             tgt = round(price - (3.2 * atr), 5)
             profit_pct = round(((price - tgt) / price) * 100, 2)
             risk_pct = round(((sl - price) / price) * 100, 2)
             return {
-                "exch": exch, "raw_sym": raw_sym, "symbol": f"{clean_sym} • CoinSwitch (+{gain_pct}%)",
+                "exch": exch, "raw_sym": raw_sym, "symbol": f"{clean_sym} (+{gain_pct}%)",
+                "gain_pct": gain_pct,
                 "signal": "SHORT (SELL)", "side": "SHORT", "ml_prob": round(100 - prob_up, 1),
                 "entry": price, "stop_loss": sl, "target": tgt, "rsi": round(curr['rsi'], 1),
                 "profit_pct": profit_pct, "risk_pct": risk_pct,
@@ -527,9 +509,10 @@ def run_full_market_scan():
 
         bull_count = sum(1 for x in ml_candidates if x['side'] == 'LONG')
         bear_count = sum(1 for x in ml_candidates if x['side'] == 'SHORT')
-        market_breadth = f"CoinSwitch Gainers Breadth: {bull_count} Bullish vs {bear_count} Bearish"
+        market_breadth = f"Top Gainers Breadth: {bull_count} Bullish vs {bear_count} Bearish"
 
-        ml_candidates.sort(key=lambda x: x['ml_prob'], reverse=True)
+        # Sabse zyada 24h Gainer % wale coins ko upar rakhna (taaki MMT, INIT, VELO, WLD, MORPHO turant dikhein)
+        ml_candidates.sort(key=lambda x: (x['gain_pct'], x['ml_prob']), reverse=True)
         top_picks = ml_candidates[:5]
 
         charts_this_scan = len(coins) * 12
@@ -552,16 +535,16 @@ def run_full_market_scan():
             item["tgt_inr"] = round(item["target"] * usd_inr, 2)
 
             strats_text = ", ".join(item["strategies_used"])
-            item["ai_reasoning"] = f"• Kya Sochkar Decision Liya: CoinSwitch Top Gainer par {strats_text} bana hai aur Expected Profit +{item['profit_pct']}% (₹{int(item['profit_10k'])} on ₹10k) hai.\n• 🎯 Mera Final Decision: {item['signal']} par entry lein (Entry: {now_ist}, Exit Window: {exit_window})."
+            item["ai_reasoning"] = f"• Kya Sochkar Decision Liya: Futures Top Gainer par {strats_text} bana hai aur Expected Profit +{item['profit_pct']}% (₹{int(item['profit_10k'])} on ₹10k) hai.\n• 🎯 Mera Final Decision: {item['signal']} par entry lein (Entry: {now_ist}, Exit Window: {exit_window})."
 
             if ai_client:
                 try:
                     prompt = f"""
-                    You are an expert Pro Crypto Trader speaking directly to the user in Hinglish about a CoinSwitch Top Gainer coin.
+                    You are an expert Pro Crypto Trader speaking directly to the user in Hinglish about a Futures Top Gainer coin.
                     Combine ALL your accumulated knowledge:
                     1. Lifetime Experience: {experience_summary}
                     2. All Learned YouTube Video Rules: {all_learned_knowledge}
-                    3. CoinSwitch Gainers Breadth (5m-1Y): {market_breadth}
+                    3. Top Gainers Breadth (5m-1Y): {market_breadth}
                     4. Live Breaking News & Macro Charts: {macro_charts_and_news}
                     5. Live Coin Setup: {item['symbol']} | Signal: {item['signal']} | Entry: ${item['entry']} (₹{item['entry_inr']}) | SL: ${item['stop_loss']} (₹{item['sl_inr']}) | Target: ${item['target']} (₹{item['tgt_inr']}) | Expected Profit: +{item['profit_pct']}% (₹{int(item['profit_10k'])} on ₹10,000 trade) | ML Win: {item['ml_prob']}%
                     6. Entry Time: {now_ist} | Expected Exit Window: {exit_window}
@@ -569,7 +552,7 @@ def run_full_market_scan():
                     8. All 12 Timeframes (5m to 1Y): {all_tf_summary}
 
                     Write your thought process and clear personal verdict in this EXACT 3-line Hinglish format:
-                    • Kya Sochkar Decision Liya: (explain clearly what live candles/order block/sweep you saw on this CoinSwitch Gainer coin, how YouTube rules & past charts matched, and what 5m-1Y timeframes & news say)
+                    • Kya Sochkar Decision Liya: (explain clearly what live candles/order block/sweep you saw on this Top Gainer coin, how YouTube rules & past charts matched, and what 5m-1Y timeframes & news say)
                     • Profit & Time Plan: (mention +{item['profit_pct']}% expected profit [₹{int(item['profit_10k'])} on ₹10k], Entry Time {now_ist}, and Exit {exit_window})
                     • 🎯 Mera Final Decision: (give a bold, clear verdict like "✅ TRADE LENA HAI: ABHI BUY KAREIN" or "✅ TRADE LENA HAI: ABHI SELL KAREIN" or "⏳ ABHI TRADE NAHI LENA HAI: PULLBACK KA WAIT KAREIN" with 1-line reason)
                     """
@@ -587,7 +570,7 @@ def run_full_market_scan():
             "updated_at": now_ist,
             "signals": top_picks
         }
-        gh_write_json(TRADES_FILE, LATEST_SCAN_CACHE, "24/7 CoinSwitch Gainers Marked Chart Scan")
+        gh_write_json(TRADES_FILE, LATEST_SCAN_CACHE, "24/7 Futures Top Gainers Marked Chart Scan")
     finally:
         IS_SCANNING = False
     return LATEST_SCAN_CACHE
@@ -609,7 +592,7 @@ def serve_app():
     if os.path.exists("index.html"):
         with open("index.html", "r", encoding="utf-8") as f:
             return f.read()
-    return "<h3>CoinSwitch Top Gainers Pro-Chart AI Robot is Live!</h3>"
+    return "<h3>Futures Top Gainers Pro-Chart AI Robot is Live!</h3>"
 
 @app.get("/api/auto-status")
 def get_auto_status():
