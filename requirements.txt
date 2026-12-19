@@ -3,3 +3,6 @@ uvicorn
 requests
 pandas
 ta
+scikit-learn
+youtube-transcript-api
+google-genai
