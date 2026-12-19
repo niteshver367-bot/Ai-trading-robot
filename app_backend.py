@@ -8,6 +8,7 @@ import requests
 import pandas as pd
 import ta
 from fastapi import FastAPI
+from fastapi.responses import HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -31,7 +32,6 @@ DEFAULT_STRATEGIES = [
     "Risk Rule: Hamesha strict Stop-Loss lagayein, overbought RSI (>75) mein buying chase na karein, aur sideways market se bachein."
 ]
 
-# GitHub se Permanent Memory Load Karna
 def load_permanent_memory():
     if not GH_TOKEN:
         return DEFAULT_STRATEGIES.copy()
@@ -46,7 +46,6 @@ def load_permanent_memory():
         pass
     return DEFAULT_STRATEGIES.copy()
 
-# GitHub par Permanent Memory Save Karna
 def save_permanent_memory(strategies_list):
     if not GH_TOKEN:
         return
@@ -103,6 +102,14 @@ def background_video_learner():
             time.sleep(5)
 
 threading.Thread(target=background_video_learner, daemon=True).start()
+
+# Seedha Render URL par App UI Dikhana (Bina Netlify Ke!)
+@app.get("/", response_class=HTMLResponse)
+def serve_app():
+    if os.path.exists("index.html"):
+        with open("index.html", "r", encoding="utf-8") as f:
+            return f.read()
+    return "<h3>AI Trading Robot Server is Live!</h3>"
 
 @app.get("/api/auto-status")
 def get_auto_status():
