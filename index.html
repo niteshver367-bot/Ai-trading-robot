@@ -3,14 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Auto-Learning ML Trading Robot</title>
+  <title>12-Timeframe Autonomous AI Robot</title>
   <style>
     body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #0b0e14; color: #f1f5f9; padding: 16px; }
     .header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid #1e293b; }
-    .title { font-size: 19px; font-weight: 700; color: #38bdf8; }
+    .title { font-size: 18px; font-weight: 700; color: #38bdf8; }
     .scan-btn { background: #2563eb; color: #fff; border: none; padding: 10px 14px; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer; }
     .scan-btn:disabled { background: #334155; }
-    .learn-box { background: #131822; border: 1px solid #1e293b; border-radius: 10px; padding: 12px; margin: 14px 0; }
+    .stats-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+    .stat-card { background: #131822; border: 1px solid #1e293b; border-radius: 10px; padding: 10px 8px; text-align: center; }
+    .stat-num { font-size: 16px; font-weight: 700; color: #34d399; }
+    .stat-lbl { font-size: 11px; color: #94a3b8; margin-top: 3px; }
+    .learn-box { background: #131822; border: 1px solid #1e293b; border-radius: 10px; padding: 12px; margin: 12px 0; }
     .learn-title { font-size: 13px; font-weight: 600; color: #fbbf24; margin-bottom: 8px; }
     .input-row { display: flex; gap: 8px; }
     input { flex: 1; background: #0b0e14; border: 1px solid #334155; color: #fff; padding: 8px 10px; border-radius: 6px; font-size: 13px; }
@@ -18,10 +22,10 @@
     .status { font-size: 13px; color: #94a3b8; margin: 10px 0; }
     .card { background: #131822; border: 1px solid #1e293b; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
     .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .symbol { font-size: 18px; font-weight: 700; }
+    .symbol { font-size: 17px; font-weight: 700; }
     .badge-long { background: #064e3b; color: #34d399; padding: 4px 10px; border-radius: 6px; font-weight: 700; font-size: 12px; }
     .badge-short { background: #7f1d1d; color: #f87171; padding: 4px 10px; border-radius: 6px; font-weight: 700; font-size: 12px; }
-    .verdict { font-size: 12px; color: #e2e8f0; margin-bottom: 10px; background: #0f172a; padding: 8px; border-radius: 6px; border-left: 3px solid #38bdf8; }
+    .verdict { font-size: 12px; color: #e2e8f0; margin-bottom: 10px; background: #0f172a; padding: 8px; border-radius: 6px; border-left: 3px solid #38bdf8; white-space: pre-line; line-height: 1.45; }
     .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; font-size: 13px; }
     .box { background: #0f131c; padding: 8px; border-radius: 8px; }
     .label { color: #64748b; font-size: 11px; }
@@ -30,27 +34,41 @@
 </head>
 <body>
   <div class="header">
-    <div class="title">🧠 Auto-ML Trading Robot</div>
+    <div class="title">🧠 12-TF AI Trading Robot</div>
     <button id="scanBtn" class="scan-btn" onclick="loadSignals()">ML Live Scan</button>
   </div>
 
+  <div class="stats-bar">
+    <div class="stat-card">
+      <div id="vidWatched" class="stat-num">0</div>
+      <div class="stat-lbl">📺 Videos Dekhi</div>
+    </div>
+    <div class="stat-card">
+      <div id="chartsRead" class="stat-num">0</div>
+      <div class="stat-lbl">📊 Purane Charts Padhe</div>
+    </div>
+    <div class="stat-card">
+      <div id="stratCount" class="stat-num">0</div>
+      <div class="stat-lbl">🧠 Saved Strategies</div>
+    </div>
+  </div>
+
   <div class="learn-box">
-    <div class="learn-title">🤖 YouTube Channel Auto-Learner (Permanent Memory)</div>
+    <div class="learn-title">🤖 24/7 YouTube Auto-Learner (Khud + Manual Link)</div>
     <div class="input-row">
-      <input id="ytUrl" type="text" placeholder="Gautam Jha Channel ya Video link dalein..." />
+      <input id="ytUrl" type="text" placeholder="Optional: Koi aur Channel/Video link dalein..." />
       <button id="learnBtn" class="learn-btn" onclick="startAutoLearn()">Auto Seekho</button>
     </div>
     <div id="learnStatus" style="font-size:12px; color:#34d399; margin-top:8px;"></div>
   </div>
 
-  <div id="status" class="status">"ML Live Scan" dabakar Hinglish AI Advice ke saath trades dekhein...</div>
+  <div id="status" class="status">"ML Live Scan" dabakar LIVE 5m se 1Y (12 Timeframes) + BUY/SELL signals dekhein...</div>
   <div id="signalsList"></div>
 
   <script>
     const BASE_URL = ["https://", "ai-trading-robot-3dsx.", "onrender.com"].join("");
     const urlInput = document.getElementById("ytUrl");
 
-    // App khulte hi phone memory se purana link wapas box mein bharna
     const savedLink = localStorage.getItem("active_channel_link");
     if (savedLink) {
       urlInput.value = savedLink;
@@ -61,10 +79,9 @@
       const lStatus = document.getElementById("learnStatus");
       if (!url) return;
 
-      // Link ko phone mein save rakhna (clear nahi karna)
       localStorage.setItem("active_channel_link", url);
       lStatus.style.color = "#fbbf24";
-      lStatus.innerText = "Channel ki videos dhundh kar queue mein daal raha hai...";
+      lStatus.innerText = "Videos dhundh kar queue mein daal raha hai...";
 
       try {
         const res = await fetch(BASE_URL + "/api/start-channel-learning", {
@@ -90,21 +107,23 @@
       try {
         const res = await fetch(BASE_URL + "/api/auto-status");
         const st = await res.json();
+        document.getElementById("vidWatched").innerText = st.videos_watched || 0;
+        document.getElementById("chartsRead").innerText = (st.historical_charts || 0).toLocaleString();
+        document.getElementById("stratCount").innerText = st.learned_count || 0;
+
         const lStatus = document.getElementById("learnStatus");
         if (st.running || st.remaining_videos > 0) {
           lStatus.style.color = "#38bdf8";
-          lStatus.innerText = `🔄 Auto-Learning Chalu Hai... Bachi videos: ${st.remaining_videos} | Kul Saved Strategies: ${st.learned_count}`;
+          lStatus.innerText = `🔄 24/7 Auto-Learner Active... Bachi videos: ${st.remaining_videos}`;
         } else if (localStorage.getItem("active_channel_link")) {
-          // Jab Bachi videos 0 ho jayein tabhi box clear hoga!
           localStorage.removeItem("active_channel_link");
           urlInput.value = "";
           lStatus.style.color = "#34d399";
-          lStatus.innerText = `✅ Saari videos complete ho gayi! Kul Saved Strategies: ${st.learned_count}`;
+          lStatus.innerText = `✅ Saari videos complete! Robot khud nayi videos dhundhta rahega.`;
         }
       } catch (e) {}
     }
 
-    // App khulte hi aur har 10 second mein status check karna
     checkAutoStatus();
     setInterval(checkAutoStatus, 10000);
 
@@ -112,26 +131,30 @@
       const btn = document.getElementById("scanBtn");
       const status = document.getElementById("status");
       const list = document.getElementById("signalsList");
-      btn.disabled = true; btn.innerText = "ML Training...";
-      status.innerText = "100 coins par Random Forest ML model train ho raha hai...";
+      btn.disabled = true; btn.innerText = "Scanning Live...";
+      status.innerText = "90 coins ke LIVE 5m se 1Y (12 Timeframes) + Macro Charts + News padh raha hai...";
       list.innerHTML = "";
 
       try {
         const res = await fetch(BASE_URL + "/api/signals");
         const data = await res.json();
-        status.innerText = `Scanned ${data.total_scanned} coins • Permanent Strategies: ${data.learned_total} • Top Picks: ${data.signals.length}`;
-        if (data.signals.length === 0) {
-          list.innerHTML = `<div class="card">Abhi kisi coin mein 68%+ ML Win Probability nahi hai. Thodi der baad scan karein.</div>`;
+        if (data.videos_watched !== undefined) document.getElementById("vidWatched").innerText = data.videos_watched;
+        if (data.historical_charts !== undefined) document.getElementById("chartsRead").innerText = data.historical_charts.toLocaleString();
+        if (data.learned_total !== undefined) document.getElementById("stratCount").innerText = data.learned_total;
+
+        status.innerText = `LIVE Scanned ${data.total_scanned} charts (5m–1Y) at ${data.updated_at}`;
+        if (!data.signals || data.signals.length === 0) {
+          list.innerHTML = `<div class="card">Abhi kisi coin mein 68%+ ML Win Probability nahi hai. 5–10 minute baad scan karein.</div>`;
         }
         data.signals.forEach(s => {
-          const isLong = s.signal === "LONG";
+          const isLong = s.signal.includes("LONG");
           list.innerHTML += `
             <div class="card">
               <div class="card-top">
                 <div><span class="symbol">${s.symbol}</span> <span style="font-size:12px;color:#fbbf24">(ML Win: ${s.ml_prob}%)</span></div>
                 <span class="${isLong ? 'badge-long' : 'badge-short'}">${s.signal}</span>
               </div>
-              <div class="verdict">🤖 ${s.ai_verdict}</div>
+              <div class="verdict">${s.ai_verdict}</div>
               <div class="grid">
                 <div class="box"><div class="label">ENTRY</div><div class="val">${s.entry}</div></div>
                 <div class="box"><div class="label">STOP LOSS</div><div class="val" style="color:#f87171">${s.stop_loss}</div></div>
@@ -140,7 +163,7 @@
             </div>`;
         });
       } catch (e) {
-        status.innerText = "Status: " + e.message + " (30 sec baad dobara dabayein)";
+        status.innerText = "Status: " + e.message + " (10 sec baad dobara dabayein)";
       }
       btn.disabled = false; btn.innerText = "ML Live Scan";
     }
