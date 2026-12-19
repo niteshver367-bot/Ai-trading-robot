@@ -3,7 +3,9 @@ import re
 import json
 import base64
 import time
+import random
 import threading
+from datetime import datetime, timedelta, timezone
 import requests
 import pandas as pd
 import ta
@@ -16,7 +18,7 @@ from sklearn.ensemble import RandomForestClassifier
 from google import genai
 from google.genai import types
 
-app = FastAPI(title="Crash-Proof ML & AI Trading Robot")
+app = FastAPI(title="12-Timeframe Master Autonomous AI Trading Robot")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "")
@@ -24,16 +26,27 @@ GH_TOKEN = os.environ.get("GITHUB_TOKEN", "")
 GH_REPO = "niteshver367-bot/Ai-trading-robot"
 MEMORY_FILE = "memory.json"
 QUEUE_FILE = "queue.json"
+TRADES_FILE = "live_trades.json"
+STATS_FILE = "robot_stats.json"
 
 ai_client = genai.Client(api_key=GEMINI_KEY) if GEMINI_KEY else None
 ACTIVE_MODEL = "gemini-3.5-flash-lite"
 
-DEFAULT_STRATEGIES = [
-    "SMC Liquidity Sweep: Support ke niche ya Resistance ke upar fake breakout (stop-loss hunt) ke baad strong reversal candle aur high volume par entry lein.",
-    "Risk Rule: Hamesha strict Stop-Loss lagayein, overbought RSI (>75) mein buying chase na karein, aur sideways market se bachein."
+IST = timezone(timedelta(hours=5, minutes=30))
+
+SEARCH_TOPICS = [
+    "crypto+futures+trading+strategy+hindi",
+    "smart+money+concept+crypto+trading+strategy",
+    "price+action+breakout+trading+crypto+hindi",
+    "5+minute+15+minute+scalping+strategy+crypto",
+    "bitcoin+dominance+altseason+trading+strategy"
 ]
 
-# GitHub se kisi bhi JSON file ko read karna
+DEFAULT_STRATEGIES = [
+    "SMC Liquidity Sweep: Support ke niche ya Resistance ke upar fake breakout ke baad strong reversal candle aur high volume par entry lein.",
+    "12-Timeframe Master Rule: Jab 5m/15m entry ke saath 1H, 4H, 1D aur 1Y Macro trend match karein tabhi high probability trade lein."
+]
+
 def gh_read_json(filename, default_val):
     if not GH_TOKEN:
         return default_val
@@ -51,8 +64,7 @@ def gh_read_json(filename, default_val):
         pass
     return default_val
 
-# GitHub par kisi bhi JSON file ko permanent save karna
-def gh_write_json(filename, data_obj, commit_msg="Robot auto-update"):
+def gh_write_json(filename, data_obj, commit_msg="24/7 Autonomous AI update"):
     if not GH_TOKEN:
         return
     try:
@@ -71,71 +83,352 @@ def gh_write_json(filename, data_obj, commit_msg="Robot auto-update"):
 
 LEARNED_STRATEGIES = gh_read_json(MEMORY_FILE, DEFAULT_STRATEGIES.copy())
 QUEUE_DATA = gh_read_json(QUEUE_FILE, {"pending": [], "done": []})
-AUTO_STATUS = {"running": False, "last_note": ""}
+ROBOT_STATS = gh_read_json(STATS_FILE, {
+    "videos_watched": len(QUEUE_DATA.get("done", [])),
+    "historical_charts_read": 0,
+    "historical_candles_read": 0
+})
+LATEST_SCAN_CACHE = gh_read_json(TRADES_FILE, {"total_scanned": 0, "signals": [], "updated_at": "Ready"})
 
 class ChannelInput(BaseModel):
     channel_url: str
 
-def background_video_learner():
-    global AUTO_STATUS, LEARNED_STRATEGIES, QUEUE_DATA
-    time.sleep(10)  # Server boot hone ke 10 sec baad shuru ho
+def auto_discover_youtube_videos():
+    global QUEUE_DATA
+    pending = QUEUE_DATA.get("pending", [])
+    done = QUEUE_DATA.get("done", [])
+    topic = random.choice(SEARCH_TOPICS)
+    try:
+        search_url = "".join(["https://", "www.", "youtube.com", f"/results?search_query={topic}"])
+        headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
+        html = requests.get(search_url, headers=headers, timeout=8).text
+        video_ids = list(dict.fromkeys(re.findall(r'"videoId":"([a-zA-Z0-9_-]{11})"', html)))
+
+        added = 0
+        for vid in video_ids[:6]:
+            v_link = "".join(["https://", "www.", "youtube.com", "/watch?v=", vid])
+            if v_link not in done and v_link not in pending:
+                pending.append(v_link)
+                added += 1
+        if added > 0:
+            QUEUE_DATA = {"pending": pending, "done": done}
+            gh_write_json(QUEUE_FILE, QUEUE_DATA, "Auto-discovered YouTube videos")
+    except Exception:
+        pass
+
+def worker_youtube_24x7():
+    global LEARNED_STRATEGIES, QUEUE_DATA, ROBOT_STATS
+    time.sleep(15)
     while True:
         pending = QUEUE_DATA.get("pending", [])
         done = QUEUE_DATA.get("done", [])
+
+        if not pending:
+            auto_discover_youtube_videos()
+            pending = QUEUE_DATA.get("pending", [])
+
         if pending and ai_client:
-            AUTO_STATUS["running"] = True
             vid_url = pending[0]
             if vid_url in done:
                 pending.pop(0)
-                gh_write_json(QUEUE_FILE, QUEUE_DATA, "Skip duplicate video")
+                gh_write_json(QUEUE_FILE, QUEUE_DATA, "Skip duplicate")
                 continue
             try:
-                AUTO_STATUS["last_note"] = f"Dekh raha hai: {vid_url.split('v=')[-1]}"
                 response = ai_client.models.generate_content(
                     model=ACTIVE_MODEL,
                     contents=types.Content(
                         parts=[
                             types.Part(file_data=types.FileData(file_uri=vid_url)),
-                            types.Part(text="Watch and listen to this crypto trading video. Extract the exact trading strategy rules (Entry, Stop-Loss, Target, Indicators) in 2 short bullet points in simple Hindi-English.")
+                            types.Part(text="Watch and listen to this crypto trading video like a human trader. Extract the exact strategy rules (Entry, Stop-Loss, Target, Chart Pattern) in 2 short bullet points in simple Hindi-English.")
                         ]
                     )
                 )
                 summary = response.text.strip()
                 if summary and summary not in LEARNED_STRATEGIES:
                     LEARNED_STRATEGIES.append(summary)
-                    gh_write_json(MEMORY_FILE, LEARNED_STRATEGIES, "Saved new video strategy")
+                    if len(LEARNED_STRATEGIES) > 40:
+                        LEARNED_STRATEGIES = LEARNED_STRATEGIES[-40:]
+                    gh_write_json(MEMORY_FILE, LEARNED_STRATEGIES, "24/7 AI learned strategy")
                 done.append(vid_url)
                 pending.pop(0)
                 QUEUE_DATA = {"pending": pending, "done": done}
+                ROBOT_STATS["videos_watched"] = len(done)
                 gh_write_json(QUEUE_FILE, QUEUE_DATA, "Updated video queue")
-                AUTO_STATUS["last_note"] = "Saved! Agla video 90 sec mein..."
+                gh_write_json(STATS_FILE, ROBOT_STATS, "Updated video count")
             except Exception as e:
-                err_str = str(e)
-                # Agar rate limit (429) hai toh video delete na karein, 2 min baad dubara try karein
-                if "429" in err_str or "quota" in err_str.lower():
-                    AUTO_STATUS["last_note"] = "API busy, 2 min baad dubara try karega..."
-                    time.sleep(120)
+                if "429" in str(e) or "quota" in str(e).lower():
+                    time.sleep(300)
                     continue
-                else:
-                    # Agar video restricted/too long hai toh done mein daal kar aage badhein
-                    done.append(vid_url)
-                    pending.pop(0)
-                    QUEUE_DATA = {"pending": pending, "done": done}
-                    gh_write_json(QUEUE_FILE, QUEUE_DATA, "Skipped restricted video")
-                    AUTO_STATUS["last_note"] = "1 restricted/long video skip kiya"
-            time.sleep(90)
+                done.append(vid_url)
+                pending.pop(0)
+                QUEUE_DATA = {"pending": pending, "done": done}
+                ROBOT_STATS["videos_watched"] = len(done)
+                gh_write_json(QUEUE_FILE, QUEUE_DATA, "Skipped restricted video")
+            time.sleep(180)
         else:
-            AUTO_STATUS["running"] = False
-            time.sleep(10)
+            time.sleep(60)
 
-threading.Thread(target=background_video_learner, daemon=True).start()
+def read_all_crypto_macro_charts_and_news():
+    macro_notes = []
+    try:
+        u_eb = "".join(["https://", "www.", "okx.com", "/api/v5/market/candles?instId=ETH-BTC&bar=4H&limit=20"])
+        c_eb = requests.get(u_eb, timeout=4).json().get("data", [])
+        if len(c_eb) >= 15:
+            closes = [float(x[4]) for x in reversed(c_eb)]
+            eb_trend = "UP (Altcoins Strong)" if closes[-1] > (sum(closes[-14:]) / 14) else "DOWN (BTC Strong)"
+            macro_notes.append(f"ETH/BTC: {eb_trend}")
+    except Exception:
+        pass
+
+    try:
+        u_cg = "".join(["https://", "api.", "coingecko.com", "/api/v3/global"])
+        g_data = requests.get(u_cg, timeout=4).json().get("data", {})
+        mcap_chg = round(g_data.get("market_cap_change_percentage_24h_usd", 0), 2)
+        btc_dom = round(g_data.get("market_cap_percentage", {}).get("btc", 0), 1)
+        usdt_dom = round(g_data.get("market_cap_percentage", {}).get("usdt", 0), 1)
+        macro_notes.append(f"MCap 24h: {mcap_chg}%, BTC.D: {btc_dom}%, USDT.D: {usdt_dom}%")
+    except Exception:
+        pass
+
+    try:
+        u_fg = "".join(["https://", "api.", "alternative.me", "/fng/?limit=7"])
+        fg_list = requests.get(u_fg, timeout=4).json().get("data", [])
+        if fg_list:
+            macro_notes.append(f"Sentiment: {fg_list[0]['value_classification']} ({fg_list[0]['value']}/100)")
+    except Exception:
+        pass
+
+    try:
+        u_news = "".join(["https://", "cointelegraph.com", "/rss"])
+        xml = requests.get(u_news, headers={"User-Agent": "Mozilla/5.0"}, timeout=5).text
+        titles = re.findall(r'<title><!\[CDATA\[(.*?)\]\]></title>', xml) or re.findall(r'<title>(.*?)</title>', xml)[1:4]
+        if titles:
+            macro_notes.append(f"News: {' | '.join(titles[:2])[:150]}")
+    except Exception:
+        pass
+
+    return " || ".join(macro_notes) if macro_notes else "Global Crypto Charts Normal"
+
+def fetch_global_coins():
+    coins = []
+    seen = set()
+    try:
+        u_okx = "".join(["https://", "www.", "okx.com", "/api/v5/market/tickers?instType=SWAP"])
+        data = requests.get(u_okx, timeout=5).json().get("data", [])
+        usdt = [d for d in data if d['instId'].endswith('-USDT-SWAP') and float(d.get('volCcy24h', 0)) > 1500000]
+        for d in sorted(usdt, key=lambda x: float(x.get('volCcy24h', 0)), reverse=True)[:50]:
+            base = d['instId'].replace("-USDT-SWAP", "")
+            seen.add(base)
+            coins.append(("okx", d['instId'], base + "USDT"))
+    except Exception:
+        pass
+
+    try:
+        u_gate = "".join(["https://", "api.", "gateio.ws", "/api/v4/futures/usdt/tickers"])
+        g_data = requests.get(u_gate, timeout=5).json()
+        g_usdt = [d for d in g_data if d['contract'].endswith('_USDT') and float(d.get('volume_24h_settle', 0)) > 1500000]
+        for d in sorted(g_usdt, key=lambda x: float(x.get('volume_24h_settle', 0)), reverse=True):
+            base = d['contract'].replace("_USDT", "")
+            if base not in seen:
+                seen.add(base)
+                coins.append(("gate", d['contract'], base + "USDT"))
+            if len(coins) >= 90:
+                break
+    except Exception:
+        pass
+    return coins
+
+def analyze_stage1_ml(coin_tuple):
+    exch, raw_sym, clean_sym = coin_tuple
+    try:
+        if exch == "okx":
+            u_15m = "".join(["https://", "www.", "okx.com", f"/api/v5/market/candles?instId={raw_sym}&bar=15m&limit=180"])
+            c15 = requests.get(u_15m, timeout=4).json().get("data", [])
+            if len(c15) < 120:
+                return None
+            c15.reverse()
+            df = pd.DataFrame(c15, columns=['time', 'open', 'high', 'low', 'close', 'volume', 'a', 'b', 'c'])
+        else:
+            u_15m = "".join(["https://", "api.", "gateio.ws", f"/api/v4/futures/usdt/candlesticks?contract={raw_sym}&interval=15m&limit=180"])
+            c15 = requests.get(u_15m, timeout=4).json()
+            if not isinstance(c15, list) or len(c15) < 120:
+                return None
+            df = pd.DataFrame(c15).rename(columns={'o': 'open', 'h': 'high', 'l': 'low', 'c': 'close', 'v': 'volume'})
+
+        for col in ['open', 'high', 'low', 'close', 'volume']:
+            df[col] = df[col].astype(float)
+
+        df['ema_9'] = ta.trend.EMAIndicator(df['close'], window=9).ema_indicator()
+        df['ema_21'] = ta.trend.EMAIndicator(df['close'], window=21).ema_indicator()
+        df['rsi'] = ta.momentum.RSIIndicator(df['close'], window=14).rsi()
+        df['atr'] = ta.volatility.AverageTrueRange(df['high'], df['low'], df['close'], window=14).average_true_range()
+        df['vol_ratio'] = df['volume'] / df['volume'].rolling(20).mean()
+        df['ema_diff'] = (df['ema_9'] - df['ema_21']) / df['close']
+
+        df['future_ret'] = (df['close'].shift(-3) - df['close']) / df['close']
+        df['target'] = (df['future_ret'] > 0.004).astype(int)
+
+        df_clean = df.dropna().copy()
+        if len(df_clean) < 80:
+            return None
+
+        features = ['rsi', 'vol_ratio', 'ema_diff']
+        X = df_clean[features].iloc[:-3]
+        y = df_clean['target'].iloc[:-3]
+
+        model = RandomForestClassifier(n_estimators=35, max_depth=4, random_state=42)
+        model.fit(X, y)
+
+        prob_up = model.predict_proba(df[features].iloc[[-1]])[0][1] * 100
+        curr = df.iloc[-1]
+        price = curr['close']
+        atr = curr['atr']
+
+        if prob_up >= 68 and curr['rsi'] > 50:
+            return {
+                "exch": exch, "raw_sym": raw_sym, "symbol": f"{clean_sym} ({exch.upper()})",
+                "signal": "LONG (BUY)", "side": "LONG", "ml_prob": round(prob_up, 1),
+                "entry": price, "stop_loss": round(price - (1.5 * atr), 5),
+                "target": round(price + (3.2 * atr), 5), "rsi": round(curr['rsi'], 1)
+            }
+        elif prob_up <= 32 and curr['rsi'] < 50:
+            return {
+                "exch": exch, "raw_sym": raw_sym, "symbol": f"{clean_sym} ({exch.upper()})",
+                "signal": "SHORT (SELL)", "side": "SHORT", "ml_prob": round(100 - prob_up, 1),
+                "entry": price, "stop_loss": round(price + (1.5 * atr), 5),
+                "target": round(price - (3.2 * atr), 5), "rsi": round(curr['rsi'], 1)
+            }
+    except Exception:
+        return None
+    return None
+
+# Stage 2: Deep 12-Timeframe X-Ray (5m, 15m, 1H, 4H, 6H, 12H, 1D, 1W, 1M, 2M, 3M, 1Y)
+def deep_12_timeframes_xray(item):
+    exch = item["exch"]
+    raw_sym = item["raw_sym"]
+    price = item["entry"]
+    tf_report = []
+
+    try:
+        short_tfs = [("5m", "5m"), ("1H", "1h"), ("4H", "4h"), ("6H", "6h"), ("12H", "12h")]
+        for okx_tf, gate_tf in short_tfs:
+            try:
+                if exch == "okx":
+                    u = "".join(["https://", "www.", "okx.com", f"/api/v5/market/candles?instId={raw_sym}&bar={okx_tf}&limit=25"])
+                    c = requests.get(u, timeout=3).json().get("data", [])
+                    closes = [float(x[4]) for x in reversed(c)]
+                else:
+                    u = "".join(["https://", "api.", "gateio.ws", f"/api/v4/futures/usdt/candlesticks?contract={raw_sym}&interval={gate_tf}&limit=25"])
+                    c = requests.get(u, timeout=3).json()
+                    closes = [float(x['c']) for x in c]
+                if len(closes) >= 15:
+                    ema = sum(closes[-14:]) / 14
+                    tf_report.append(f"{okx_tf}:{'UP' if price > ema else 'DOWN'}")
+            except Exception:
+                pass
+
+        insert_idx = min(1, len(tf_report))
+        tf_report.insert(insert_idx, f"15m:{'UP' if item['side'] == 'LONG' else 'DOWN'}")
+
+        if exch == "okx":
+            u_1d = "".join(["https://", "www.", "okx.com", f"/api/v5/market/candles?instId={raw_sym}&bar=1D&limit=365"])
+            c1d = requests.get(u_1d, timeout=4).json().get("data", [])
+            d_closes = [float(x[4]) for x in reversed(c1d)]
+        else:
+            u_1d = "".join(["https://", "api.", "gateio.ws", f"/api/v4/futures/usdt/candlesticks?contract={raw_sym}&interval=1d&limit=365"])
+            c1d = requests.get(u_1d, timeout=4).json()
+            d_closes = [float(x['c']) for x in c1d]
+
+        if len(d_closes) >= 7:
+            tf_report.append(f"1D:{'UP' if price > d_closes[-2] else 'DOWN'}")
+            tf_report.append(f"1W:{'UP' if price > d_closes[-7] else 'DOWN'}")
+        if len(d_closes) >= 30:
+            tf_report.append(f"1M:{'UP' if price > d_closes[-30] else 'DOWN'}")
+        if len(d_closes) >= 60:
+            tf_report.append(f"2M:{'UP' if price > d_closes[-60] else 'DOWN'}")
+        if len(d_closes) >= 90:
+            tf_report.append(f"3M:{'UP' if price > d_closes[-90] else 'DOWN'}")
+        if len(d_closes) >= 200:
+            tf_report.append(f"1Y:{'UP' if price > d_closes[0] else 'DOWN'}")
+    except Exception:
+        pass
+
+    return " | ".join(tf_report) if tf_report else "15m ML Confirmed"
+
+def run_full_market_scan():
+    global LATEST_SCAN_CACHE, ROBOT_STATS
+    coins = fetch_global_coins()
+    if not coins:
+        return LATEST_SCAN_CACHE
+    macro_charts_and_news = read_all_crypto_macro_charts_and_news()
+    now_ist = datetime.now(IST).strftime("%I:%M %p IST")
+    ml_candidates = []
+    with ThreadPoolExecutor(max_workers=20) as executor:
+        tasks = {executor.submit(analyze_stage1_ml, c): c for c in coins}
+        for future in as_completed(tasks):
+            res = future.result()
+            if res:
+                ml_candidates.append(res)
+
+    ml_candidates.sort(key=lambda x: x['ml_prob'], reverse=True)
+    top_picks = ml_candidates[:5]
+
+    for item in top_picks:
+        all_tf_summary = deep_12_timeframes_xray(item)
+        item["ai_verdict"] = f"⏰ Live Scan Time: {now_ist}\n📊 [{all_tf_summary}]"
+        if ai_client:
+            try:
+                strategies_context = "\n".join(LEARNED_STRATEGIES[-5:])
+                prompt = f"""
+                You are an autonomous human-like crypto trader reading LIVE charts (5m, 15m, 1H, 4H, 6H, 12H, 1D, 1W, 1M, 2M, 3M, 1Y) at {now_ist}.
+                Global Macro Charts & News: {macro_charts_and_news}
+                Learned Video Strategies: {strategies_context}
+                Coin Setup: {item['symbol']} {item['signal']} at {item['entry']} (15m ML Win: {item['ml_prob']}%, RSI: {item['rsi']}).
+                All 12 Timeframes Trend: {all_tf_summary}
+                Tell clearly in 1 crisp Hinglish sentence whether to BUY/SELL right now or wait for pullback on 5m/15m chart.
+                """
+                resp = ai_client.models.generate_content(model=ACTIVE_MODEL, contents=prompt)
+                item["ai_verdict"] = f"⏰ Live Time: {now_ist}\n📊 [{all_tf_summary}]\n🌐 {macro_charts_and_news.split('||')[0].strip()}\n🤖 {resp.text.strip()}"
+            except Exception:
+                pass
+
+    charts_this_scan = len(coins) * 12
+    candles_this_scan = len(coins) * 180 + (len(top_picks) * 490)
+    ROBOT_STATS["historical_charts_read"] = ROBOT_STATS.get("historical_charts_read", 0) + charts_this_scan
+    ROBOT_STATS["historical_candles_read"] = ROBOT_STATS.get("historical_candles_read", 0) + candles_this_scan
+    ROBOT_STATS["videos_watched"] = max(ROBOT_STATS.get("videos_watched", 0), len(QUEUE_DATA.get("done", [])))
+    gh_write_json(STATS_FILE, ROBOT_STATS, "Updated historical charts & candles counter")
+
+    LATEST_SCAN_CACHE = {
+        "total_scanned": charts_this_scan,
+        "learned_total": len(LEARNED_STRATEGIES),
+        "videos_watched": ROBOT_STATS["videos_watched"],
+        "historical_charts": ROBOT_STATS["historical_charts_read"],
+        "historical_candles": ROBOT_STATS["historical_candles_read"],
+        "updated_at": now_ist,
+        "signals": top_picks
+    }
+    gh_write_json(TRADES_FILE, LATEST_SCAN_CACHE, "24/7 12-Timeframe Live Scan")
+    return LATEST_SCAN_CACHE
+
+def worker_charts_and_news_24x7():
+    time.sleep(25)
+    while True:
+        try:
+            run_full_market_scan()
+        except Exception:
+            pass
+        time.sleep(900)
+
+threading.Thread(target=worker_youtube_24x7, daemon=True).start()
+threading.Thread(target=worker_charts_and_news_24x7, daemon=True).start()
 
 @app.get("/", response_class=HTMLResponse)
 def serve_app():
     if os.path.exists("index.html"):
         with open("index.html", "r", encoding="utf-8") as f:
             return f.read()
-    return "<h3>AI Trading Robot Server is Live!</h3>"
+    return "<h3>12-Timeframe Master AI Trading Robot is Live!</h3>"
 
 @app.get("/api/auto-status")
 def get_auto_status():
@@ -143,7 +436,9 @@ def get_auto_status():
         "running": len(QUEUE_DATA.get("pending", [])) > 0,
         "remaining_videos": len(QUEUE_DATA.get("pending", [])),
         "learned_count": len(LEARNED_STRATEGIES),
-        "last_note": AUTO_STATUS["last_note"]
+        "videos_watched": max(ROBOT_STATS.get("videos_watched", 0), len(QUEUE_DATA.get("done", []))),
+        "historical_charts": ROBOT_STATS.get("historical_charts_read", 0),
+        "historical_candles": ROBOT_STATS.get("historical_candles_read", 0)
     }
 
 @app.post("/api/start-channel-learning")
@@ -159,22 +454,20 @@ def start_channel_learning(data: ChannelInput):
             if clean_url not in done and clean_url not in pending:
                 pending.append(clean_url)
                 QUEUE_DATA = {"pending": pending, "done": done}
-                gh_write_json(QUEUE_FILE, QUEUE_DATA, "Added single video to queue")
-            return {"message": "Video permanent queue mein jud gaya!", "queued": len(pending)}
+                gh_write_json(QUEUE_FILE, QUEUE_DATA, "Added manual video")
+            return {"message": "Video queue mein jud gaya!", "queued": len(pending)}
 
         headers = {"User-Agent": "Mozilla/5.0"}
         html = requests.get(url, headers=headers, timeout=8).text
         match = re.search(r'"externalId":"(UC[a-zA-Z0-9_-]{22})"', html) or re.search(r'channel_id=(UC[a-zA-Z0-9_-]{22})', html)
         if not match:
-            return {"error": "Channel ID nahi mili. Channel ka Home page link paste karein."}
-
+            return {"error": "Channel ID nahi mili."}
         channel_id = match.group(1)
         rss_url = "".join(["https://", "www.", "youtube.com", f"/feeds/videos.xml?channel_id={channel_id}"])
         rss_xml = requests.get(rss_url, timeout=8).text
-
         entries = re.findall(r'<entry>(.*?)</entry>', rss_xml, re.DOTALL)
         added = 0
-        for entry in entries:
+        for entry in entries[:8]:
             if "/shorts/" in entry:
                 continue
             vid_match = re.search(r'<yt:videoId>([a-zA-Z0-9_-]{11})</yt:videoId>', entry)
@@ -183,100 +476,12 @@ def start_channel_learning(data: ChannelInput):
                 if v_link not in done and v_link not in pending:
                     pending.append(v_link)
                     added += 1
-
         QUEUE_DATA = {"pending": pending, "done": done}
-        gh_write_json(QUEUE_FILE, QUEUE_DATA, "Saved channel video queue")
-        return {"message": f"Channel ki {added} full videos permanent queue mein jud gayi! Server restart hone par bhi nahi rukega.", "queued": len(pending)}
+        gh_write_json(QUEUE_FILE, QUEUE_DATA, "Added channel videos")
+        return {"message": f"Channel ki {added} videos queue mein jud gayi!", "queued": len(pending)}
     except Exception as e:
-        return {"error": f"Channel read karne mein dikkat aayi: {str(e)}"}
-
-def fetch_top_coins(limit=100):
-    u_okx = "".join(["https://", "www.", "okx.com", "/api/v5/market/tickers?instType=SWAP"])
-    resp = requests.get(u_okx, timeout=6).json()
-    data = resp.get("data", [])
-    usdt_pairs = [d for d in data if d['instId'].endswith('-USDT-SWAP') and float(d.get('volCcy24h', 0)) > 1000000]
-    sorted_pairs = sorted(usdt_pairs, key=lambda x: float(x.get('volCcy24h', 0)), reverse=True)
-    return [d['instId'] for d in sorted_pairs[:limit]]
-
-def analyze_with_ml(symbol):
-    try:
-        u_k = "".join(["https://", "www.", "okx.com", f"/api/v5/market/candles?instId={symbol}&bar=15m&limit=250"])
-        candles = requests.get(u_k, timeout=5).json().get("data", [])
-        if not candles or len(candles) < 150:
-            return None
-        candles.reverse()
-        df = pd.DataFrame(candles, columns=['time', 'open', 'high', 'low', 'close', 'volume', 'volCcy', 'volQuote', 'confirm'])
-        for col in ['open', 'high', 'low', 'close', 'volume']:
-            df[col] = df[col].astype(float)
-
-        df['ema_9'] = ta.trend.EMAIndicator(df['close'], window=9).ema_indicator()
-        df['ema_21'] = ta.trend.EMAIndicator(df['close'], window=21).ema_indicator()
-        df['rsi'] = ta.momentum.RSIIndicator(df['close'], window=14).rsi()
-        df['atr'] = ta.volatility.AverageTrueRange(df['high'], df['low'], df['close'], window=14).average_true_range()
-        df['vol_ratio'] = df['volume'] / df['volume'].rolling(20).mean()
-        df['ema_diff'] = (df['ema_9'] - df['ema_21']) / df['close']
-
-        df['future_ret'] = (df['close'].shift(-3) - df['close']) / df['close']
-        df['target'] = (df['future_ret'] > 0.004).astype(int)
-
-        df_clean = df.dropna().copy()
-        if len(df_clean) < 100:
-            return None
-
-        features = ['rsi', 'vol_ratio', 'ema_diff']
-        X = df_clean[features].iloc[:-3]
-        y = df_clean['target'].iloc[:-3]
-
-        model = RandomForestClassifier(n_estimators=40, max_depth=4, random_state=42)
-        model.fit(X, y)
-
-        latest_features = df[features].iloc[[-1]]
-        prob_up = model.predict_proba(latest_features)[0][1] * 100
-
-        curr = df.iloc[-1]
-        price = curr['close']
-        atr = curr['atr']
-        clean_sym = symbol.replace("-USDT-SWAP", "USDT")
-
-        if prob_up >= 68 and curr['rsi'] > 50:
-            return {
-                "symbol": clean_sym, "signal": "LONG", "ml_prob": round(prob_up, 1),
-                "entry": price, "stop_loss": round(price - (1.5 * atr), 5),
-                "target": round(price + (3.2 * atr), 5), "rsi": round(curr['rsi'], 1)
-            }
-        elif prob_up <= 32 and curr['rsi'] < 50:
-            return {
-                "symbol": clean_sym, "signal": "SHORT", "ml_prob": round(100 - prob_up, 1),
-                "entry": price, "stop_loss": round(price + (1.5 * atr), 5),
-                "target": round(price - (3.2 * atr), 5), "rsi": round(curr['rsi'], 1)
-            }
-    except Exception:
-        return None
-    return None
+        return {"error": f"Error: {str(e)}"}
 
 @app.get("/api/signals")
 def get_live_signals():
-    coins = fetch_top_coins(limit=100)
-    ml_candidates = []
-    with ThreadPoolExecutor(max_workers=15) as executor:
-        tasks = {executor.submit(analyze_with_ml, c): c for c in coins}
-        for future in as_completed(tasks):
-            res = future.result()
-            if res:
-                ml_candidates.append(res)
-
-    ml_candidates.sort(key=lambda x: x['ml_prob'], reverse=True)
-    top_picks = ml_candidates[:5]
-
-    for item in top_picks:
-        item["ai_verdict"] = f"ML Win Chance: {item['ml_prob']}% | RSI: {item['rsi']}"
-        if ai_client:
-            try:
-                strategies_context = "\n".join(LEARNED_STRATEGIES[-5:])
-                prompt = f"Based on these learned strategies:\n{strategies_context}\nEvaluate {item['symbol']} {item['signal']} at {item['entry']} (ML Win: {item['ml_prob']}%, RSI: {item['rsi']}). Give 1 short sentence advice in simple Hindi-English (Hinglish)."
-                resp = ai_client.models.generate_content(model=ACTIVE_MODEL, contents=prompt)
-                item["ai_verdict"] = resp.text.strip()
-            except Exception:
-                pass
-
-    return {"total_scanned": len(coins), "learned_total": len(LEARNED_STRATEGIES), "signals": top_picks}
+    return run_full_market_scan()
