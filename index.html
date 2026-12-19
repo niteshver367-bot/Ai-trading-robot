@@ -3,20 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Trading Robot Pro</title>
+  <title>Multimodal ML Trading Robot</title>
   <style>
     body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #0b0e14; color: #f1f5f9; padding: 16px; }
-    .header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 1px solid #1e293b; }
-    .title { font-size: 20px; font-weight: 700; color: #38bdf8; }
-    .scan-btn { background: #2563eb; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; }
+    .header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid #1e293b; }
+    .title { font-size: 19px; font-weight: 700; color: #38bdf8; }
+    .scan-btn { background: #2563eb; color: #fff; border: none; padding: 10px 14px; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer; }
     .scan-btn:disabled { background: #334155; }
-    .status { font-size: 13px; color: #94a3b8; margin: 12px 0; }
+    .learn-box { background: #131822; border: 1px solid #1e293b; border-radius: 10px; padding: 12px; margin: 14px 0; }
+    .learn-title { font-size: 13px; font-weight: 600; color: #fbbf24; margin-bottom: 8px; }
+    .input-row { display: flex; gap: 8px; }
+    input { flex: 1; background: #0b0e14; border: 1px solid #334155; color: #fff; padding: 8px 10px; border-radius: 6px; font-size: 13px; }
+    .learn-btn { background: #059669; color: #fff; border: none; padding: 8px 12px; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer; }
+    .status { font-size: 13px; color: #94a3b8; margin: 10px 0; }
     .card { background: #131822; border: 1px solid #1e293b; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
     .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .symbol { font-size: 18px; font-weight: 700; }
     .badge-long { background: #064e3b; color: #34d399; padding: 4px 10px; border-radius: 6px; font-weight: 700; font-size: 12px; }
     .badge-short { background: #7f1d1d; color: #f87171; padding: 4px 10px; border-radius: 6px; font-weight: 700; font-size: 12px; }
-    .reason { font-size: 12px; color: #38bdf8; margin-bottom: 10px; background: #0f172a; padding: 6px 8px; border-radius: 6px; }
+    .verdict { font-size: 12px; color: #e2e8f0; margin-bottom: 10px; background: #0f172a; padding: 8px; border-radius: 6px; border-left: 3px solid #38bdf8; }
     .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; font-size: 13px; }
     .box { background: #0f131c; padding: 8px; border-radius: 8px; }
     .label { color: #64748b; font-size: 11px; }
@@ -25,51 +30,91 @@
 </head>
 <body>
   <div class="header">
-    <div class="title">🤖 AI Trading Robot</div>
-    <button id="scanBtn" class="scan-btn" onclick="loadSignals()">Scan 500 Coins</button>
+    <div class="title">🧠 ML + AI Trading Robot</div>
+    <button id="scanBtn" class="scan-btn" onclick="loadSignals()">ML Live Scan</button>
   </div>
-  <div id="status" class="status">Button dabakar 500 live coins scan karein...</div>
+
+  <div class="learn-box">
+    <div class="learn-title">📺 YouTube Video Se Strategy Seekhayein</div>
+    <div class="input-row">
+      <input id="ytUrl" type="text" placeholder="Gautam Jha / Trader video link paste karein..." />
+      <button id="learnBtn" class="learn-btn" onclick="learnVideo()">Seekho</button>
+    </div>
+    <div id="learnStatus" style="font-size:12px; color:#34d399; margin-top:6px;"></div>
+  </div>
+
+  <div id="status" class="status">"ML Live Scan" dabakar Random Forest + Gemini AI se trades dekhein...</div>
   <div id="signalsList"></div>
 
   <script>
-    const API_URL = ["https://", "ai-trading-robot-3dsx.", "onrender.com", "/api/signals"].join("");
+    const BASE_URL = ["https://", "ai-trading-robot-3dsx.", "onrender.com"].join("");
+
+    async function learnVideo() {
+      const url = document.getElementById("ytUrl").value.trim();
+      const lStatus = document.getElementById("learnStatus");
+      const lBtn = document.getElementById("learnBtn");
+      if (!url) return;
+      lBtn.disabled = true; lBtn.innerText = "Reading...";
+      lStatus.style.color = "#fbbf24";
+      lStatus.innerText = "AI video ki strategy padh kar seekh raha hai...";
+
+      try {
+        const res = await fetch(BASE_URL + "/api/learn-video", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ youtube_url: url })
+        });
+        const data = await res.json();
+        if (data.error) {
+          lStatus.style.color = "#f87171";
+          lStatus.innerText = data.error;
+        } else {
+          lStatus.style.color = "#34d399";
+          lStatus.innerText = "✅ Seekh liya: " + data.learned_rule;
+          document.getElementById("ytUrl").value = "";
+        }
+      } catch (e) {
+        lStatus.style.color = "#f87171";
+        lStatus.innerText = "Server se connect nahi hua. 30 sec baad try karein.";
+      }
+      lBtn.disabled = false; lBtn.innerText = "Seekho";
+    }
 
     async function loadSignals() {
       const btn = document.getElementById("scanBtn");
       const status = document.getElementById("status");
       const list = document.getElementById("signalsList");
-      btn.disabled = true; btn.innerText = "Scanning...";
-      status.innerText = "Robot 500 coins ke charts aur SMC/EMA patterns check kar raha hai...";
+      btn.disabled = true; btn.innerText = "ML Training...";
+      status.innerText = "100 coins par Random Forest ML model train ho raha hai...";
       list.innerHTML = "";
 
       try {
-        const res = await fetch(API_URL);
-        if (!res.ok) throw new Error("Server Error: " + res.status);
+        const res = await fetch(BASE_URL + "/api/signals");
         const data = await res.json();
-        status.innerText = `Scanned ${data.total_scanned} coins • Best Setups: ${data.signals.length}`;
+        status.innerText = `ML Scanned ${data.total_scanned} coins • Top AI Picks: ${data.signals.length}`;
         if (data.signals.length === 0) {
-          list.innerHTML = `<div class="card">Abhi koi 75+ AI Score wala strong trade nahi bana hai. 10 minute baad scan karein.</div>`;
+          list.innerHTML = `<div class="card">Abhi kisi coin mein 68%+ ML Win Probability nahi hai. Thodi der baad scan karein.</div>`;
         }
         data.signals.forEach(s => {
           const isLong = s.signal === "LONG";
           list.innerHTML += `
             <div class="card">
               <div class="card-top">
-                <div><span class="symbol">${s.symbol}</span> <span style="font-size:12px;color:#fbbf24">(${s.ai_score}% AI)</span></div>
+                <div><span class="symbol">${s.symbol}</span> <span style="font-size:12px;color:#fbbf24">(ML Win: ${s.ml_prob}%)</span></div>
                 <span class="${isLong ? 'badge-long' : 'badge-short'}">${s.signal}</span>
               </div>
-              <div class="reason">🧠 Logic: ${s.reason} | RSI: ${s.rsi}</div>
+              <div class="verdict">🤖 ${s.ai_verdict}</div>
               <div class="grid">
                 <div class="box"><div class="label">ENTRY</div><div class="val">${s.entry}</div></div>
                 <div class="box"><div class="label">STOP LOSS</div><div class="val" style="color:#f87171">${s.stop_loss}</div></div>
-                <div class="box"><div class="label">EXIT / TARGET</div><div class="val" style="color:#34d399">${s.target}</div></div>
+                <div class="box"><div class="label">TARGET</div><div class="val" style="color:#34d399">${s.target}</div></div>
               </div>
             </div>`;
         });
       } catch (e) {
-        status.innerText = "Status: " + e.message + " (30 sec baad dobara dabayein)";
+        status.innerText = "Status: " + e.message + " (Render server ko jagne mein 30 sec lagte hain, dobara dabayein)";
       }
-      btn.disabled = false; btn.innerText = "Scan 500 Coins";
+      btn.disabled = false; btn.innerText = "ML Live Scan";
     }
   </script>
 </body>
