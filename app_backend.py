@@ -7,8 +7,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from sklearn.ensemble import RandomForestClassifier
-from youtube_transcript_api import YouTubeTranscriptApi
 from google import genai
+from google.genai import types
 
 app = FastAPI(title="Multimodal AI & ML Trading Robot")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
@@ -27,31 +27,32 @@ class VideoInput(BaseModel):
 def home():
     return {"status": "Multimodal ML + Gemini AI Robot is Live!", "learned_count": len(LEARNED_STRATEGIES)}
 
+# FEATURE 1: Gemini Direct Video Vision & Audio (YouTube IP Block Bypass)
 @app.post("/api/learn-video")
 def learn_from_youtube(data: VideoInput):
     if not ai_client:
         return {"error": "Render mein GEMINI_API_KEY set nahi hai."}
     try:
-        url = data.youtube_url
-        if "v=" in url:
-            video_id = url.split("v=")[1].split("&")[0]
-        elif "youtu.be/" in url:
-            video_id = url.split("youtu.be/")[1].split("?")[0]
-        else:
-            return {"error": "Sahi YouTube link dalein."}
+        url = data.youtube_url.strip()
+        # youtu.be short link ko standard youtube.com mein badalna
+        if "youtu.be/" in url:
+            vid_id = url.split("youtu.be/")[1].split("?")[0]
+            url = f"https://youtube.com{vid_id}"
 
-        # Naye youtube-transcript-api v1+ ka sahi syntax
-        ytt = YouTubeTranscriptApi()
-        fetched = ytt.fetch(video_id, languages=['hi', 'en'])
-        full_text = " ".join([snippet.text for snippet in fetched])[:12000]
-
-        prompt = f"Extract exact crypto futures trading strategy rules (Entry, Stop-Loss, Target, Indicators) in 3 short bullet points from this transcript:\n{full_text}"
-        response = ai_client.models.generate_content(model="gemini-2.5-flash", contents=prompt)
+        response = ai_client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents=types.Content(
+                parts=[
+                    types.Part(file_data=types.FileData(file_uri=url)),
+                    types.Part(text="Watch and listen to this trading video carefully. Extract the exact crypto trading strategy rules (Entry, Stop-Loss, Target, Indicators, Chart Patterns) in 3 crisp bullet points in simple Hindi-English.")
+                ]
+            )
+        )
         summary = response.text.strip()
         LEARNED_STRATEGIES.append(summary)
-        return {"message": "Video strategy seekh li gayi!", "learned_rule": summary}
+        return {"message": "Video dekh kar strategy seekh li gayi!", "learned_rule": summary}
     except Exception as e:
-        return {"error": f"Video se seekhne mein dikkat aayi: {str(e)}"}
+        return {"error": f"Video process karne mein dikkat aayi: {str(e)}"}
 
 def fetch_top_coins(limit=100):
     u_okx = "".join(["https://", "www.", "okx.com", "/api/v5/market/tickers?instType=SWAP"])
