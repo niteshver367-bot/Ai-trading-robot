@@ -40,8 +40,13 @@ def load_permanent_memory():
         headers = {"Authorization": f"token {GH_TOKEN}"}
         res = requests.get(u, headers=headers, timeout=6)
         if res.status_code == 200:
-            content = base64.b64decode(res.json()["content"]).decode("utf-8")
-            return json.loads(content)
+            raw = res.json().get("content", "")
+            if raw.strip():
+                content = base64.b64decode(raw).decode("utf-8").strip()
+                if content:
+                    data = json.loads(content)
+                    if isinstance(data, list) and len(data) > 0:
+                        return data
     except Exception:
         pass
     return DEFAULT_STRATEGIES.copy()
@@ -56,7 +61,7 @@ def save_permanent_memory(strategies_list):
         sha = res.json().get("sha") if res.status_code == 200 else None
 
         encoded = base64.b64encode(json.dumps(strategies_list, indent=2).encode("utf-8")).decode("utf-8")
-        payload = {"message": "Robot learned new video strategy", "content": encoded}
+        payload = {"message": "Robot auto-saved strategy", "content": encoded}
         if sha:
             payload["sha"] = sha
         requests.put(u, headers=headers, json=payload, timeout=8)
@@ -90,10 +95,11 @@ def background_video_learner():
                     )
                 )
                 summary = response.text.strip()
-                LEARNED_STRATEGIES.append(summary)
+                if summary and summary not in LEARNED_STRATEGIES:
+                    LEARNED_STRATEGIES.append(summary)
+                    save_permanent_memory(LEARNED_STRATEGIES)
                 PROCESSED_VIDEOS.add(vid_url)
                 AUTO_STATUS["learned_count"] = len(LEARNED_STRATEGIES)
-                save_permanent_memory(LEARNED_STRATEGIES)
             except Exception:
                 pass
             time.sleep(45)
@@ -103,7 +109,6 @@ def background_video_learner():
 
 threading.Thread(target=background_video_learner, daemon=True).start()
 
-# Seedha Render URL par App UI Dikhana (Bina Netlify Ke!)
 @app.get("/", response_class=HTMLResponse)
 def serve_app():
     if os.path.exists("index.html"):
