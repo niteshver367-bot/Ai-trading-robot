@@ -8,25 +8,55 @@ import ta
 app = FastAPI(title="Super-Brain AI Trading Robot")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
-def fetch_top_coins(limit=500):
-    u_byb = "".join(["https://", "api.", "bybit.com", "/v5/market/tickers?category=linear"])
-    resp = requests.get(u_byb, timeout=8).json()
-    data = resp.get("result", {}).get("list", [])
+@app.get("/")
+def home():
+    return {"status": "AI Trading Robot is Online!"}
+
+# 1. Multi-Exchange Coins Fetcher (OKX + Gate.io Global APIs - US Server Safe)
+def fetch_top_coins(limit=150):
+    try:
+        u_okx = "".join(["https://", "www.", "okx.com", "/api/v5/market/tickers?instType=SWAP"])
+        resp = requests.get(u_okx, timeout=6).json()
+        data = resp.get("data", [])
+        if data:
+            usdt_pairs = [
+                d for d in data
+                if d['instId'].endswith('-USDT-SWAP') and float(d.get('volCcy24h', 0)) > 500000
+            ]
+            sorted_pairs = sorted(usdt_pairs, key=lambda x: float(x.get('volCcy24h', 0)), reverse=True)
+            return ("okx", [d['instId'] for d in sorted_pairs[:limit]])
+    except Exception:
+        pass
+
+    u_gate = "".join(["https://", "api.", "gateio.ws", "/api/v4/futures/usdt/tickers"])
+    data = requests.get(u_gate, timeout=6).json()
     usdt_pairs = [
         d for d in data
-        if d['symbol'].endswith('USDT') and float(d.get('turnover24h', 0)) > 1000000
+        if d['contract'].endswith('_USDT') and float(d.get('volume_24h_settle', 0)) > 500000
     ]
-    sorted_pairs = sorted(usdt_pairs, key=lambda x: float(x.get('turnover24h', 0)), reverse=True)
-    return [d['symbol'] for d in sorted_pairs[:limit]]
+    sorted_pairs = sorted(usdt_pairs, key=lambda x: float(x.get('volume_24h_settle', 0)), reverse=True)
+    return ("gate", [d['contract'] for d in sorted_pairs[:limit]])
 
-def robot_brain_scan(symbol, interval="15"):
+# 2. Robot Super-Brain Scanner
+def robot_brain_scan(exchange, symbol):
     try:
-        u_k = "".join(["https://", "api.", "bybit.com", f"/v5/market/kline?category=linear&symbol={symbol}&interval={interval}&limit=100"])
-        candles = requests.get(u_k, timeout=5).json().get("result", {}).get("list", [])
-        if not candles or len(candles) < 60:
-            return None
-        candles.reverse()
-        df = pd.DataFrame(candles, columns=['time', 'open', 'high', 'low', 'close', 'volume', 'turnover'])
+        if exchange == "okx":
+            u_k = "".join(["https://", "www.", "okx.com", f"/api/v5/market/candles?instId={symbol}&bar=15m&limit=80"])
+            candles = requests.get(u_k, timeout=5).json().get("data", [])
+            if not candles or len(candles) < 60:
+                return None
+            candles.reverse()
+            df = pd.DataFrame(candles, columns=['time', 'open', 'high', 'low', 'close', 'volume', 'volCcy', 'volQuote', 'confirm'])
+            clean_sym = symbol.replace("-USDT-SWAP", "USDT")
+        else:
+            u_k = "".join(["https://", "api.", "gateio.ws", f"/api/v4/futures/usdt/candlesticks?contract={symbol}&interval=15m&limit=80"])
+            candles = requests.get(u_k, timeout=5).json()
+            if not isinstance(candles, list) or len(candles) < 60:
+                return None
+            df = pd.DataFrame(candles)
+            df = df.rename(columns={'o': 'open', 'h': 'high', 'l': 'low', 'c': 'close', 'v': 'volume'})
+            clean_sym = symbol.replace("_", "")
+
         for col in ['open', 'high', 'low', 'close', 'volume']:
             df[col] = df[col].astype(float)
 
@@ -46,6 +76,7 @@ def robot_brain_scan(symbol, interval="15"):
         short_score = 0
         reasons = []
 
+        # SMC Liquidity Sweep
         if prev['low'] < recent_low and curr['close'] > recent_low:
             long_score += 35
             reasons.append("SMC Liquidity Sweep")
@@ -53,31 +84,34 @@ def robot_brain_scan(symbol, interval="15"):
             short_score += 35
             reasons.append("SMC Liquidity Sweep")
 
+        # Trend Alignment
         if curr['ema_9'] > curr['ema_21'] > curr['ema_50']:
             long_score += 25
-            reasons.append("Bullish EMA Alignment")
+            reasons.append("Bullish EMA Trend")
         elif curr['ema_9'] < curr['ema_21'] < curr['ema_50']:
             short_score += 25
-            reasons.append("Bearish EMA Alignment")
+            reasons.append("Bearish EMA Trend")
 
-        if 52 <= curr['rsi'] <= 68:
+        # RSI Momentum
+        if 50 <= curr['rsi'] <= 68:
             long_score += 20
             reasons.append("Strong RSI")
-        elif 32 <= curr['rsi'] <= 48:
+        elif 32 <= curr['rsi'] <= 50:
             short_score += 20
             reasons.append("Bearish RSI")
 
-        if curr['volume'] > (curr['vol_avg'] * 1.6):
+        # Whale Volume Spike
+        if curr['volume'] > (curr['vol_avg'] * 1.4):
             long_score += 20
             short_score += 20
-            reasons.append("Whale Volume Spike")
+            reasons.append("Volume Breakout")
 
         price = curr['close']
         atr = curr['atr']
 
-        if long_score >= 75:
+        if long_score >= 65:
             return {
-                "symbol": symbol,
+                "symbol": clean_sym,
                 "signal": "LONG",
                 "ai_score": min(long_score, 99),
                 "entry": price,
@@ -86,9 +120,9 @@ def robot_brain_scan(symbol, interval="15"):
                 "rsi": round(curr['rsi'], 1),
                 "reason": " + ".join(reasons)
             }
-        elif short_score >= 75:
+        elif short_score >= 65:
             return {
-                "symbol": symbol,
+                "symbol": clean_sym,
                 "signal": "SHORT",
                 "ai_score": min(short_score, 99),
                 "entry": price,
@@ -103,10 +137,10 @@ def robot_brain_scan(symbol, interval="15"):
 
 @app.get("/api/signals")
 def get_live_signals():
-    coins = fetch_top_coins(limit=500)
+    exchange, coins = fetch_top_coins(limit=150)
     results = []
-    with ThreadPoolExecutor(max_workers=20) as executor:
-        tasks = {executor.submit(robot_brain_scan, c, "15"): c for c in coins}
+    with ThreadPoolExecutor(max_workers=25) as executor:
+        tasks = {executor.submit(robot_brain_scan, exchange, c): c for c in coins}
         for future in as_completed(tasks):
             res = future.result()
             if res:
