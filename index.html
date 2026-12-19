@@ -48,11 +48,21 @@
 
   <script>
     const BASE_URL = ["https://", "ai-trading-robot-3dsx.", "onrender.com"].join("");
+    const urlInput = document.getElementById("ytUrl");
+
+    // App khulte hi phone memory se purana link wapas box mein bharna
+    const savedLink = localStorage.getItem("active_channel_link");
+    if (savedLink) {
+      urlInput.value = savedLink;
+    }
 
     async function startAutoLearn() {
-      const url = document.getElementById("ytUrl").value.trim();
+      const url = urlInput.value.trim();
       const lStatus = document.getElementById("learnStatus");
       if (!url) return;
+
+      // Link ko phone mein save rakhna (clear nahi karna)
+      localStorage.setItem("active_channel_link", url);
       lStatus.style.color = "#fbbf24";
       lStatus.innerText = "Channel ki videos dhundh kar queue mein daal raha hai...";
 
@@ -69,7 +79,6 @@
         } else {
           lStatus.style.color = "#34d399";
           lStatus.innerText = "✅ " + data.message;
-          document.getElementById("ytUrl").value = "";
         }
       } catch (e) {
         lStatus.style.color = "#f87171";
@@ -77,17 +86,27 @@
       }
     }
 
-    setInterval(async () => {
+    async function checkAutoStatus() {
       try {
         const res = await fetch(BASE_URL + "/api/auto-status");
         const st = await res.json();
         const lStatus = document.getElementById("learnStatus");
-        if (st.running) {
+        if (st.running || st.remaining_videos > 0) {
           lStatus.style.color = "#38bdf8";
           lStatus.innerText = `🔄 Auto-Learning Chalu Hai... Bachi videos: ${st.remaining_videos} | Kul Saved Strategies: ${st.learned_count}`;
+        } else if (localStorage.getItem("active_channel_link")) {
+          // Jab Bachi videos 0 ho jayein tabhi box clear hoga!
+          localStorage.removeItem("active_channel_link");
+          urlInput.value = "";
+          lStatus.style.color = "#34d399";
+          lStatus.innerText = `✅ Saari videos complete ho gayi! Kul Saved Strategies: ${st.learned_count}`;
         }
       } catch (e) {}
-    }, 15000);
+    }
+
+    // App khulte hi aur har 10 second mein status check karna
+    checkAutoStatus();
+    setInterval(checkAutoStatus, 10000);
 
     async function loadSignals() {
       const btn = document.getElementById("scanBtn");
