@@ -2,30 +2,30 @@
   "total_scanned": 600,
   "learned_total": 89,
   "videos_watched": 127,
-  "historical_charts": 144360,
-  "historical_candles": 2742130,
-  "updated_at": "03:21 AM IST",
+  "historical_charts": 144960,
+  "historical_candles": 2753580,
+  "updated_at": "03:23 AM IST",
   "signals": [
     {
       "exch": "okx",
       "raw_sym": "NIGHT-USDT-SWAP",
-      "symbol": "NIGHT/USDT (+11.57%)",
-      "gain_pct": 11.57,
+      "symbol": "NIGHT/USDT (+11.13%)",
+      "gain_pct": 11.13,
       "signal": "LONG (BUY)",
       "side": "LONG",
-      "ml_prob": 77.9,
-      "entry": 0.038931,
-      "stop_loss": 0.03848,
-      "target": 0.03989,
-      "rsi": 59.8,
+      "ml_prob": 81.7,
+      "entry": 0.038911,
+      "stop_loss": 0.03846,
+      "target": 0.03987,
+      "rsi": 59.5,
       "profit_pct": 2.46,
       "risk_pct": 1.16,
       "profit_10k": 246.0,
       "risk_10k": 116.0,
       "strategies_used": [
-        "24h Gainer (+11.57%)",
+        "24h Gainer (+11.13%)",
         "EMA 9/21/50 Bullish Stack",
-        "Bullish Momentum (RSI 59.8)"
+        "Bullish Momentum (RSI 59.5)"
       ],
       "chart_candles": [
         {
@@ -235,8 +235,8 @@
           "o": 0.03885,
           "h": 0.039019,
           "l": 0.03885,
-          "c": 0.038931,
-          "e": 0.038549
+          "c": 0.038911,
+          "e": 0.038548
         }
       ],
       "support": 0.038011,
@@ -250,37 +250,37 @@
       },
       "has_bos": false,
       "marking_details": [
-        "\ud83d\ude80 Futures 24h Top Gainer: +11.57% upar chal raha hai.",
+        "\ud83d\ude80 Futures 24h Top Gainer: +11.13% upar chal raha hai.",
         "\ud83d\udfe9 DEMAND OB ($0.038011): Pichhli 30 candles ka sabse mazboot buying zone jahan se price bounce hua.",
         "\ud83d\udfe5 SUPPLY OB ($0.039216): Upar ka selling zone jahan sellers active hain.",
         "\u2b55 SWEEP ($0.038011) & Trendline: $0.038107 se $0.038011 ko jod kar liquidity sweep aur trend mark kiya."
       ],
       "tf_summary": "5m:UP | 15m:UP | 1H:UP | 4H:UP | 6H:UP | 12H:UP | 1D:UP | 1W:UP | 1M:DOWN | 2M:DOWN | 3M:UP | 1Y:DOWN",
-      "entry_time": "03:21 AM IST",
-      "exit_time": "04:06 AM \u2013 05:21 AM IST",
+      "entry_time": "03:23 AM IST",
+      "exit_time": "04:08 AM \u2013 05:23 AM IST",
       "entry_inr": 3.6,
       "sl_inr": 3.56,
       "tgt_inr": 3.69,
-      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: All 89 saved strategies & chart setup (24h Gainer (+11.57%), EMA 9/21/50 Bullish Stack, Bullish Momentum (RSI 59.8)) ke hisab se Expected Profit +2.46% (\u20b9246 on \u20b910k) hai.\n\u2022 \ud83c\udfaf Mera Final Decision: LONG (BUY) par entry lein (Entry: 03:21 AM IST, Exit Window: 04:06 AM \u2013 05:21 AM IST)."
+      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: All 89 saved strategies & chart setup (24h Gainer (+11.13%), EMA 9/21/50 Bullish Stack, Bullish Momentum (RSI 59.5)) ke hisab se Expected Profit +2.46% (\u20b9246 on \u20b910k) hai.\n\u2022 \ud83c\udfaf Mera Final Decision: LONG (BUY) par entry lein (Entry: 03:23 AM IST, Exit Window: 04:08 AM \u2013 05:23 AM IST)."
     },
     {
       "exch": "okx",
       "raw_sym": "WLD-USDT-SWAP",
-      "symbol": "WLD/USDT (+10.95%)",
-      "gain_pct": 10.95,
+      "symbol": "WLD/USDT (+10.81%)",
+      "gain_pct": 10.81,
       "signal": "SHORT (SELL)",
       "side": "SHORT",
       "ml_prob": 79.7,
       "entry": 0.2594,
-      "stop_loss": 0.26329,
-      "target": 0.2511,
+      "stop_loss": 0.26332,
+      "target": 0.25103,
       "rsi": 49.2,
-      "profit_pct": 3.2,
-      "risk_pct": 1.5,
-      "profit_10k": 320.0,
-      "risk_10k": 150.0,
+      "profit_pct": 3.23,
+      "risk_pct": 1.51,
+      "profit_10k": 323.0,
+      "risk_10k": 151.0,
       "strategies_used": [
-        "24h Gainer (+10.95%)",
+        "24h Gainer (+10.81%)",
         "EMA 9/21/50 Bullish Stack"
       ],
       "chart_candles": [
@@ -490,7 +490,7 @@
         {
           "o": 0.2599,
           "h": 0.2606,
-          "l": 0.2594,
+          "l": 0.2591,
           "c": 0.2594,
           "e": 0.259843
         }
@@ -506,40 +506,40 @@
       },
       "has_bos": false,
       "marking_details": [
-        "\ud83d\ude80 Futures 24h Top Gainer: +10.95% upar chal raha hai.",
+        "\ud83d\ude80 Futures 24h Top Gainer: +10.81% upar chal raha hai.",
         "\ud83d\udfe9 DEMAND OB ($0.2547): Pichhli 30 candles ka sabse mazboot buying zone jahan se price bounce hua.",
         "\ud83d\udfe5 SUPPLY OB ($0.2647): Upar ka selling zone jahan sellers active hain.",
         "\u2b55 SWEEP ($0.2647) & Trendline: $0.2625 se $0.2647 ko jod kar liquidity sweep aur trend mark kiya."
       ],
       "tf_summary": "5m:DOWN | 15m:DOWN | 1H:UP | 4H:UP | 6H:UP | 12H:UP | 1D:UP | 1W:UP | 1M:UP | 2M:DOWN | 3M:DOWN | 1Y:DOWN",
-      "entry_time": "03:21 AM IST",
-      "exit_time": "04:06 AM \u2013 05:21 AM IST",
+      "entry_time": "03:23 AM IST",
+      "exit_time": "04:08 AM \u2013 05:23 AM IST",
       "entry_inr": 23.99,
       "sl_inr": 24.35,
-      "tgt_inr": 23.22,
-      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: All 89 saved strategies & chart setup (24h Gainer (+10.95%), EMA 9/21/50 Bullish Stack) ke hisab se Expected Profit +3.2% (\u20b9320 on \u20b910k) hai.\n\u2022 \ud83c\udfaf Mera Final Decision: SHORT (SELL) par entry lein (Entry: 03:21 AM IST, Exit Window: 04:06 AM \u2013 05:21 AM IST)."
+      "tgt_inr": 23.21,
+      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: All 89 saved strategies & chart setup (24h Gainer (+10.81%), EMA 9/21/50 Bullish Stack) ke hisab se Expected Profit +3.23% (\u20b9323 on \u20b910k) hai.\n\u2022 \ud83c\udfaf Mera Final Decision: SHORT (SELL) par entry lein (Entry: 03:23 AM IST, Exit Window: 04:08 AM \u2013 05:23 AM IST)."
     },
     {
       "exch": "okx",
       "raw_sym": "PYTH-USDT-SWAP",
-      "symbol": "PYTH/USDT (+10.07%)",
-      "gain_pct": 10.07,
+      "symbol": "PYTH/USDT (+9.45%)",
+      "gain_pct": 9.45,
       "signal": "LONG (BUY)",
       "side": "LONG",
-      "ml_prob": 73.3,
-      "entry": 0.04555,
-      "stop_loss": 0.04491,
-      "target": 0.04691,
-      "rsi": 67.1,
+      "ml_prob": 69.8,
+      "entry": 0.0455,
+      "stop_loss": 0.04486,
+      "target": 0.04686,
+      "rsi": 66.6,
       "profit_pct": 2.99,
       "risk_pct": 1.41,
       "profit_10k": 299.0,
       "risk_10k": 141.0,
       "strategies_used": [
-        "24h Gainer (+10.07%)",
+        "24h Gainer (+9.45%)",
         "EMA 9/21/50 Bullish Stack",
         "Bullish Break of Structure (BOS)",
-        "Bullish Momentum (RSI 67.1)"
+        "Bullish Momentum (RSI 66.6)"
       ],
       "chart_candles": [
         {
@@ -749,8 +749,8 @@
           "o": 0.04535,
           "h": 0.04585,
           "l": 0.04534,
-          "c": 0.04555,
-          "e": 0.044669
+          "c": 0.0455,
+          "e": 0.044665
         }
       ],
       "support": 0.04341,
@@ -764,38 +764,38 @@
       },
       "has_bos": true,
       "marking_details": [
-        "\ud83d\ude80 Futures 24h Top Gainer: +10.07% upar chal raha hai.",
+        "\ud83d\ude80 Futures 24h Top Gainer: +9.45% upar chal raha hai.",
         "\ud83d\udfe9 DEMAND OB ($0.04341): Pichhli 30 candles ka sabse mazboot buying zone jahan se price bounce hua.",
         "\ud83d\udfe5 SUPPLY OB ($0.04585): Upar ka selling zone jahan sellers active hain.",
         "\u2b55 SWEEP ($0.04341) & Trendline: $0.04341 se $0.04364 ko jod kar liquidity sweep aur trend mark kiya."
       ],
       "tf_summary": "5m:UP | 15m:UP | 1H:UP | 4H:UP | 6H:UP | 12H:UP | 1D:UP | 1W:UP | 1M:DOWN | 2M:DOWN | 3M:DOWN | 1Y:DOWN",
-      "entry_time": "03:21 AM IST",
-      "exit_time": "04:06 AM \u2013 05:21 AM IST",
+      "entry_time": "03:23 AM IST",
+      "exit_time": "04:08 AM \u2013 05:23 AM IST",
       "entry_inr": 4.21,
       "sl_inr": 4.15,
-      "tgt_inr": 4.34,
-      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: All 89 saved strategies & chart setup (24h Gainer (+10.07%), EMA 9/21/50 Bullish Stack, Bullish Break of Structure (BOS), Bullish Momentum (RSI 67.1)) ke hisab se Expected Profit +2.99% (\u20b9299 on \u20b910k) hai.\n\u2022 \ud83c\udfaf Mera Final Decision: LONG (BUY) par entry lein (Entry: 03:21 AM IST, Exit Window: 04:06 AM \u2013 05:21 AM IST)."
+      "tgt_inr": 4.33,
+      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: All 89 saved strategies & chart setup (24h Gainer (+9.45%), EMA 9/21/50 Bullish Stack, Bullish Break of Structure (BOS), Bullish Momentum (RSI 66.6)) ke hisab se Expected Profit +2.99% (\u20b9299 on \u20b910k) hai.\n\u2022 \ud83c\udfaf Mera Final Decision: LONG (BUY) par entry lein (Entry: 03:23 AM IST, Exit Window: 04:08 AM \u2013 05:23 AM IST)."
     },
     {
       "exch": "okx",
       "raw_sym": "MAGIC-USDT-SWAP",
-      "symbol": "MAGIC/USDT (+7.52%)",
-      "gain_pct": 7.52,
+      "symbol": "MAGIC/USDT (+7.39%)",
+      "gain_pct": 7.39,
       "signal": "SHORT (SELL)",
       "side": "SHORT",
       "ml_prob": 98.6,
-      "entry": 0.0788,
-      "stop_loss": 0.07986,
-      "target": 0.07654,
-      "rsi": 40.5,
+      "entry": 0.07878,
+      "stop_loss": 0.07984,
+      "target": 0.07652,
+      "rsi": 40.2,
       "profit_pct": 2.87,
       "risk_pct": 1.35,
       "profit_10k": 287.0,
       "risk_10k": 135.0,
       "strategies_used": [
-        "24h Gainer (+7.52%)",
-        "Top Rejection Setup (RSI 40.5)"
+        "24h Gainer (+7.39%)",
+        "Top Rejection Setup (RSI 40.2)"
       ],
       "chart_candles": [
         {
@@ -1005,8 +1005,8 @@
           "o": 0.07867,
           "h": 0.07887,
           "l": 0.07867,
-          "c": 0.0788,
-          "e": 0.079449
+          "c": 0.07878,
+          "e": 0.079447
         }
       ],
       "support": 0.07841,
@@ -1020,39 +1020,39 @@
       },
       "has_bos": false,
       "marking_details": [
-        "\ud83d\ude80 Futures 24h Top Gainer: +7.52% upar chal raha hai.",
+        "\ud83d\ude80 Futures 24h Top Gainer: +7.39% upar chal raha hai.",
         "\ud83d\udfe9 DEMAND OB ($0.07841): Pichhli 30 candles ka sabse mazboot buying zone jahan se price bounce hua.",
         "\ud83d\udfe5 SUPPLY OB ($0.0828): Upar ka selling zone jahan sellers active hain.",
         "\u2b55 SWEEP ($0.0828) & Trendline: $0.0828 se $0.08054 ko jod kar liquidity sweep aur trend mark kiya."
       ],
       "tf_summary": "5m:UP | 15m:DOWN | 1H:DOWN | 4H:UP | 6H:UP | 12H:UP | 1D:DOWN | 1W:UP | 1M:UP | 2M:DOWN | 3M:UP | 1Y:UP",
-      "entry_time": "03:21 AM IST",
-      "exit_time": "04:06 AM \u2013 05:21 AM IST",
-      "entry_inr": 7.29,
+      "entry_time": "03:23 AM IST",
+      "exit_time": "04:08 AM \u2013 05:23 AM IST",
+      "entry_inr": 7.28,
       "sl_inr": 7.38,
       "tgt_inr": 7.08,
-      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: All 89 saved strategies & chart setup (24h Gainer (+7.52%), Top Rejection Setup (RSI 40.5)) ke hisab se Expected Profit +2.87% (\u20b9287 on \u20b910k) hai.\n\u2022 \ud83c\udfaf Mera Final Decision: SHORT (SELL) par entry lein (Entry: 03:21 AM IST, Exit Window: 04:06 AM \u2013 05:21 AM IST)."
+      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: All 89 saved strategies & chart setup (24h Gainer (+7.39%), Top Rejection Setup (RSI 40.2)) ke hisab se Expected Profit +2.87% (\u20b9287 on \u20b910k) hai.\n\u2022 \ud83c\udfaf Mera Final Decision: SHORT (SELL) par entry lein (Entry: 03:23 AM IST, Exit Window: 04:08 AM \u2013 05:23 AM IST)."
     },
     {
       "exch": "okx",
       "raw_sym": "MUBARAK-USDT-SWAP",
-      "symbol": "MUBARAK/USDT (+7.02%)",
-      "gain_pct": 7.02,
+      "symbol": "MUBARAK/USDT (+7.15%)",
+      "gain_pct": 7.15,
       "signal": "SHORT (SELL)",
       "side": "SHORT",
-      "ml_prob": 86.0,
-      "entry": 0.028402,
-      "stop_loss": 0.02885,
-      "target": 0.02744,
-      "rsi": 40.0,
-      "profit_pct": 3.39,
-      "risk_pct": 1.58,
-      "profit_10k": 339.0,
-      "risk_10k": 158.0,
+      "ml_prob": 83.2,
+      "entry": 0.028387,
+      "stop_loss": 0.02884,
+      "target": 0.02742,
+      "rsi": 39.7,
+      "profit_pct": 3.41,
+      "risk_pct": 1.6,
+      "profit_10k": 341.0,
+      "risk_10k": 160.0,
       "strategies_used": [
-        "24h Gainer (+7.02%)",
+        "24h Gainer (+7.15%)",
         "EMA 9/21/50 Bearish Stack",
-        "Top Rejection Setup (RSI 40.0)"
+        "Top Rejection Setup (RSI 39.7)"
       ],
       "chart_candles": [
         {
@@ -1260,10 +1260,10 @@
         },
         {
           "o": 0.028368,
-          "h": 0.028417,
+          "h": 0.028418,
           "l": 0.028323,
-          "c": 0.028402,
-          "e": 0.028651
+          "c": 0.028387,
+          "e": 0.028649
         }
       ],
       "support": 0.028032,
@@ -1277,18 +1277,18 @@
       },
       "has_bos": false,
       "marking_details": [
-        "\ud83d\ude80 Futures 24h Top Gainer: +7.02% upar chal raha hai.",
+        "\ud83d\ude80 Futures 24h Top Gainer: +7.15% upar chal raha hai.",
         "\ud83d\udfe9 DEMAND OB ($0.028032): Pichhli 30 candles ka sabse mazboot buying zone jahan se price bounce hua.",
         "\ud83d\udfe5 SUPPLY OB ($0.030446): Upar ka selling zone jahan sellers active hain.",
         "\u2b55 SWEEP ($0.030446) & Trendline: $0.030446 se $0.029444 ko jod kar liquidity sweep aur trend mark kiya."
       ],
       "tf_summary": "5m:UP | 15m:DOWN | 1H:DOWN | 4H:UP | 6H:UP | 12H:UP | 1D:DOWN | 1W:UP | 1M:UP | 2M:DOWN | 3M:DOWN | 1Y:UP",
-      "entry_time": "03:21 AM IST",
-      "exit_time": "04:06 AM \u2013 05:21 AM IST",
-      "entry_inr": 2.63,
+      "entry_time": "03:23 AM IST",
+      "exit_time": "04:08 AM \u2013 05:23 AM IST",
+      "entry_inr": 2.62,
       "sl_inr": 2.67,
       "tgt_inr": 2.54,
-      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: All 89 saved strategies & chart setup (24h Gainer (+7.02%), EMA 9/21/50 Bearish Stack, Top Rejection Setup (RSI 40.0)) ke hisab se Expected Profit +3.39% (\u20b9339 on \u20b910k) hai.\n\u2022 \ud83c\udfaf Mera Final Decision: SHORT (SELL) par entry lein (Entry: 03:21 AM IST, Exit Window: 04:06 AM \u2013 05:21 AM IST)."
+      "ai_reasoning": "\u2022 Kya Sochkar Decision Liya: All 89 saved strategies & chart setup (24h Gainer (+7.15%), EMA 9/21/50 Bearish Stack, Top Rejection Setup (RSI 39.7)) ke hisab se Expected Profit +3.41% (\u20b9341 on \u20b910k) hai.\n\u2022 \ud83c\udfaf Mera Final Decision: SHORT (SELL) par entry lein (Entry: 03:23 AM IST, Exit Window: 04:08 AM \u2013 05:23 AM IST)."
     }
   ]
 }
