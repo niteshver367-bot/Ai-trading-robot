@@ -28,7 +28,7 @@ from sklearn.linear_model import LogisticRegression
 from google import genai
 from google.genai import types
 
-app = FastAPI(title="300-Linked ML + YouTube & Facebook Auto-Learner Robot")
+app = FastAPI(title="300-Linked ML + Live Clock Sync AI Robot")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "")
@@ -49,7 +49,7 @@ IS_SCANNING = False
 ML_SNIPER_STATE = {
     "locked": False,
     "verified_signals": [],
-    "status_msg": "👑 300-Linked ML Active — Live 5m Candle & 00:00 Auto-Refresh Ready!",
+    "status_msg": "👑 300-Linked ML Live Scan chal raha hai... Abhi ke exact IST time aur live chart ke hisab se cards aa rahe hain!",
     "verified_at": ""
 }
 
@@ -83,7 +83,7 @@ def gh_read_json(filename, default_val):
         pass
     return default_val
 
-def gh_write_json(filename, data_obj, commit_msg="24/7 300-Linked ML + FB/YT update"):
+def gh_write_json(filename, data_obj, commit_msg="24/7 300-Linked ML live sync"):
     if not GH_TOKEN:
         return
     try:
@@ -110,9 +110,9 @@ ROBOT_STATS = gh_read_json(STATS_FILE, {
     "losses": 0
 })
 PAST_LESSONS = gh_read_json(MISTAKES_FILE, [])
-LATEST_SCAN_CACHE = gh_read_json(TRADES_FILE, {"total_scanned": 0, "signals": [], "updated_at": "Ready"})
-if LATEST_SCAN_CACHE.get("signals"):
-    ML_SNIPER_STATE["verified_signals"] = LATEST_SCAN_CACHE["signals"][:5]
+
+# Purani cached trades load nahi hongi; hamesha fresh live scan chalega
+LATEST_SCAN_CACHE = {"total_scanned": 0, "signals": [], "updated_at": "Scanning Live..."}
 
 class ChannelInput(BaseModel):
     channel_url: str
@@ -124,6 +124,15 @@ def get_usd_to_inr():
         return float(rate)
     except Exception:
         return 86.5
+
+def get_live_ist_window(exit_mins=30):
+    now_dt = datetime.now(IST)
+    mins_to_next = 5 - (now_dt.minute % 5)
+    next_candle_dt = (now_dt + timedelta(minutes=mins_to_next)).replace(second=0, microsecond=0)
+    entry_str = f"{next_candle_dt.strftime('%I:%M %p IST')} (00:00 Close)"
+    exit_dt = next_candle_dt + timedelta(minutes=int(exit_mins))
+    exit_str = f"{exit_dt.strftime('%I:%M %p IST')} (~{int(exit_mins)} min)"
+    return entry_str, exit_str
 
 def evaluate_past_trades_self_learning():
     global PAST_LESSONS, ROBOT_STATS
@@ -225,7 +234,7 @@ def extract_facebook_content(fb_url):
 
 def worker_youtube_24x7():
     global LEARNED_STRATEGIES, QUEUE_DATA, ROBOT_STATS
-    time.sleep(8)
+    time.sleep(6)
     while True:
         pending = QUEUE_DATA.get("pending", [])
         done = QUEUE_DATA.get("done", [])
@@ -389,7 +398,7 @@ def fetch_coinswitch_gainers():
         pass
 
     gainers.sort(key=lambda x: x[3], reverse=True)
-    return gainers[:50]
+    return gainers[:45]
 
 def get_coin_12_timeframes_numeric(exch, raw_sym, price):
     tf_report = []
@@ -730,9 +739,6 @@ def run_full_market_scan():
         usd_inr = get_usd_to_inr()
         macro_charts_and_news, macro_nums = read_all_crypto_macro_charts_and_news()
         now_dt = datetime.now(IST)
-        mins_to_next = 5 - (now_dt.minute % 5)
-        next_candle_dt = (now_dt + timedelta(minutes=mins_to_next)).replace(second=0, microsecond=0)
-        entry_candle_str = next_candle_dt.strftime("%I:%M %p IST")
 
         total_strats_count = len(LEARNED_STRATEGIES)
         strat_weight = min(1.0, total_strats_count / 100.0)
@@ -775,11 +781,10 @@ def run_full_market_scan():
 
         for item in top_picks:
             exit_mins = item.get("ml_exit_minutes", 30)
-            ml_exit_dt = next_candle_dt + timedelta(minutes=exit_mins)
-            ml_exit_str = f"{ml_exit_dt.strftime('%I:%M %p IST')} (~{exit_mins} min)"
+            entry_candle_str, ml_exit_str = get_live_ist_window(exit_mins)
 
             item["usd_inr"] = usd_inr
-            item["entry_time"] = f"{entry_candle_str} (00:00 Close)"
+            item["entry_time"] = entry_candle_str
             item["exit_time"] = ml_exit_str
             item["entry_inr"] = round(item["entry"] * usd_inr, 2)
             item["sl_inr"] = round(item["stop_loss"] * usd_inr, 2)
@@ -819,7 +824,7 @@ def run_full_market_scan():
             "signals": top_picks
         }
         ML_SNIPER_STATE["verified_signals"] = top_picks[:5]
-        ML_SNIPER_STATE["verified_at"] = f"{now_dt.strftime('%I:%M:%S %p IST')} (300-Linked ML)"
+        ML_SNIPER_STATE["verified_at"] = f"{now_dt.strftime('%I:%M:%S %p IST')} (300-Linked ML Live)"
         gh_write_json(TRADES_FILE, LATEST_SCAN_CACHE, "24/7 300-Linked ML Ensemble Scan")
     finally:
         IS_SCANNING = False
@@ -852,6 +857,11 @@ def _read_live_5m_candle_for_ml(s):
             return None
 
         s_copy = dict(s)
+        exit_mins = s_copy.get("ml_exit_minutes", 30)
+        entry_str, exit_str = get_live_ist_window(exit_mins)
+        s_copy["entry_time"] = entry_str
+        s_copy["exit_time"] = exit_str
+
         candles = list(s_copy.get("chart_candles", []))
         if candles:
             last_c = dict(candles[-1])
@@ -884,11 +894,12 @@ def execute_ml_01s_live_close_check():
     ML_SNIPER_STATE["verified_signals"] = verified_final[:5]
     ML_SNIPER_STATE["verified_at"] = f"{datetime.now(IST).strftime('%I:%M:%S %p IST')} ({elapsed_ms}ms 300-Linked ML Verified)"
 
-# NON-HIDING 00:00 SNIPER CLOCK:
-# Har 5m candle ke 00:00 par naya signal update hota hai, aur poora 5 minute screen par dikhta rehta hai (lock lagakar gayab nahi hota!)
 def worker_ml_master_clock_100ms():
     global ML_SNIPER_STATE
-    time.sleep(5)
+    time.sleep(2)
+    if not IS_SCANNING:
+        threading.Thread(target=run_full_market_scan, daemon=True).start()
+
     pre_scan_candle_id = ""
     verified_candle_id = ""
 
@@ -904,20 +915,20 @@ def worker_ml_master_clock_100ms():
             total_rem_ms = (rem_mins * 60 + rem_secs) * 1000 + (1000 - ms)
             candle_bucket = f"{now_dt.hour}:{mins // 5}"
 
-            # 26s pehle background scan
             if total_rem_ms <= 26000 and total_rem_ms > 22000 and pre_scan_candle_id != candle_bucket:
                 pre_scan_candle_id = candle_bucket
                 if not IS_SCANNING:
                     threading.Thread(target=run_full_market_scan, daemon=True).start()
 
-            # Aakhiri 0.5s mein 0.1s live candle close read karke card update karega
             if total_rem_ms <= 500 and verified_candle_id != candle_bucket:
                 verified_candle_id = candle_bucket
                 execute_ml_01s_live_close_check()
 
-            # Screen hamesha unlocked rahegi taaki aap aaram se trade padh sakein!
             ML_SNIPER_STATE["locked"] = False
-            ML_SNIPER_STATE["status_msg"] = f"👑 300-Linked ML Active — Agla 00:00 Live Candle Update: {rem_mins:02d}:{rem_secs:02d}"
+            if IS_SCANNING and not ML_SNIPER_STATE["verified_signals"]:
+                ML_SNIPER_STATE["status_msg"] = "🔄 300-Linked ML abhi ke live market aur IST clock ke hisab se fresh cards taiyar kar raha hai..."
+            else:
+                ML_SNIPER_STATE["status_msg"] = f"👑 300-Linked ML Active — Agla 00:00 Live Candle Update: {rem_mins:02d}:{rem_secs:02d}"
 
         except Exception:
             pass
@@ -931,7 +942,7 @@ def serve_app():
     if os.path.exists("index.html"):
         with open("index.html", "r", encoding="utf-8") as f:
             return f.read()
-    return "<h3>300-Linked ML + YouTube & Facebook Auto-Learner Robot is Live!</h3>"
+    return "<h3>300-Linked ML + Live Clock Sync AI Robot is Live!</h3>"
 
 @app.get("/api/auto-status")
 def get_auto_status():
