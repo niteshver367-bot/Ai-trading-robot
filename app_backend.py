@@ -25,7 +25,7 @@ from sklearn.linear_model import LogisticRegression
 from google import genai
 from google.genai import types
 
-app = FastAPI(title="Guaranteed-Fast 25-Linked ML + 24/7 YouTube Robot")
+app = FastAPI(title="Manual-Refresh 25-Linked ML + 24/7 YouTube Robot")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "")
@@ -46,7 +46,7 @@ IS_SCANNING = False
 ML_SNIPER_STATE = {
     "locked": False,
     "verified_signals": [],
-    "status_msg": "⚡ Ultra-Fast 25-Linked ML Active — Live Chart Auto-Refresh ON!",
+    "status_msg": "⚡ Manual Refresh Mode — 'Refresh / Live Scan' dabakar naya chart dekhein!",
     "verified_at": ""
 }
 
@@ -80,7 +80,7 @@ def gh_read_json(filename, default_val):
         pass
     return default_val
 
-def gh_write_json(filename, data_obj, commit_msg="Guaranteed-Fast 25-Linked ML update"):
+def gh_write_json(filename, data_obj, commit_msg="Manual-Refresh 25-Linked ML update"):
     if not GH_TOKEN:
         return
     try:
@@ -109,7 +109,7 @@ ROBOT_STATS = gh_read_json(STATS_FILE, {
     "losses": 0
 })
 PAST_LESSONS = gh_read_json(MISTAKES_FILE, [])
-LATEST_SCAN_CACHE = {"total_scanned": 0, "signals": [], "updated_at": "Scanning Live..."}
+LATEST_SCAN_CACHE = {"total_scanned": 0, "signals": [], "updated_at": "Ready"}
 
 class ChannelInput(BaseModel):
     channel_url: str
@@ -437,7 +437,6 @@ def get_coin_12_timeframes_numeric(exch, raw_sym, price):
     htf_bull_ratio = (up_count / total_tfs) if total_tfs > 0 else 0.5
     return " | ".join(tf_report), round(htf_bull_ratio, 3)
 
-# GUARANTEED-FAST 25-LINKED ML ENGINE
 def analyze_fast_25_linked_ml(coin_tuple, macro_nums, strat_weight, win_rate_norm, strat_keywords_score):
     exch, raw_sym, clean_sym, gain_pct = coin_tuple
     try:
@@ -787,94 +786,22 @@ def run_full_market_scan():
             "signals": top_picks
         }
         ML_SNIPER_STATE["verified_signals"] = top_picks
-        ML_SNIPER_STATE["verified_at"] = f"{stamp} (Live Chart Sync)"
-        gh_write_json(TRADES_FILE, LATEST_SCAN_CACHE, "24/7 Live-Candle 25-Linked ML Scan")
+        ML_SNIPER_STATE["verified_at"] = stamp
+        gh_write_json(TRADES_FILE, LATEST_SCAN_CACHE, "Manual-Refresh 25-Linked ML Scan")
     finally:
         IS_SCANNING = False
     return LATEST_SCAN_CACHE
 
-def _refresh_single_live_candle(s):
-    try:
-        exch = s.get("exch")
-        raw_sym = s.get("raw_sym")
-        if exch == "okx":
-            u = "".join(["https://", "www.", "okx.com", f"/api/v5/market/candles?instId={raw_sym}&bar=5m&limit=2"])
-            c = requests.get(u, timeout=1.2).json().get("data", [])
-            if not c:
-                return s
-            o, h, l, cl = float(c[0][1]), float(c[0][2]), float(c[0][3]), float(c[0][4])
-            prev_c = c[1] if len(c) > 1 else None
-        else:
-            u = "".join(["https://", "api.", "gateio.ws", f"/api/v4/futures/usdt/candlesticks?contract={raw_sym}&interval=5m&limit=2"])
-            c = requests.get(u, timeout=1.2).json()
-            if not isinstance(c, list) or not c:
-                return s
-            o, h, l, cl = float(c[-1]["o"]), float(c[-1]["h"]), float(c[-1]["l"]), float(c[-1]["c"])
-            prev_c = c[-2] if len(c) > 1 else None
-
-        s_copy = dict(s)
-        s_copy["live_price"] = round(cl, 6)
-        candles = list(s_copy.get("chart_candles", []))
-        if len(candles) >= 2:
-            if prev_c:
-                p_item = dict(candles[-2])
-                if exch == "okx":
-                    p_item["o"], p_item["h"], p_item["l"], p_item["c"] = round(float(prev_c[1]), 6), round(float(prev_c[2]), 6), round(float(prev_c[3]), 6), round(float(prev_c[4]), 6)
-                else:
-                    p_item["o"], p_item["h"], p_item["l"], p_item["c"] = round(float(prev_c["o"]), 6), round(float(prev_c["h"]), 6), round(float(prev_c["l"]), 6), round(float(prev_c["c"]), 6)
-                candles[-2] = p_item
-
-            last_c = dict(candles[-1])
-            last_c["o"], last_c["h"], last_c["l"], last_c["c"] = round(o, 6), round(h, 6), round(l, 6), round(cl, 6)
-            candles[-1] = last_c
-            s_copy["chart_candles"] = candles
-        return s_copy
-    except Exception:
-        return s
-
-def worker_live_candle_and_ml_clock():
-    global ML_SNIPER_STATE
-    time.sleep(1)
-    if not IS_SCANNING:
-        threading.Thread(target=run_full_market_scan, daemon=True).start()
-
-    last_candle_id = ""
-    while True:
-        try:
-            now_dt = datetime.now(IST)
-            mins = now_dt.minute
-            secs = now_dt.second
-            rem_mins = 4 - (mins % 5)
-            rem_secs = 59 - secs
-            candle_bucket = f"{now_dt.hour}:{mins // 5}"
-
-            if secs <= 4 and last_candle_id != candle_bucket:
-                last_candle_id = candle_bucket
-                if not IS_SCANNING:
-                    threading.Thread(target=run_full_market_scan, daemon=True).start()
-
-            current_sigs = ML_SNIPER_STATE.get("verified_signals") or []
-            if current_sigs:
-                with ThreadPoolExecutor(max_workers=3) as ex:
-                    updated_sigs = list(ex.map(_refresh_single_live_candle, current_sigs))
-                ML_SNIPER_STATE["verified_signals"] = updated_sigs
-                ML_SNIPER_STATE["verified_at"] = f"{now_dt.strftime('%I:%M:%S %p IST')} (Live Chart)"
-
-            ML_SNIPER_STATE["locked"] = False
-            ML_SNIPER_STATE["status_msg"] = f"⚡ Live Chart & 25-ML Active — Next 5m Candle: {rem_mins:02d}:{rem_secs:02d}"
-        except Exception:
-            pass
-        time.sleep(2)
-
+# Initial startup scan once; further scans run on Manual Refresh button click
 threading.Thread(target=worker_youtube_24x7, daemon=True).start()
-threading.Thread(target=worker_live_candle_and_ml_clock, daemon=True).start()
+threading.Thread(target=run_full_market_scan, daemon=True).start()
 
 @app.get("/", response_class=HTMLResponse)
 def serve_app():
     if os.path.exists("index.html"):
         with open("index.html", "r", encoding="utf-8") as f:
             return f.read()
-    return "<h3>Guaranteed-Fast 25-Linked ML + 24/7 YouTube Robot is Live!</h3>"
+    return "<h3>Manual-Refresh 25-Linked ML + 24/7 YouTube Robot is Live!</h3>"
 
 @app.get("/api/auto-status")
 def get_auto_status():
