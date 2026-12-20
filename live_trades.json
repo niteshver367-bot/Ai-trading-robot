@@ -2,27 +2,27 @@
   "total_scanned": 144,
   "learned_total": 89,
   "videos_watched": 144,
-  "historical_charts": 203964,
-  "historical_candles": 3938580,
-  "updated_at": "08:35:51 AM IST",
+  "historical_charts": 204108,
+  "historical_candles": 3943980,
+  "updated_at": "08:37:16 AM IST",
   "signals": [
     {
       "exch": "okx",
       "raw_sym": "TRUST-USDT-SWAP",
-      "symbol": "TRUST/USDT (+14.86%)",
-      "gain_pct": 14.86,
+      "symbol": "TRUST/USDT (+15.53%)",
+      "gain_pct": 15.53,
       "entry_zone_type": "Demand Zone Bounce",
-      "atr": 0.0005393456703204566,
+      "atr": 0.0005422028131775992,
       "ml_exit_minutes": 20,
       "ml_votes": 19,
       "signal": "LONG (BUY)",
       "side": "LONG",
       "ml_prob": 93.0,
-      "live_price": 0.07689,
-      "entry": 0.075986,
-      "stop_loss": 0.075682,
-      "target": 0.078021,
-      "rsi": 35.8,
+      "live_price": 0.07694,
+      "entry": 0.076035,
+      "stop_loss": 0.075731,
+      "target": 0.078071,
+      "rsi": 36.8,
       "profit_pct": 2.68,
       "risk_pct": 0.4,
       "profit_10k": 268.0,
@@ -30,7 +30,7 @@
       "strategies_used": [
         "\u26a1 19/25 ML Linked",
         "12-TF 63%",
-        "24h Gainer (+14.86%)",
+        "24h Gainer (+15.53%)",
         "SMC Liquidity Sweep",
         "Demand Zone Bounce"
       ],
@@ -241,10 +241,10 @@
         },
         {
           "o": 0.07669,
-          "h": 0.0769,
+          "h": 0.07694,
           "l": 0.07669,
-          "c": 0.07689,
-          "e": 0.077606
+          "c": 0.07694,
+          "e": 0.077611
         }
       ],
       "support": 0.07637,
@@ -258,30 +258,30 @@
       },
       "has_bos": true,
       "marking_details": [
-        "\u26a1 25-Linked ML Consensus (19/25 ML Agreed \u2022 93.0%): Exact BUY Entry $$0.075986.",
-        "\ud83c\udfc1 ML Profit Exit ($$0.078021): +2.68% (\u20b9268 on \u20b910k) (~20 min mein).",
-        "\ud83d\udee1\ufe0f ML Stop-Loss ($$0.075682): Risk -0.4%."
+        "\u26a1 25-Linked ML Consensus (19/25 ML Agreed \u2022 93.0%): Exact BUY Entry $$0.076035.",
+        "\ud83c\udfc1 ML Profit Exit ($$0.078071): +2.68% (\u20b9268 on \u20b910k) (~20 min mein).",
+        "\ud83d\udee1\ufe0f ML Stop-Loss ($$0.075731): Risk -0.4%."
       ],
       "usd_inr": 92.67,
       "entry_time": "08:40 AM IST (Next 5m)",
       "exit_time": "09:00 AM IST (~20 min)",
-      "entry_inr": 7.04,
-      "sl_inr": 7.01,
+      "entry_inr": 7.05,
+      "sl_inr": 7.02,
       "tgt_inr": 7.23,
-      "ai_reasoning": "\u2022 25-Linked ML Decision (19/25 ML Agreed \u2022 93.0%): 5m-1Y charts aur 89 strategies padh kar Exact Entry $$0.075986 aur Exit $$0.078021 chuna hai.\n\u2022 \ud83c\udfaf ML Ka Faisla: LONG (BUY) at $$0.075986 \u2192 Exit $$0.078021 by 09:00 AM IST (~20 min) (+2.68% / \u20b9268 on \u20b910k)."
+      "ai_reasoning": "\u2022 25-Linked ML Decision (19/25 ML Agreed \u2022 93.0%): 5m-1Y charts aur 89 strategies padh kar Exact Entry $$0.076035 aur Exit $$0.078071 chuna hai.\n\u2022 \ud83c\udfaf ML Ka Faisla: LONG (BUY) at $$0.076035 \u2192 Exit $$0.078071 by 09:00 AM IST (~20 min) (+2.68% / \u20b9268 on \u20b910k)."
     },
     {
       "exch": "okx",
       "raw_sym": "MMT-USDT-SWAP",
-      "symbol": "MMT/USDT (+8.32%)",
-      "gain_pct": 8.32,
+      "symbol": "MMT/USDT (+10.18%)",
+      "gain_pct": 10.18,
       "entry_zone_type": "EMA Dynamic Support",
-      "atr": 0.0033238065242889316,
+      "atr": 0.003330949381431788,
       "ml_exit_minutes": 30,
       "ml_votes": 19,
       "signal": "LONG (BUY)",
       "side": "LONG",
-      "ml_prob": 87.8,
+      "ml_prob": 87.0,
       "live_price": 0.1731,
       "entry": 0.173206,
       "stop_loss": 0.172211,
@@ -294,7 +294,7 @@
       "strategies_used": [
         "\u26a1 19/25 ML Linked",
         "12-TF 72%",
-        "24h Gainer (+8.32%)",
+        "24h Gainer (+10.18%)",
         "EMA Dynamic Support"
       ],
       "tf_summary": "5m:UP | 15m:UP | 1H:DOWN | 4H:UP | 6H:UP | 12H:UP | 1D:DOWN | 1W:UP | 1M:DOWN | 2M:UP | 3M:UP | 1Y:UP",
@@ -505,7 +505,7 @@
         {
           "o": 0.1736,
           "h": 0.1741,
-          "l": 0.1729,
+          "l": 0.1728,
           "c": 0.1731,
           "e": 0.171864
         }
@@ -521,7 +521,7 @@
       },
       "has_bos": false,
       "marking_details": [
-        "\u26a1 25-Linked ML Consensus (19/25 ML Agreed \u2022 87.8%): Exact BUY Entry $$0.173206.",
+        "\u26a1 25-Linked ML Consensus (19/25 ML Agreed \u2022 87.0%): Exact BUY Entry $$0.173206.",
         "\ud83c\udfc1 ML Profit Exit ($$0.177785): +2.64% (\u20b9264 on \u20b910k) (~30 min mein).",
         "\ud83d\udee1\ufe0f ML Stop-Loss ($$0.172211): Risk -0.57%."
       ],
@@ -531,559 +531,33 @@
       "entry_inr": 16.05,
       "sl_inr": 15.96,
       "tgt_inr": 16.48,
-      "ai_reasoning": "\u2022 25-Linked ML Decision (19/25 ML Agreed \u2022 87.8%): 5m-1Y charts aur 89 strategies padh kar Exact Entry $$0.173206 aur Exit $$0.177785 chuna hai.\n\u2022 \ud83c\udfaf ML Ka Faisla: LONG (BUY) at $$0.173206 \u2192 Exit $$0.177785 by 09:10 AM IST (~30 min) (+2.64% / \u20b9264 on \u20b910k)."
-    },
-    {
-      "exch": "okx",
-      "raw_sym": "OL-USDT-SWAP",
-      "symbol": "OL/USDT (+25.64%)",
-      "gain_pct": 25.64,
-      "entry_zone_type": "Bearish Breakdown",
-      "atr": 4.984581975256976e-05,
-      "ml_exit_minutes": 30,
-      "ml_votes": 14,
-      "signal": "SHORT (SELL)",
-      "side": "SHORT",
-      "ml_prob": 76.1,
-      "live_price": 0.002465,
-      "entry": 0.002476,
-      "stop_loss": 0.002625,
-      "target": 0.002423,
-      "rsi": 54.3,
-      "profit_pct": 2.14,
-      "risk_pct": 6.02,
-      "profit_10k": 214.0,
-      "risk_10k": 602.0,
-      "strategies_used": [
-        "\u26a1 14/25 ML Linked",
-        "12-TF 63%",
-        "24h Gainer (+25.64%)",
-        "Bearish Breakdown"
-      ],
-      "tf_summary": "5m:DOWN | 15m:UP | 1H:UP | 4H:UP | 6H:UP | 12H:UP | 1D:UP | 1W:UP | 1M:DOWN | 2M:DOWN | 3M:DOWN | 1Y:DOWN",
-      "chart_candles": [
-        {
-          "o": 0.002518,
-          "h": 0.002557,
-          "l": 0.00251,
-          "c": 0.002533,
-          "e": 0.002448
-        },
-        {
-          "o": 0.00253,
-          "h": 0.00253,
-          "l": 0.002461,
-          "c": 0.002471,
-          "e": 0.00245
-        },
-        {
-          "o": 0.002471,
-          "h": 0.002474,
-          "l": 0.002362,
-          "c": 0.002398,
-          "e": 0.002445
-        },
-        {
-          "o": 0.002399,
-          "h": 0.002427,
-          "l": 0.002376,
-          "c": 0.002393,
-          "e": 0.00244
-        },
-        {
-          "o": 0.002391,
-          "h": 0.002428,
-          "l": 0.002362,
-          "c": 0.002421,
-          "e": 0.002439
-        },
-        {
-          "o": 0.002424,
-          "h": 0.002472,
-          "l": 0.002424,
-          "c": 0.002455,
-          "e": 0.00244
-        },
-        {
-          "o": 0.002455,
-          "h": 0.002499,
-          "l": 0.00245,
-          "c": 0.002474,
-          "e": 0.002443
-        },
-        {
-          "o": 0.002474,
-          "h": 0.002503,
-          "l": 0.002469,
-          "c": 0.00248,
-          "e": 0.002447
-        },
-        {
-          "o": 0.002482,
-          "h": 0.002508,
-          "l": 0.00246,
-          "c": 0.002491,
-          "e": 0.002451
-        },
-        {
-          "o": 0.00249,
-          "h": 0.002528,
-          "l": 0.002472,
-          "c": 0.002492,
-          "e": 0.002454
-        },
-        {
-          "o": 0.002495,
-          "h": 0.002495,
-          "l": 0.002444,
-          "c": 0.002466,
-          "e": 0.002455
-        },
-        {
-          "o": 0.002469,
-          "h": 0.002484,
-          "l": 0.002449,
-          "c": 0.002482,
-          "e": 0.002458
-        },
-        {
-          "o": 0.002482,
-          "h": 0.002516,
-          "l": 0.00248,
-          "c": 0.002494,
-          "e": 0.002461
-        },
-        {
-          "o": 0.002494,
-          "h": 0.002578,
-          "l": 0.002482,
-          "c": 0.002524,
-          "e": 0.002467
-        },
-        {
-          "o": 0.002525,
-          "h": 0.002536,
-          "l": 0.002495,
-          "c": 0.002516,
-          "e": 0.002471
-        },
-        {
-          "o": 0.002519,
-          "h": 0.002521,
-          "l": 0.002492,
-          "c": 0.002506,
-          "e": 0.002474
-        },
-        {
-          "o": 0.002506,
-          "h": 0.002519,
-          "l": 0.002384,
-          "c": 0.002419,
-          "e": 0.002469
-        },
-        {
-          "o": 0.002418,
-          "h": 0.002445,
-          "l": 0.002396,
-          "c": 0.002417,
-          "e": 0.002465
-        },
-        {
-          "o": 0.002414,
-          "h": 0.002461,
-          "l": 0.002413,
-          "c": 0.002446,
-          "e": 0.002463
-        },
-        {
-          "o": 0.002445,
-          "h": 0.002445,
-          "l": 0.00239,
-          "c": 0.002404,
-          "e": 0.002458
-        },
-        {
-          "o": 0.002406,
-          "h": 0.002432,
-          "l": 0.002396,
-          "c": 0.002431,
-          "e": 0.002455
-        },
-        {
-          "o": 0.002432,
-          "h": 0.002436,
-          "l": 0.002402,
-          "c": 0.002409,
-          "e": 0.002451
-        },
-        {
-          "o": 0.002408,
-          "h": 0.00243,
-          "l": 0.00239,
-          "c": 0.002407,
-          "e": 0.002447
-        },
-        {
-          "o": 0.002406,
-          "h": 0.002423,
-          "l": 0.002372,
-          "c": 0.002417,
-          "e": 0.002444
-        },
-        {
-          "o": 0.002416,
-          "h": 0.002427,
-          "l": 0.002404,
-          "c": 0.002409,
-          "e": 0.002441
-        },
-        {
-          "o": 0.00241,
-          "h": 0.002416,
-          "l": 0.002339,
-          "c": 0.002393,
-          "e": 0.002437
-        },
-        {
-          "o": 0.002395,
-          "h": 0.002459,
-          "l": 0.002389,
-          "c": 0.002441,
-          "e": 0.002437
-        },
-        {
-          "o": 0.002438,
-          "h": 0.002459,
-          "l": 0.002434,
-          "c": 0.002443,
-          "e": 0.002438
-        },
-        {
-          "o": 0.002442,
-          "h": 0.002485,
-          "l": 0.002441,
-          "c": 0.002469,
-          "e": 0.00244
-        },
-        {
-          "o": 0.00247,
-          "h": 0.002473,
-          "l": 0.002458,
-          "c": 0.002465,
-          "e": 0.002443
-        }
-      ],
-      "support": 0.002339,
-      "resistance": 0.002578,
-      "sweep_idx": 13,
-      "trendline": {
-        "i1": 13,
-        "v1": 0.002578,
-        "i2": 15,
-        "v2": 0.002521
-      },
-      "has_bos": false,
-      "marking_details": [
-        "\u26a1 25-Linked ML Consensus (14/25 ML Agreed \u2022 76.1%): Exact SELL Entry $$0.002476.",
-        "\ud83c\udfc1 ML Profit Exit ($$0.002423): +2.14% (\u20b9214 on \u20b910k) (~30 min mein).",
-        "\ud83d\udee1\ufe0f ML Stop-Loss ($$0.002625): Risk -6.02%."
-      ],
-      "usd_inr": 92.67,
-      "entry_time": "08:40 AM IST (Next 5m)",
-      "exit_time": "09:10 AM IST (~30 min)",
-      "entry_inr": 0.23,
-      "sl_inr": 0.24,
-      "tgt_inr": 0.22,
-      "ai_reasoning": "\u2022 25-Linked ML Decision (14/25 ML Agreed \u2022 76.1%): 5m-1Y charts aur 89 strategies padh kar Exact Entry $$0.002476 aur Exit $$0.002423 chuna hai.\n\u2022 \ud83c\udfaf ML Ka Faisla: SHORT (SELL) at $$0.002476 \u2192 Exit $$0.002423 by 09:10 AM IST (~30 min) (+2.14% / \u20b9214 on \u20b910k)."
-    },
-    {
-      "exch": "okx",
-      "raw_sym": "EDGE-USDT-SWAP",
-      "symbol": "EDGE/USDT (+8.17%)",
-      "gain_pct": 8.17,
-      "entry_zone_type": "Demand Zone Bounce",
-      "atr": 0.001752841329203401,
-      "ml_exit_minutes": 35,
-      "ml_votes": 25,
-      "signal": "LONG (BUY)",
-      "side": "LONG",
-      "ml_prob": 95.4,
-      "live_price": 0.2109,
-      "entry": 0.210211,
-      "stop_loss": 0.20937,
-      "target": 0.213584,
-      "rsi": 46.5,
-      "profit_pct": 1.6,
-      "risk_pct": 0.4,
-      "profit_10k": 160.0,
-      "risk_10k": 40.0,
-      "strategies_used": [
-        "\u26a1 25/25 ML Linked",
-        "12-TF 54%",
-        "24h Gainer (+8.17%)",
-        "Demand Zone Bounce"
-      ],
-      "tf_summary": "5m:UP | 15m:DOWN | 1H:UP | 4H:UP | 6H:UP | 12H:UP | 1D:UP | 1W:UP | 1M:DOWN | 2M:DOWN | 3M:DOWN | 1Y:DOWN",
-      "chart_candles": [
-        {
-          "o": 0.2129,
-          "h": 0.2144,
-          "l": 0.2122,
-          "c": 0.2143,
-          "e": 0.212113
-        },
-        {
-          "o": 0.2143,
-          "h": 0.2154,
-          "l": 0.2137,
-          "c": 0.2149,
-          "e": 0.212367
-        },
-        {
-          "o": 0.2146,
-          "h": 0.2151,
-          "l": 0.2139,
-          "c": 0.2147,
-          "e": 0.212579
-        },
-        {
-          "o": 0.2144,
-          "h": 0.2149,
-          "l": 0.2138,
-          "c": 0.2144,
-          "e": 0.212744
-        },
-        {
-          "o": 0.2146,
-          "h": 0.2157,
-          "l": 0.2119,
-          "c": 0.2123,
-          "e": 0.212704
-        },
-        {
-          "o": 0.2125,
-          "h": 0.2125,
-          "l": 0.2104,
-          "c": 0.2111,
-          "e": 0.212558
-        },
-        {
-          "o": 0.2113,
-          "h": 0.2118,
-          "l": 0.2107,
-          "c": 0.2118,
-          "e": 0.212489
-        },
-        {
-          "o": 0.2117,
-          "h": 0.2121,
-          "l": 0.211,
-          "c": 0.2114,
-          "e": 0.21239
-        },
-        {
-          "o": 0.2114,
-          "h": 0.2132,
-          "l": 0.2113,
-          "c": 0.2127,
-          "e": 0.212418
-        },
-        {
-          "o": 0.2125,
-          "h": 0.2126,
-          "l": 0.2117,
-          "c": 0.212,
-          "e": 0.21238
-        },
-        {
-          "o": 0.2121,
-          "h": 0.2135,
-          "l": 0.2121,
-          "c": 0.2128,
-          "e": 0.212419
-        },
-        {
-          "o": 0.2127,
-          "h": 0.2133,
-          "l": 0.2118,
-          "c": 0.212,
-          "e": 0.21238
-        },
-        {
-          "o": 0.2121,
-          "h": 0.2137,
-          "l": 0.2121,
-          "c": 0.2137,
-          "e": 0.2125
-        },
-        {
-          "o": 0.2136,
-          "h": 0.2139,
-          "l": 0.213,
-          "c": 0.2133,
-          "e": 0.212573
-        },
-        {
-          "o": 0.2134,
-          "h": 0.2142,
-          "l": 0.2127,
-          "c": 0.2128,
-          "e": 0.212594
-        },
-        {
-          "o": 0.2129,
-          "h": 0.2129,
-          "l": 0.2118,
-          "c": 0.2121,
-          "e": 0.212549
-        },
-        {
-          "o": 0.2121,
-          "h": 0.2128,
-          "l": 0.2105,
-          "c": 0.2107,
-          "e": 0.212381
-        },
-        {
-          "o": 0.2107,
-          "h": 0.2107,
-          "l": 0.2081,
-          "c": 0.2099,
-          "e": 0.212155
-        },
-        {
-          "o": 0.2098,
-          "h": 0.2117,
-          "l": 0.2096,
-          "c": 0.211,
-          "e": 0.21205
-        },
-        {
-          "o": 0.211,
-          "h": 0.2117,
-          "l": 0.2103,
-          "c": 0.2114,
-          "e": 0.211991
-        },
-        {
-          "o": 0.2113,
-          "h": 0.2119,
-          "l": 0.2103,
-          "c": 0.2118,
-          "e": 0.211974
-        },
-        {
-          "o": 0.2118,
-          "h": 0.2118,
-          "l": 0.2103,
-          "c": 0.2112,
-          "e": 0.211903
-        },
-        {
-          "o": 0.2112,
-          "h": 0.2118,
-          "l": 0.2102,
-          "c": 0.2115,
-          "e": 0.211867
-        },
-        {
-          "o": 0.2116,
-          "h": 0.2118,
-          "l": 0.2108,
-          "c": 0.2109,
-          "e": 0.211779
-        },
-        {
-          "o": 0.2109,
-          "h": 0.2131,
-          "l": 0.2106,
-          "c": 0.2116,
-          "e": 0.211763
-        },
-        {
-          "o": 0.2116,
-          "h": 0.2116,
-          "l": 0.2105,
-          "c": 0.2106,
-          "e": 0.211657
-        },
-        {
-          "o": 0.2106,
-          "h": 0.2135,
-          "l": 0.2106,
-          "c": 0.2132,
-          "e": 0.211797
-        },
-        {
-          "o": 0.2131,
-          "h": 0.2133,
-          "l": 0.2122,
-          "c": 0.2129,
-          "e": 0.211897
-        },
-        {
-          "o": 0.2129,
-          "h": 0.2131,
-          "l": 0.2105,
-          "c": 0.2107,
-          "e": 0.211789
-        },
-        {
-          "o": 0.2108,
-          "h": 0.211,
-          "l": 0.2095,
-          "c": 0.2109,
-          "e": 0.211708
-        }
-      ],
-      "support": 0.2081,
-      "resistance": 0.2157,
-      "sweep_idx": 17,
-      "trendline": {
-        "i1": 5,
-        "v1": 0.2104,
-        "i2": 17,
-        "v2": 0.2081
-      },
-      "has_bos": false,
-      "marking_details": [
-        "\u26a1 25-Linked ML Consensus (25/25 ML Agreed \u2022 95.4%): Exact BUY Entry $$0.210211.",
-        "\ud83c\udfc1 ML Profit Exit ($$0.213584): +1.6% (\u20b9160 on \u20b910k) (~35 min mein).",
-        "\ud83d\udee1\ufe0f ML Stop-Loss ($$0.20937): Risk -0.4%."
-      ],
-      "usd_inr": 92.67,
-      "entry_time": "08:40 AM IST (Next 5m)",
-      "exit_time": "09:15 AM IST (~35 min)",
-      "entry_inr": 19.48,
-      "sl_inr": 19.4,
-      "tgt_inr": 19.79,
-      "ai_reasoning": "\u2022 25-Linked ML Decision (25/25 ML Agreed \u2022 95.4%): 5m-1Y charts aur 89 strategies padh kar Exact Entry $$0.210211 aur Exit $$0.213584 chuna hai.\n\u2022 \ud83c\udfaf ML Ka Faisla: LONG (BUY) at $$0.210211 \u2192 Exit $$0.213584 by 09:15 AM IST (~35 min) (+1.6% / \u20b9160 on \u20b910k)."
+      "ai_reasoning": "\u2022 25-Linked ML Decision (19/25 ML Agreed \u2022 87.0%): 5m-1Y charts aur 89 strategies padh kar Exact Entry $$0.173206 aur Exit $$0.177785 chuna hai.\n\u2022 \ud83c\udfaf ML Ka Faisla: LONG (BUY) at $$0.173206 \u2192 Exit $$0.177785 by 09:10 AM IST (~30 min) (+2.64% / \u20b9264 on \u20b910k)."
     },
     {
       "exch": "gate",
       "raw_sym": "SKYAI_USDT",
-      "symbol": "SKYAI/USDT (+35.07%)",
-      "gain_pct": 35.07,
+      "symbol": "SKYAI/USDT (+34.98%)",
+      "gain_pct": 34.98,
       "entry_zone_type": "Supply Top Rejection",
       "atr": 0.000535694291084505,
-      "ml_exit_minutes": 35,
-      "ml_votes": 17,
+      "ml_exit_minutes": 20,
+      "ml_votes": 20,
       "signal": "SHORT (SELL)",
       "side": "SHORT",
-      "ml_prob": 86.7,
-      "live_price": 0.07245,
-      "entry": 0.072622,
-      "stop_loss": 0.073013,
-      "target": 0.071397,
-      "rsi": 57.1,
+      "ml_prob": 90.0,
+      "live_price": 0.0723,
+      "entry": 0.072302,
+      "stop_loss": 0.072691,
+      "target": 0.071082,
+      "rsi": 55.3,
       "profit_pct": 1.69,
       "risk_pct": 0.54,
       "profit_10k": 169.0,
       "risk_10k": 54.0,
       "strategies_used": [
-        "\u26a1 17/25 ML Linked",
+        "\u26a1 20/25 ML Linked",
         "12-TF 81%",
-        "24h Gainer (+35.07%)",
+        "24h Gainer (+34.98%)",
         "Supply Top Rejection"
       ],
       "tf_summary": "5m:DOWN | 15m:UP | 1H:DOWN | 4H:UP | 6H:UP | 12H:UP | 1D:DOWN | 1W:UP | 1M:UP | 2M:UP | 3M:UP | 1Y:UP",
@@ -1295,8 +769,8 @@
           "o": 0.07227,
           "h": 0.07263,
           "l": 0.07227,
-          "c": 0.07245,
-          "e": 0.071973
+          "c": 0.0723,
+          "e": 0.071959
         }
       ],
       "support": 0.06906,
@@ -1310,17 +784,544 @@
       },
       "has_bos": false,
       "marking_details": [
-        "\u26a1 25-Linked ML Consensus (17/25 ML Agreed \u2022 86.7%): Exact SELL Entry $$0.072622.",
-        "\ud83c\udfc1 ML Profit Exit ($$0.071397): +1.69% (\u20b9168 on \u20b910k) (~35 min mein).",
-        "\ud83d\udee1\ufe0f ML Stop-Loss ($$0.073013): Risk -0.54%."
+        "\u26a1 25-Linked ML Consensus (20/25 ML Agreed \u2022 90.0%): Exact SELL Entry $$0.072302.",
+        "\ud83c\udfc1 ML Profit Exit ($$0.071082): +1.69% (\u20b9168 on \u20b910k) (~20 min mein).",
+        "\ud83d\udee1\ufe0f ML Stop-Loss ($$0.072691): Risk -0.54%."
       ],
       "usd_inr": 92.67,
       "entry_time": "08:40 AM IST (Next 5m)",
-      "exit_time": "09:15 AM IST (~35 min)",
-      "entry_inr": 6.73,
-      "sl_inr": 6.77,
-      "tgt_inr": 6.62,
-      "ai_reasoning": "\u2022 25-Linked ML Decision (17/25 ML Agreed \u2022 86.7%): 5m-1Y charts aur 89 strategies padh kar Exact Entry $$0.072622 aur Exit $$0.071397 chuna hai.\n\u2022 \ud83c\udfaf ML Ka Faisla: SHORT (SELL) at $$0.072622 \u2192 Exit $$0.071397 by 09:15 AM IST (~35 min) (+1.69% / \u20b9169 on \u20b910k)."
+      "exit_time": "09:00 AM IST (~20 min)",
+      "entry_inr": 6.7,
+      "sl_inr": 6.74,
+      "tgt_inr": 6.59,
+      "ai_reasoning": "\u2022 25-Linked ML Decision (20/25 ML Agreed \u2022 90.0%): 5m-1Y charts aur 89 strategies padh kar Exact Entry $$0.072302 aur Exit $$0.071082 chuna hai.\n\u2022 \ud83c\udfaf ML Ka Faisla: SHORT (SELL) at $$0.072302 \u2192 Exit $$0.071082 by 09:00 AM IST (~20 min) (+1.69% / \u20b9169 on \u20b910k)."
+    },
+    {
+      "exch": "okx",
+      "raw_sym": "EDGE-USDT-SWAP",
+      "symbol": "EDGE/USDT (+8.47%)",
+      "gain_pct": 8.47,
+      "entry_zone_type": "EMA Dynamic Support",
+      "atr": 0.0017956984720605453,
+      "ml_exit_minutes": 20,
+      "ml_votes": 23,
+      "signal": "LONG (BUY)",
+      "side": "LONG",
+      "ml_prob": 88.3,
+      "live_price": 0.2115,
+      "entry": 0.210809,
+      "stop_loss": 0.209966,
+      "target": 0.214192,
+      "rsi": 48.9,
+      "profit_pct": 1.6,
+      "risk_pct": 0.4,
+      "profit_10k": 160.0,
+      "risk_10k": 40.0,
+      "strategies_used": [
+        "\u26a1 23/25 ML Linked",
+        "12-TF 54%",
+        "24h Gainer (+8.47%)",
+        "EMA Dynamic Support"
+      ],
+      "tf_summary": "5m:UP | 15m:DOWN | 1H:UP | 4H:UP | 6H:UP | 12H:UP | 1D:UP | 1W:UP | 1M:DOWN | 2M:DOWN | 3M:DOWN | 1Y:DOWN",
+      "chart_candles": [
+        {
+          "o": 0.2129,
+          "h": 0.2144,
+          "l": 0.2122,
+          "c": 0.2143,
+          "e": 0.212113
+        },
+        {
+          "o": 0.2143,
+          "h": 0.2154,
+          "l": 0.2137,
+          "c": 0.2149,
+          "e": 0.212367
+        },
+        {
+          "o": 0.2146,
+          "h": 0.2151,
+          "l": 0.2139,
+          "c": 0.2147,
+          "e": 0.212579
+        },
+        {
+          "o": 0.2144,
+          "h": 0.2149,
+          "l": 0.2138,
+          "c": 0.2144,
+          "e": 0.212744
+        },
+        {
+          "o": 0.2146,
+          "h": 0.2157,
+          "l": 0.2119,
+          "c": 0.2123,
+          "e": 0.212704
+        },
+        {
+          "o": 0.2125,
+          "h": 0.2125,
+          "l": 0.2104,
+          "c": 0.2111,
+          "e": 0.212558
+        },
+        {
+          "o": 0.2113,
+          "h": 0.2118,
+          "l": 0.2107,
+          "c": 0.2118,
+          "e": 0.212489
+        },
+        {
+          "o": 0.2117,
+          "h": 0.2121,
+          "l": 0.211,
+          "c": 0.2114,
+          "e": 0.21239
+        },
+        {
+          "o": 0.2114,
+          "h": 0.2132,
+          "l": 0.2113,
+          "c": 0.2127,
+          "e": 0.212418
+        },
+        {
+          "o": 0.2125,
+          "h": 0.2126,
+          "l": 0.2117,
+          "c": 0.212,
+          "e": 0.21238
+        },
+        {
+          "o": 0.2121,
+          "h": 0.2135,
+          "l": 0.2121,
+          "c": 0.2128,
+          "e": 0.212419
+        },
+        {
+          "o": 0.2127,
+          "h": 0.2133,
+          "l": 0.2118,
+          "c": 0.212,
+          "e": 0.21238
+        },
+        {
+          "o": 0.2121,
+          "h": 0.2137,
+          "l": 0.2121,
+          "c": 0.2137,
+          "e": 0.2125
+        },
+        {
+          "o": 0.2136,
+          "h": 0.2139,
+          "l": 0.213,
+          "c": 0.2133,
+          "e": 0.212573
+        },
+        {
+          "o": 0.2134,
+          "h": 0.2142,
+          "l": 0.2127,
+          "c": 0.2128,
+          "e": 0.212594
+        },
+        {
+          "o": 0.2129,
+          "h": 0.2129,
+          "l": 0.2118,
+          "c": 0.2121,
+          "e": 0.212549
+        },
+        {
+          "o": 0.2121,
+          "h": 0.2128,
+          "l": 0.2105,
+          "c": 0.2107,
+          "e": 0.212381
+        },
+        {
+          "o": 0.2107,
+          "h": 0.2107,
+          "l": 0.2081,
+          "c": 0.2099,
+          "e": 0.212155
+        },
+        {
+          "o": 0.2098,
+          "h": 0.2117,
+          "l": 0.2096,
+          "c": 0.211,
+          "e": 0.21205
+        },
+        {
+          "o": 0.211,
+          "h": 0.2117,
+          "l": 0.2103,
+          "c": 0.2114,
+          "e": 0.211991
+        },
+        {
+          "o": 0.2113,
+          "h": 0.2119,
+          "l": 0.2103,
+          "c": 0.2118,
+          "e": 0.211974
+        },
+        {
+          "o": 0.2118,
+          "h": 0.2118,
+          "l": 0.2103,
+          "c": 0.2112,
+          "e": 0.211903
+        },
+        {
+          "o": 0.2112,
+          "h": 0.2118,
+          "l": 0.2102,
+          "c": 0.2115,
+          "e": 0.211867
+        },
+        {
+          "o": 0.2116,
+          "h": 0.2118,
+          "l": 0.2108,
+          "c": 0.2109,
+          "e": 0.211779
+        },
+        {
+          "o": 0.2109,
+          "h": 0.2131,
+          "l": 0.2106,
+          "c": 0.2116,
+          "e": 0.211763
+        },
+        {
+          "o": 0.2116,
+          "h": 0.2116,
+          "l": 0.2105,
+          "c": 0.2106,
+          "e": 0.211657
+        },
+        {
+          "o": 0.2106,
+          "h": 0.2135,
+          "l": 0.2106,
+          "c": 0.2132,
+          "e": 0.211797
+        },
+        {
+          "o": 0.2131,
+          "h": 0.2133,
+          "l": 0.2122,
+          "c": 0.2129,
+          "e": 0.211897
+        },
+        {
+          "o": 0.2129,
+          "h": 0.2131,
+          "l": 0.2105,
+          "c": 0.2107,
+          "e": 0.211789
+        },
+        {
+          "o": 0.2108,
+          "h": 0.2116,
+          "l": 0.2095,
+          "c": 0.2115,
+          "e": 0.211762
+        }
+      ],
+      "support": 0.2081,
+      "resistance": 0.2157,
+      "sweep_idx": 17,
+      "trendline": {
+        "i1": 5,
+        "v1": 0.2104,
+        "i2": 17,
+        "v2": 0.2081
+      },
+      "has_bos": false,
+      "marking_details": [
+        "\u26a1 25-Linked ML Consensus (23/25 ML Agreed \u2022 88.3%): Exact BUY Entry $$0.210809.",
+        "\ud83c\udfc1 ML Profit Exit ($$0.214192): +1.6% (\u20b9160 on \u20b910k) (~20 min mein).",
+        "\ud83d\udee1\ufe0f ML Stop-Loss ($$0.209966): Risk -0.4%."
+      ],
+      "usd_inr": 92.67,
+      "entry_time": "08:40 AM IST (Next 5m)",
+      "exit_time": "09:00 AM IST (~20 min)",
+      "entry_inr": 19.54,
+      "sl_inr": 19.46,
+      "tgt_inr": 19.85,
+      "ai_reasoning": "\u2022 25-Linked ML Decision (23/25 ML Agreed \u2022 88.3%): 5m-1Y charts aur 89 strategies padh kar Exact Entry $$0.210809 aur Exit $$0.214192 chuna hai.\n\u2022 \ud83c\udfaf ML Ka Faisla: LONG (BUY) at $$0.210809 \u2192 Exit $$0.214192 by 09:00 AM IST (~20 min) (+1.6% / \u20b9160 on \u20b910k)."
+    },
+    {
+      "exch": "okx",
+      "raw_sym": "USELESS-USDT-SWAP",
+      "symbol": "USELESS/USDT (+14.07%)",
+      "gain_pct": 14.07,
+      "entry_zone_type": "Bearish Breakdown",
+      "atr": 0.0008638183132426836,
+      "ml_exit_minutes": 10,
+      "ml_votes": 20,
+      "signal": "SHORT (SELL)",
+      "side": "SHORT",
+      "ml_prob": 87.9,
+      "live_price": 0.11348,
+      "entry": 0.114404,
+      "stop_loss": 0.11509,
+      "target": 0.112854,
+      "rsi": 45.8,
+      "profit_pct": 1.35,
+      "risk_pct": 0.6,
+      "profit_10k": 135.0,
+      "risk_10k": 60.0,
+      "strategies_used": [
+        "\u26a1 20/25 ML Linked",
+        "12-TF 72%",
+        "24h Gainer (+14.07%)",
+        "SMC Liquidity Sweep",
+        "Bearish Breakdown"
+      ],
+      "tf_summary": "5m:DOWN | 15m:DOWN | 1H:UP | 4H:UP | 6H:UP | 12H:UP | 1D:UP | 1W:UP | 1M:UP | 2M:DOWN | 3M:DOWN | 1Y:UP",
+      "chart_candles": [
+        {
+          "o": 0.11422,
+          "h": 0.1153,
+          "l": 0.11418,
+          "c": 0.11492,
+          "e": 0.114301
+        },
+        {
+          "o": 0.11495,
+          "h": 0.11495,
+          "l": 0.1142,
+          "c": 0.11437,
+          "e": 0.114308
+        },
+        {
+          "o": 0.11434,
+          "h": 0.11447,
+          "l": 0.11384,
+          "c": 0.11415,
+          "e": 0.114293
+        },
+        {
+          "o": 0.11411,
+          "h": 0.11441,
+          "l": 0.11363,
+          "c": 0.11397,
+          "e": 0.114264
+        },
+        {
+          "o": 0.11396,
+          "h": 0.11485,
+          "l": 0.11374,
+          "c": 0.11391,
+          "e": 0.114232
+        },
+        {
+          "o": 0.11391,
+          "h": 0.11443,
+          "l": 0.11365,
+          "c": 0.11424,
+          "e": 0.114233
+        },
+        {
+          "o": 0.11433,
+          "h": 0.1151,
+          "l": 0.11433,
+          "c": 0.11484,
+          "e": 0.114288
+        },
+        {
+          "o": 0.11489,
+          "h": 0.11493,
+          "l": 0.11229,
+          "c": 0.114,
+          "e": 0.114262
+        },
+        {
+          "o": 0.11397,
+          "h": 0.11485,
+          "l": 0.11391,
+          "c": 0.1142,
+          "e": 0.114256
+        },
+        {
+          "o": 0.11418,
+          "h": 0.11424,
+          "l": 0.11384,
+          "c": 0.11414,
+          "e": 0.114245
+        },
+        {
+          "o": 0.11402,
+          "h": 0.11448,
+          "l": 0.11377,
+          "c": 0.1143,
+          "e": 0.11425
+        },
+        {
+          "o": 0.11431,
+          "h": 0.11489,
+          "l": 0.1143,
+          "c": 0.11444,
+          "e": 0.114268
+        },
+        {
+          "o": 0.11443,
+          "h": 0.11497,
+          "l": 0.11442,
+          "c": 0.11465,
+          "e": 0.114302
+        },
+        {
+          "o": 0.11467,
+          "h": 0.1147,
+          "l": 0.11405,
+          "c": 0.11408,
+          "e": 0.114282
+        },
+        {
+          "o": 0.11405,
+          "h": 0.11405,
+          "l": 0.11311,
+          "c": 0.1137,
+          "e": 0.114229
+        },
+        {
+          "o": 0.11372,
+          "h": 0.11396,
+          "l": 0.11345,
+          "c": 0.11394,
+          "e": 0.114203
+        },
+        {
+          "o": 0.11391,
+          "h": 0.11424,
+          "l": 0.1138,
+          "c": 0.11386,
+          "e": 0.114172
+        },
+        {
+          "o": 0.1139,
+          "h": 0.1139,
+          "l": 0.11235,
+          "c": 0.11267,
+          "e": 0.114035
+        },
+        {
+          "o": 0.11266,
+          "h": 0.11403,
+          "l": 0.11225,
+          "c": 0.11386,
+          "e": 0.114019
+        },
+        {
+          "o": 0.11388,
+          "h": 0.11446,
+          "l": 0.11378,
+          "c": 0.11384,
+          "e": 0.114003
+        },
+        {
+          "o": 0.11384,
+          "h": 0.11426,
+          "l": 0.11362,
+          "c": 0.11412,
+          "e": 0.114014
+        },
+        {
+          "o": 0.11413,
+          "h": 0.11442,
+          "l": 0.11363,
+          "c": 0.11367,
+          "e": 0.113982
+        },
+        {
+          "o": 0.11372,
+          "h": 0.1142,
+          "l": 0.11298,
+          "c": 0.1142,
+          "e": 0.114002
+        },
+        {
+          "o": 0.11418,
+          "h": 0.11461,
+          "l": 0.11403,
+          "c": 0.11423,
+          "e": 0.114023
+        },
+        {
+          "o": 0.11417,
+          "h": 0.11441,
+          "l": 0.11383,
+          "c": 0.11408,
+          "e": 0.114028
+        },
+        {
+          "o": 0.114,
+          "h": 0.11423,
+          "l": 0.11367,
+          "c": 0.11419,
+          "e": 0.114043
+        },
+        {
+          "o": 0.11424,
+          "h": 0.11468,
+          "l": 0.11419,
+          "c": 0.11425,
+          "e": 0.114062
+        },
+        {
+          "o": 0.11424,
+          "h": 0.11431,
+          "l": 0.11393,
+          "c": 0.11404,
+          "e": 0.11406
+        },
+        {
+          "o": 0.11406,
+          "h": 0.1141,
+          "l": 0.11251,
+          "c": 0.11272,
+          "e": 0.113938
+        },
+        {
+          "o": 0.11275,
+          "h": 0.11372,
+          "l": 0.11273,
+          "c": 0.11348,
+          "e": 0.113896
+        }
+      ],
+      "support": 0.11225,
+      "resistance": 0.1153,
+      "sweep_idx": 0,
+      "trendline": {
+        "i1": 0,
+        "v1": 0.1153,
+        "i2": 26,
+        "v2": 0.11468
+      },
+      "has_bos": true,
+      "marking_details": [
+        "\u26a1 25-Linked ML Consensus (20/25 ML Agreed \u2022 87.9%): Exact SELL Entry $$0.114404.",
+        "\ud83c\udfc1 ML Profit Exit ($$0.112854): +1.35% (\u20b9135 on \u20b910k) (~10 min mein).",
+        "\ud83d\udee1\ufe0f ML Stop-Loss ($$0.11509): Risk -0.6%."
+      ],
+      "usd_inr": 92.67,
+      "entry_time": "08:40 AM IST (Next 5m)",
+      "exit_time": "08:50 AM IST (~10 min)",
+      "entry_inr": 10.6,
+      "sl_inr": 10.67,
+      "tgt_inr": 10.46,
+      "ai_reasoning": "\u2022 25-Linked ML Decision (20/25 ML Agreed \u2022 87.9%): 5m-1Y charts aur 89 strategies padh kar Exact Entry $$0.114404 aur Exit $$0.112854 chuna hai.\n\u2022 \ud83c\udfaf ML Ka Faisla: SHORT (SELL) at $$0.114404 \u2192 Exit $$0.112854 by 08:50 AM IST (~10 min) (+1.35% / \u20b9135 on \u20b910k)."
     }
   ]
 }
