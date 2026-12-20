@@ -1,5 +1,4 @@
 [
-  "Breakout par entry tabhi lein jab candle strong ho, SL breakout candle ke low/high par, aur target next liquidity zone ho.",
   "Support/Resistance par Doji/Engulfing pattern dekhkar Entry lo, SL level ke thoda upar/neeche rakho, Target recent High/Low par set karo.",
   "**Rule:** Key level pe Doji/Engulfing candle dekh ke entry lo. SL level ke thoda piche rakho aur target recent high/low pe set karo.",
   "Support/Resistance zone breakout pe retrace hone pe candle pattern (Hammer) dekh ke entry lo. SL: zone ke thoda upar/neeche.",
@@ -78,5 +77,6 @@
   "**Crypto Strategy:** \nBearish breakout on BTC.D (below 54%) = Altcoin bullishness. Hold alts only till early 2026, then expect a bear market.",
   "BTC.D UP aur BTC UP ho, toh Alts DUMP honge. BTC.D DOWN aur BTC UP ho, toh Alts PUMP honge.",
   "Williams %R upper/lower band exit ke baad Follow Line Indicator signal aur bearish/bullish candle par trade lo. SL swing high/low, RR 1:1.5.",
-  "BTC 15m me high probability setup (80+ chance) ke liye 7 minute mark ka wait karein, fir slow & steady market me entry lein."
+  "BTC 15m me high probability setup (80+ chance) ke liye 7 minute mark ka wait karein, fir slow & steady market me entry lein.",
+  "**Entry:** ZLSMA line ke upar Buy (Green) / neeche Sell (Red). \n**SL:** Chandelier Exit. \n**Target:** 1:2 Risk-Reward."
 ]
