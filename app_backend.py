@@ -25,7 +25,7 @@ from sklearn.linear_model import LogisticRegression
 from google import genai
 from google.genai import types
 
-app = FastAPI(title="00s-1Y Live Chart + Live Crypto News + 20-ML Robot")
+app = FastAPI(title="Full-Day Intraday (6H-12H) 20-ML Trading Robot")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "")
@@ -47,7 +47,7 @@ SEARCH_TOPICS = [
     "crypto+futures+trading+strategy+hindi",
     "smart+money+concept+crypto+trading+strategy",
     "price+action+breakout+trading+crypto+hindi",
-    "5+minute+15+minute+scalping+strategy+crypto",
+    "intraday+swing+trading+strategy+crypto+hindi",
     "bitcoin+dominance+altseason+trading+strategy",
     "order+block+liquidity+sweep+trading+hindi"
 ]
@@ -59,7 +59,7 @@ NEWS_RSS_FEEDS = [
 ]
 
 DEFAULT_STRATEGIES = [
-    "20-ML Rule: Har ML model Top-50 gainers ko 00s-1Y timeframes, live crypto news, aur saved strategies par padh kar decision lega."
+    "Full-Day 20-ML Rule: Ek hi strong coin par poore din (6H-12H) hold karke Major Swing Target (+5% se +12%) pakadna."
 ]
 
 def gh_read_json(filename, default_val):
@@ -79,7 +79,7 @@ def gh_read_json(filename, default_val):
         pass
     return default_val
 
-def gh_write_json(filename, data_obj, commit_msg="Live Crypto News + 20-ML update"):
+def gh_write_json(filename, data_obj, commit_msg="Full-Day Intraday 20-ML update"):
     if not GH_TOKEN:
         return
     try:
@@ -118,7 +118,7 @@ ML_SNIPER_STATE = {
     "locked": True,
     "verified_signals": LATEST_SCAN_CACHE.get("signals", []),
     "live_news": LATEST_SCAN_CACHE.get("live_news", []),
-    "status_msg": "🔒 00s–1Y Live Chart + Live Crypto News Active",
+    "status_msg": "🔒 Full-Day Intraday (6H–12H) 20-ML Active",
     "verified_at": LATEST_SCAN_CACHE.get("updated_at", "")
 }
 
@@ -133,10 +133,10 @@ def get_usd_to_inr():
     except Exception:
         return 86.5
 
-def get_exact_ist_window(base_dt, exit_mins=30):
+def get_fullday_ist_window(base_dt, hold_hours=8):
     entry_str = f"{base_dt.strftime('%I:%M %p IST')} (FIXED)"
-    exit_dt = base_dt + timedelta(minutes=int(exit_mins))
-    exit_str = f"{exit_dt.strftime('%I:%M %p IST')} (+{int(exit_mins)}m FIXED)"
+    exit_dt = base_dt + timedelta(hours=int(hold_hours))
+    exit_str = f"{exit_dt.strftime('%I:%M %p IST')} (+{int(hold_hours)}h Full-Day)"
     return entry_str, exit_str
 
 def fetch_live_crypto_news_headlines():
@@ -189,7 +189,6 @@ def _extract_yt_metadata_fallback(vid_url):
     except Exception:
         return ""
 
-# 24/7 YouTube Video + Live Crypto News Learner (Always grows Saved Strategies past 89!)
 def worker_youtube_24x7():
     global LEARNED_STRATEGIES, QUEUE_DATA, ROBOT_STATS
     time.sleep(5)
@@ -218,7 +217,7 @@ def worker_youtube_24x7():
                     contents=types.Content(
                         parts=[
                             types.Part(file_data=types.FileData(file_uri=vid_url)),
-                            types.Part(text="Extract ONLY 1 short crisp trading rule (Entry, SL, Target) in max 25 words in Hinglish.")
+                            types.Part(text="Extract ONLY 1 short crisp intraday trading rule (Entry, SL, Big Target) in max 25 words in Hinglish.")
                         ]
                     )
                 )
@@ -232,20 +231,19 @@ def worker_youtube_24x7():
                     try:
                         fb_resp = ai_client.models.generate_content(
                             model=ACTIVE_MODEL,
-                            contents=f"Write 1 short trading rule (Entry, SL, Target) in max 25 words from this:\n{meta_txt[:300]}"
+                            contents=f"Write 1 short intraday trading rule (Entry, SL, Big Target) in max 25 words from this:\n{meta_txt[:300]}"
                         )
                         summary = fb_resp.text.strip()[:220]
                     except Exception:
                         summary = ""
 
-            # Also learn a trading insight from live crypto news every 3rd cycle
             if not summary or cycle_count % 3 == 0:
                 news_list = fetch_live_crypto_news_headlines()
                 if news_list and ai_client:
                     try:
                         n_resp = ai_client.models.generate_content(
                             model=ACTIVE_MODEL,
-                            contents=f"Convert these live crypto news headlines into 1 short trading rule (max 22 words in Hinglish):\n{' | '.join(news_list[:3])}"
+                            contents=f"Convert these live crypto news headlines into 1 short intraday trading rule (max 22 words in Hinglish):\n{' | '.join(news_list[:3])}"
                         )
                         news_rule = f"[Crypto News Rule] {n_resp.text.strip()[:190]}"
                         if news_rule not in LEARNED_STRATEGIES:
@@ -345,9 +343,9 @@ def fetch_top_50_gainers():
             last_p = float(d.get('last', 0))
             open_24h = float(d.get('open24h', 0))
             vol_usdt = float(d.get('volCcy24h', 0))
-            if open_24h > 0 and vol_usdt > 400000:
+            if open_24h > 0 and vol_usdt > 500000:
                 pct_chg = ((last_p - open_24h) / open_24h) * 100
-                if pct_chg >= 0.2:
+                if pct_chg >= 1.5:
                     seen.add(base)
                     gainers.append(("okx", d['instId'], base + "/USDT", round(pct_chg, 2)))
     except Exception:
@@ -364,7 +362,7 @@ def fetch_top_50_gainers():
                 continue
             pct_chg = float(d.get('change_percentage', 0))
             vol_usdt = float(d.get('volume_24h_settle', 0))
-            if pct_chg >= 0.2 and vol_usdt > 400000:
+            if pct_chg >= 1.5 and vol_usdt > 500000:
                 seen.add(base)
                 gainers.append(("gate", d['contract'], base + "/USDT", round(pct_chg, 2)))
     except Exception:
@@ -451,22 +449,24 @@ def get_coin_full_00s_to_1y_charts(exch, raw_sym, price):
     htf_bull_ratio = (up_count / total_tfs) if total_tfs > 0 else 0.5
     return " | ".join(tf_report), round(htf_bull_ratio, 3), tf_charts
 
-def analyze_20_ml_proper_decision(coin_tuple, macro_nums, strat_weight, win_rate_norm, strat_keywords_score, total_strats_count):
+# FULL-DAY INTRADAY (1H / 4H SWING TARGET +6% TO +14%) + 20-ML ENGINE
+def analyze_20_ml_fullday_decision(coin_tuple, macro_nums, strat_weight, win_rate_norm, strat_keywords_score, total_strats_count):
     exch, raw_sym, clean_sym, gain_pct = coin_tuple
     try:
+        # Train & analyze on 1H candles (180 hours = 7.5 full days) for true Full-Day Swing moves!
         if exch == "okx":
-            u_5m = "".join(["https://", "www.", "okx.com", f"/api/v5/market/candles?instId={raw_sym}&bar=5m&limit=180"])
-            c5 = requests.get(u_5m, timeout=2.5).json().get("data", [])
-            if len(c5) < 120:
+            u_1h = "".join(["https://", "www.", "okx.com", f"/api/v5/market/candles?instId={raw_sym}&bar=1H&limit=180"])
+            c1h = requests.get(u_1h, timeout=2.5).json().get("data", [])
+            if len(c1h) < 120:
                 return None
-            c5.reverse()
-            df = pd.DataFrame(c5, columns=['time', 'open', 'high', 'low', 'close', 'volume', 'a', 'b', 'c'])
+            c1h.reverse()
+            df = pd.DataFrame(c1h, columns=['time', 'open', 'high', 'low', 'close', 'volume', 'a', 'b', 'c'])
         else:
-            u_5m = "".join(["https://", "api.", "gateio.ws", f"/api/v4/futures/usdt/candlesticks?contract={raw_sym}&interval=5m&limit=180"])
-            c5 = requests.get(u_5m, timeout=2.5).json()
-            if not isinstance(c5, list) or len(c5) < 120:
+            u_1h = "".join(["https://", "api.", "gateio.ws", f"/api/v4/futures/usdt/candlesticks?contract={raw_sym}&interval=1h&limit=180"])
+            c1h = requests.get(u_1h, timeout=2.5).json()
+            if not isinstance(c1h, list) or len(c1h) < 120:
                 return None
-            df = pd.DataFrame(c5).rename(columns={'o': 'open', 'h': 'high', 'l': 'low', 'c': 'close', 'v': 'volume'})
+            df = pd.DataFrame(c1h).rename(columns={'o': 'open', 'h': 'high', 'l': 'low', 'c': 'close', 'v': 'volume'})
 
         for col in ['open', 'high', 'low', 'close', 'volume']:
             df[col] = df[col].astype(float)
@@ -484,8 +484,8 @@ def analyze_20_ml_proper_decision(coin_tuple, macro_nums, strat_weight, win_rate
         df['ema_diff'] = (df['ema_9'] - df['ema_21']) / df['close']
         df['candle_body'] = (df['close'] - df['open']) / (df['high'] - df['low'] + 1e-9)
 
-        df['roll_low'] = df['low'].rolling(30).min()
-        df['roll_high'] = df['high'].rolling(30).max()
+        df['roll_low'] = df['low'].rolling(24).min()
+        df['roll_high'] = df['high'].rolling(24).max()
         df['zone_pos'] = (df['close'] - df['roll_low']) / ((df['roll_high'] - df['roll_low']) + 1e-9)
         df['support_dist_pct'] = (df['close'] - df['roll_low']) / df['close']
         df['resist_dist_pct'] = (df['roll_high'] - df['close']) / df['close']
@@ -502,27 +502,28 @@ def analyze_20_ml_proper_decision(coin_tuple, macro_nums, strat_weight, win_rate
         df['self_win_rate'] = win_rate_norm
         df['gainer_momentum'] = gain_pct / 100.0
 
+        # Predict 8-to-12 Hour (Full-Day) swing movement!
         df['future_ret'] = (df['close'].shift(-8) - df['close']) / df['close']
         df['target_dir'] = np.where(df['future_ret'] >= 0, 1, -1)
 
         df['next_low_pct'] = (df['low'].shift(-1) - df['close']) / df['close']
         df['next_high_pct'] = (df['high'].shift(-1) - df['close']) / df['close']
-        df['fut_max_up'] = (df['high'].rolling(8).max().shift(-8) - df['close']) / df['close']
-        df['fut_max_dn'] = (df['close'] - df['low'].rolling(8).min().shift(-8)) / df['close']
+        df['fut_max_up'] = (df['high'].rolling(10).max().shift(-10) - df['close']) / df['close']
+        df['fut_max_dn'] = (df['close'] - df['low'].rolling(10).min().shift(-10)) / df['close']
 
-        bars_to_peak = []
+        hrs_to_peak = []
         closes_arr = df['close'].values
         highs_arr = df['high'].values
         lows_arr = df['low'].values
         for i in range(len(df)):
-            if i + 8 >= len(df):
-                bars_to_peak.append(4.0)
+            if i + 10 >= len(df):
+                hrs_to_peak.append(8.0)
             else:
-                up_slice = highs_arr[i+1:i+9] - closes_arr[i]
-                dn_slice = closes_arr[i] - lows_arr[i+1:i+9]
-                best_bar = int(up_slice.argmax() + 1) if up_slice.max() >= dn_slice.max() else int(dn_slice.argmax() + 1)
-                bars_to_peak.append(float(best_bar))
-        df['bars_to_exit'] = bars_to_peak
+                up_slice = highs_arr[i+1:i+11] - closes_arr[i]
+                dn_slice = closes_arr[i] - lows_arr[i+1:i+11]
+                best_hr = int(up_slice.argmax() + 1) if up_slice.max() >= dn_slice.max() else int(dn_slice.argmax() + 1)
+                hrs_to_peak.append(float(max(5, min(12, best_hr))))
+        df['hrs_to_exit'] = hrs_to_peak
 
         df_clean = df.dropna().copy()
         if len(df_clean) < 80:
@@ -535,8 +536,8 @@ def analyze_20_ml_proper_decision(coin_tuple, macro_nums, strat_weight, win_rate
             'usdt_dom_norm', 'news_bull_score', 'strat_density', 'strat_rule_strength',
             'self_win_rate', 'gainer_momentum'
         ]
-        X = df_clean[features].iloc[:-8].values
-        y_dir = df_clean['target_dir'].iloc[:-8].values
+        X = df_clean[features].iloc[:-10].values
+        y_dir = df_clean['target_dir'].iloc[:-10].values
         latest_X = df[features].iloc[[-1]].values
 
         if len(np.unique(y_dir)) < 2:
@@ -555,18 +556,17 @@ def analyze_20_ml_proper_decision(coin_tuple, macro_nums, strat_weight, win_rate
             else:
                 sell_votes += 1
 
-        reg_low = RandomForestRegressor(n_estimators=3, max_depth=6, random_state=42).fit(X, df_clean['next_low_pct'].iloc[:-8].values)
-        reg_high = RandomForestRegressor(n_estimators=3, max_depth=6, random_state=42).fit(X, df_clean['next_high_pct'].iloc[:-8].values)
-        reg_up = ExtraTreesRegressor(n_estimators=3, max_depth=6, random_state=42).fit(X, df_clean['fut_max_up'].iloc[:-8].values)
-        reg_dn = ExtraTreesRegressor(n_estimators=3, max_depth=6, random_state=42).fit(X, df_clean['fut_max_dn'].iloc[:-8].values)
-        reg_time = RandomForestRegressor(n_estimators=3, max_depth=5, random_state=42).fit(X, df_clean['bars_to_exit'].iloc[:-8].values)
+        reg_low = RandomForestRegressor(n_estimators=3, max_depth=6, random_state=42).fit(X, df_clean['next_low_pct'].iloc[:-10].values)
+        reg_high = RandomForestRegressor(n_estimators=3, max_depth=6, random_state=42).fit(X, df_clean['next_high_pct'].iloc[:-10].values)
+        reg_up = ExtraTreesRegressor(n_estimators=3, max_depth=6, random_state=42).fit(X, df_clean['fut_max_up'].iloc[:-10].values)
+        reg_dn = ExtraTreesRegressor(n_estimators=3, max_depth=6, random_state=42).fit(X, df_clean['fut_max_dn'].iloc[:-10].values)
+        reg_time = RandomForestRegressor(n_estimators=3, max_depth=5, random_state=42).fit(X, df_clean['hrs_to_exit'].iloc[:-10].values)
 
         pred_dip_pct = float(reg_low.predict(latest_X)[0])
         pred_spike_pct = float(reg_high.predict(latest_X)[0])
         pred_up_move = abs(float(reg_up.predict(latest_X)[0]))
         pred_dn_move = abs(float(reg_dn.predict(latest_X)[0]))
-        pred_bars = max(1, round(float(reg_time.predict(latest_X)[0])))
-        ml_exit_minutes = int(pred_bars * 5)
+        ml_hold_hours = max(6, min(12, round(float(reg_time.predict(latest_X)[0]))))
 
         X_meta_tr = np.hstack([
             rf_clf.predict_proba(X), et_clf.predict_proba(X),
@@ -574,7 +574,7 @@ def analyze_20_ml_proper_decision(coin_tuple, macro_nums, strat_weight, win_rate
         ])
         X_meta_lt = np.hstack([
             rf_clf.predict_proba(latest_X), et_clf.predict_proba(latest_X),
-            np.array([[pred_dip_pct, pred_spike_pct, pred_up_move, pred_dn_move, float(pred_bars)]])
+            np.array([[pred_dip_pct, pred_spike_pct, pred_up_move, pred_dn_move, float(ml_hold_hours)]])
         ])
 
         meta_brain = LogisticRegression(max_iter=300, random_state=42).fit(X_meta_tr, y_dir)
@@ -591,10 +591,12 @@ def analyze_20_ml_proper_decision(coin_tuple, macro_nums, strat_weight, win_rate
         curr = df.iloc[-1]
         prev = df.iloc[-2]
         price = curr_price
+        ema9_val = float(curr['ema_9'])
+        atr_1h = float(curr['atr'])
         z_pos = curr['zone_pos']
 
-        recent_30 = df.tail(28).reset_index(drop=True)
-        default_5m_candles = [
+        recent_28 = df.tail(28).reset_index(drop=True)
+        default_1h_candles = [
             {
                 "o": round(float(r['open']), 6),
                 "h": round(float(r['high']), 6),
@@ -602,88 +604,118 @@ def analyze_20_ml_proper_decision(coin_tuple, macro_nums, strat_weight, win_rate
                 "c": round(float(r['close']), 6),
                 "e": round(float(r['ema_21']), 6)
             }
-            for _, r in recent_30.iterrows()
+            for _, r in recent_28.iterrows()
         ]
-        if "5m" not in tf_charts:
-            tf_charts["5m"] = default_5m_candles
+        if "1H" not in tf_charts:
+            tf_charts["1H"] = default_1h_candles
 
-        support_lvl = round(float(recent_30['low'].min()), 6)
-        resistance_lvl = round(float(recent_30['high'].max()), 6)
-        sweep_idx = int(recent_30['low'].idxmin()) if is_buy else int(recent_30['high'].idxmax())
+        # Major 24-Hour & 48-Hour Swing Levels for Full-Day Big Target (+5% to +14%)
+        swing_low_12h = float(df.tail(12)['low'].min())
+        swing_high_12h = float(df.tail(12)['high'].max())
+        major_support_48h = float(df.tail(48)['low'].min())
+        major_resist_48h = float(df.tail(48)['high'].max())
+        sweep_idx = int(recent_28['low'].idxmin()) if is_buy else int(recent_28['high'].idxmax())
 
         if is_buy:
-            t_idx1 = int(recent_30['low'].iloc[:14].idxmin())
-            t_val1 = round(float(recent_30['low'].iloc[t_idx1]), 6)
-            t_idx2 = int(recent_30['low'].iloc[14:].idxmin())
-            t_val2 = round(float(recent_30['low'].iloc[t_idx2]), 6)
+            t_idx1 = int(recent_28['low'].iloc[:14].idxmin())
+            t_val1 = round(float(recent_28['low'].iloc[t_idx1]), 6)
+            t_idx2 = int(recent_28['low'].iloc[14:].idxmin())
+            t_val2 = round(float(recent_28['low'].iloc[t_idx2]), 6)
         else:
-            t_idx1 = int(recent_30['high'].iloc[:14].idxmax())
-            t_val1 = round(float(recent_30['high'].iloc[t_idx1]), 6)
-            t_idx2 = int(recent_30['high'].iloc[14:].idxmax())
-            t_val2 = round(float(recent_30['high'].iloc[t_idx2]), 6)
+            t_idx1 = int(recent_28['high'].iloc[:14].idxmax())
+            t_val1 = round(float(recent_28['high'].iloc[t_idx1]), 6)
+            t_idx2 = int(recent_28['high'].iloc[14:].idxmax())
+            t_val2 = round(float(recent_28['high'].iloc[t_idx2]), 6)
 
         has_bos = False
-        if prev['low'] < support_lvl * 1.003 and curr['close'] > curr['open']:
+        if prev['low'] < swing_low_12h * 1.003 and curr['close'] > curr['open']:
             has_bos = True
-        elif prev['high'] > resistance_lvl * 0.997 and curr['close'] < curr['open']:
+        elif prev['high'] > swing_high_12h * 0.997 and curr['close'] < curr['open']:
             has_bos = True
 
         news_pct = int(macro_nums['news_bull_score'] * 100)
         debate_summary = (
-            f"🤝 20-ML Debate: {agreed_20}/20 Paksh vs {against_20}/20 Vipaksh | "
-            f"News Score: {news_pct}% | {total_strats_count} Strategies"
+            f"🤝 20-ML Full-Day Debate: {agreed_20}/20 Paksh vs {against_20}/20 Vipaksh | "
+            f"News: {news_pct}% | {total_strats_count} Strategies"
         )
 
+        # FULL-DAY INTRADAY TARGET (+5.5% TO +14%) + SAFE FULL-DAY SWING STOP LOSS (2.0% TO 3.2%)
         if is_buy:
-            zone_label = "Demand BMP Bounce" if z_pos <= 0.4 else ("Breakout BMP" if z_pos >= 0.7 else "EMA Support BMP")
-            exact_entry = round(price * (1.0 + pred_dip_pct), 6)
-            sl = round(exact_entry * (1.0 - max(0.004, pred_dn_move)), 6)
-            tgt = round(exact_entry * (1.0 + max(0.008, pred_up_move)), 6)
+            zone_label = "1H Demand BMP" if z_pos <= 0.4 else ("1H Breakout BMP" if z_pos >= 0.7 else "1H EMA9 Pullback")
+            pullback_entry = min(price, max(ema9_val, price * (1.0 - min(0.008, abs(pred_dip_pct)))))
+            exact_entry = round(pullback_entry, 6)
+
+            # Safe Full-Day Stop-Loss: 2.0% to 3.2% below entry so intraday wicks don't stop you out
+            raw_sl = min(swing_low_12h - (0.3 * atr_1h), exact_entry - (1.8 * atr_1h))
+            bounded_sl = max(exact_entry * 0.968, min(exact_entry * 0.980, raw_sl))
+            sl = round(bounded_sl, 6)
+            risk_dist = abs(exact_entry - sl)
+
+            # Big Full-Day Target: 2.6x Risk Distance or 48H Major Resistance (+5.5% to +14%)
+            big_tgt_candidate = max(
+                exact_entry + (risk_dist * 2.6),
+                major_resist_48h,
+                exact_entry * max(1.06, 1.0 + pred_up_move)
+            )
+            tgt = round(min(exact_entry * 1.15, big_tgt_candidate), 6)
             profit_pct = round(((tgt - exact_entry) / exact_entry) * 100, 2)
             risk_pct = round(((exact_entry - sl) / exact_entry) * 100, 2)
             return {
                 "exch": exch, "raw_sym": raw_sym, "symbol": f"{clean_sym} (+{gain_pct}%)",
                 "clean_sym": clean_sym, "gain_pct": gain_pct,
-                "ml_exit_minutes": ml_exit_minutes, "ml_votes": agreed_20,
+                "ml_hold_hours": ml_hold_hours, "ml_votes": agreed_20,
                 "debate_summary": debate_summary,
                 "signal": "LONG (BUY)", "side": "LONG", "ml_prob": round(prob_buy, 1),
                 "live_price": round(price, 6),
                 "entry": exact_entry, "stop_loss": sl, "target": tgt,
                 "profit_pct": profit_pct, "risk_pct": risk_pct,
                 "profit_10k": round(10000 * (profit_pct / 100), 0),
-                "strategies_used": [f"🤖 {agreed_20}/20 ML Agree", f"News {news_pct}%", zone_label],
+                "strategies_used": [f"🤖 {agreed_20}/20 ML Agree", "Full-Day Hold", zone_label],
                 "tf_summary": tf_summary_str,
-                "chart_candles": default_5m_candles,
+                "chart_candles": default_1h_candles,
                 "tf_charts": tf_charts,
-                "support": support_lvl,
-                "resistance": resistance_lvl,
+                "support": round(major_support_48h, 6),
+                "resistance": round(major_resist_48h, 6),
                 "sweep_idx": sweep_idx,
                 "trendline": {"i1": t_idx1, "v1": t_val1, "i2": t_idx2, "v2": t_val2},
                 "has_bos": has_bos
             }
         else:
-            zone_label = "Supply BMP Reject" if z_pos >= 0.6 else "Breakdown BMP"
-            exact_entry = round(price * (1.0 + pred_spike_pct), 6)
-            sl = round(exact_entry * (1.0 + max(0.004, pred_up_move)), 6)
-            tgt = round(exact_entry * (1.0 - max(0.008, pred_dn_move)), 6)
+            zone_label = "1H Supply BMP" if z_pos >= 0.6 else "1H EMA9 Retest"
+            retest_entry = max(price, min(ema9_val, price * (1.0 + min(0.008, abs(pred_spike_pct)))))
+            exact_entry = round(retest_entry, 6)
+
+            # Safe Full-Day Stop-Loss: 2.0% to 3.2% above entry
+            raw_sl = max(swing_high_12h + (0.3 * atr_1h), exact_entry + (1.8 * atr_1h))
+            bounded_sl = min(exact_entry * 1.032, max(exact_entry * 1.020, raw_sl))
+            sl = round(bounded_sl, 6)
+            risk_dist = abs(sl - exact_entry)
+
+            # Big Full-Day Target: 2.6x Risk Distance or 48H Major Support (+5.5% to +14%)
+            big_tgt_candidate = min(
+                exact_entry - (risk_dist * 2.6),
+                major_support_48h,
+                exact_entry * min(0.94, 1.0 - pred_dn_move)
+            )
+            tgt = round(max(exact_entry * 0.85, big_tgt_candidate), 6)
             profit_pct = round(((exact_entry - tgt) / exact_entry) * 100, 2)
             risk_pct = round(((sl - exact_entry) / exact_entry) * 100, 2)
             return {
                 "exch": exch, "raw_sym": raw_sym, "symbol": f"{clean_sym} (+{gain_pct}%)",
                 "clean_sym": clean_sym, "gain_pct": gain_pct,
-                "ml_exit_minutes": ml_exit_minutes, "ml_votes": agreed_20,
+                "ml_hold_hours": ml_hold_hours, "ml_votes": agreed_20,
                 "debate_summary": debate_summary,
                 "signal": "SHORT (SELL)", "side": "SHORT", "ml_prob": round(prob_sell, 1),
                 "live_price": round(price, 6),
                 "entry": exact_entry, "stop_loss": sl, "target": tgt,
                 "profit_pct": profit_pct, "risk_pct": risk_pct,
                 "profit_10k": round(10000 * (profit_pct / 100), 0),
-                "strategies_used": [f"🤖 {agreed_20}/20 ML Agree", f"News {news_pct}%", zone_label],
+                "strategies_used": [f"🤖 {agreed_20}/20 ML Agree", "Full-Day Hold", zone_label],
                 "tf_summary": tf_summary_str,
-                "chart_candles": default_5m_candles,
+                "chart_candles": default_1h_candles,
                 "tf_charts": tf_charts,
-                "support": support_lvl,
-                "resistance": resistance_lvl,
+                "support": round(major_support_48h, 6),
+                "resistance": round(major_resist_48h, 6),
                 "sweep_idx": sweep_idx,
                 "trendline": {"i1": t_idx1, "v1": t_val1, "i2": t_idx2, "v2": t_val2},
                 "has_bos": has_bos
@@ -696,13 +728,13 @@ def _update_only_live_candle_on_locked_coin(locked_item):
         exch = locked_item.get("exch")
         raw_sym = locked_item.get("raw_sym")
         if exch == "okx":
-            u = "".join(["https://", "www.", "okx.com", f"/api/v5/market/candles?instId={raw_sym}&bar=5m&limit=2"])
+            u = "".join(["https://", "www.", "okx.com", f"/api/v5/market/candles?instId={raw_sym}&bar=1H&limit=2"])
             c = requests.get(u, timeout=1.5).json().get("data", [])
             if not c:
                 return locked_item
             o, h, l, cl = float(c[0][1]), float(c[0][2]), float(c[0][3]), float(c[0][4])
         else:
-            u = "".join(["https://", "api.", "gateio.ws", f"/api/v4/futures/usdt/candlesticks?contract={raw_sym}&interval=5m&limit=2"])
+            u = "".join(["https://", "api.", "gateio.ws", f"/api/v4/futures/usdt/candlesticks?contract={raw_sym}&interval=1h&limit=2"])
             c = requests.get(u, timeout=1.5).json()
             if not isinstance(c, list) or not c:
                 return locked_item
@@ -758,7 +790,7 @@ def run_full_market_scan():
         with ThreadPoolExecutor(max_workers=4) as executor:
             tasks = {
                 executor.submit(
-                    analyze_20_ml_proper_decision, c, macro_nums, strat_weight, win_rate_norm, strat_keywords_score, total_strats_count
+                    analyze_20_ml_fullday_decision, c, macro_nums, strat_weight, win_rate_norm, strat_keywords_score, total_strats_count
                 ): c for c in coins
             }
             for future in as_completed(tasks):
@@ -774,7 +806,7 @@ def run_full_market_scan():
         ROBOT_STATS["historical_candles_read"] = ROBOT_STATS.get("historical_candles_read", 0) + candles_this_scan
         ROBOT_STATS["videos_watched"] = max(ROBOT_STATS.get("videos_watched", 0), len(QUEUE_DATA.get("done", [])))
         ROBOT_STATS["total_strategies"] = total_strats_count
-        gh_write_json(STATS_FILE, ROBOT_STATS, "Updated 00s-1Y + News scan stats")
+        gh_write_json(STATS_FILE, ROBOT_STATS, "Updated Full-Day Intraday scan stats")
 
         exact_now_dt = datetime.now(IST)
         now_ts = exact_now_dt.timestamp()
@@ -785,10 +817,11 @@ def run_full_market_scan():
         locked_syms = set()
         for old_item in existing_signals:
             pin_until = old_item.get("pinned_until_ts", 0)
-            if pin_until > now_ts:
+            # Only keep old cards that already have the new Full-Day Big Target (>= 4.5%)
+            if pin_until > now_ts and float(old_item.get("profit_pct", 0)) >= 4.5:
                 updated_old = _update_only_live_candle_on_locked_coin(old_item)
                 rem_hrs = round((pin_until - now_ts) / 3600.0, 1)
-                updated_old["pin_badge"] = f"🔒 12H FIXED LOCK ({rem_hrs}h bacha)"
+                updated_old["pin_badge"] = f"🔒 FULL-DAY 12H LOCK ({rem_hrs}h bacha)"
                 active_locked.append(updated_old)
                 locked_syms.add(updated_old.get("clean_sym", updated_old.get("symbol", "")))
 
@@ -799,8 +832,8 @@ def run_full_market_scan():
             if c_sym in locked_syms:
                 continue
             if len(active_locked) == 0 or (cand["ml_prob"] >= 65.0 and cand["ml_votes"] >= 14):
-                exit_mins = cand.get("ml_exit_minutes", 30)
-                entry_candle_str, ml_exit_str = get_exact_ist_window(exact_now_dt, exit_mins)
+                hold_hrs = cand.get("ml_hold_hours", 8)
+                entry_candle_str, ml_exit_str = get_fullday_ist_window(exact_now_dt, hold_hrs)
                 cand["usd_inr"] = usd_inr
                 cand["entry_time"] = entry_candle_str
                 cand["exit_time"] = ml_exit_str
@@ -808,13 +841,13 @@ def run_full_market_scan():
                 cand["sl_inr"] = round(cand["stop_loss"] * usd_inr, 2)
                 cand["tgt_inr"] = round(cand["target"] * usd_inr, 2)
                 cand["pinned_until_ts"] = now_ts + (12 * 3600)
-                cand["pin_badge"] = "🆕 NAYA 20-ML LOCKED COIN (12H Fixed)"
+                cand["pin_badge"] = f"🆕 FULL-DAY SWING COIN (+{cand['profit_pct']}% Target • 12H Fixed)"
 
                 votes_n = cand.get("ml_votes", 15)
                 cand["ai_reasoning"] = (
-                    f"• 20-ML Proper Analysis ({votes_n}/20 Agree • {cand['ml_prob']}%): Top-{top50_count} gainers mein 00s–1Y chart, Live Crypto News ({news_tag}), aur {total_strats_count} strategies padh kar FIXED Entry $${cand['entry']} (₹{cand['entry_inr']}) aur FIXED Target $${cand['target']} (₹{cand['tgt_inr']}) lock kiya.\n"
-                    f"• Fixed Profit & Time: +{cand['profit_pct']}% Profit (₹{int(cand['profit_10k'])} on ₹10k) | Entry: {entry_candle_str} | Exit: {ml_exit_str}\n"
-                    f"• 🎯 20-ML Locked Decision: ✅ $${cand['entry']} PAR {cand['signal']} LEIN → $${cand['target']} PAR EXIT KAREIN (12H FIXED)"
+                    f"• 20-ML Full-Day Analysis ({votes_n}/20 Agree • {cand['ml_prob']}%): Ek coin par poore din hold karne ke liye 1H/4H Swing OB Entry ${cand['entry']} (₹{cand['entry_inr']}) aur Bada Target ${cand['target']} (₹{cand['tgt_inr']}) lock kiya.\n"
+                    f"• Full-Day SL & Big Profit: Safe Swing SL ${cand['stop_loss']} (-{cand['risk_pct']}%) | Big Target: +{cand['profit_pct']}% (₹{int(cand['profit_10k'])} on ₹10k) | Exit: {ml_exit_str}\n"
+                    f"• 🎯 20-ML Full-Day Decision: ✅ ${cand['entry']} PAR {cand['signal']} LEIN → ${cand['target']} PAR EXIT KAREIN (12H FIXED)"
                 )
                 new_worthy_coins.append(cand)
                 locked_syms.add(c_sym)
@@ -836,7 +869,7 @@ def run_full_market_scan():
         ML_SNIPER_STATE["verified_signals"] = combined_signals
         ML_SNIPER_STATE["live_news"] = live_headlines
         ML_SNIPER_STATE["verified_at"] = stamp
-        gh_write_json(TRADES_FILE, LATEST_SCAN_CACHE, "00s-1Y Live Chart + Live Crypto News Scan")
+        gh_write_json(TRADES_FILE, LATEST_SCAN_CACHE, "Full-Day Intraday (6H-12H) 20-ML Scan")
     finally:
         IS_SCANNING = False
     return LATEST_SCAN_CACHE
@@ -849,7 +882,7 @@ def serve_app():
     if os.path.exists("index.html"):
         with open("index.html", "r", encoding="utf-8") as f:
             return f.read()
-    return "<h3>00s-1Y Live Chart + Live Crypto News + 20-ML Robot is Live!</h3>"
+    return "<h3>Full-Day Intraday (6H-12H) 20-ML Trading Robot is Live!</h3>"
 
 @app.get("/api/auto-status")
 def get_auto_status():
