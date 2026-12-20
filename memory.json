@@ -1,5 +1,4 @@
 [
-  "Trading Rule: Uptrend me 'Strong Low' ko SL rakho aur 'Weak High' ko Target! Market structure samajhkar trade lo.",
   "**Bullish Entry:** Down-close candle liquidity sweep hone ke baad, opening price par limit order lagayein. SL order block ke neeche, Target next high.",
   "Higher TF zone par Liquidity Grab + CHoCH + FVG retest par buy/sell karein. SL zone ke bahar, Target next key level.",
   "**Entry:** Demand zone touch hone par aur inducement sweep hone par Buy kare. \n**SL:** Zone ke just niche. \n**Target:** Previous High/Supply Zone.",
@@ -78,5 +77,6 @@
   "EMA 9 upar cross hone par long trade le, breaking candle low ka SL lagayein aur 1:2 target rakhein.",
   "Buy 500-1000 pts down/up spikes using Algo in Futures with a protective Put option for hedging. SL/Target: Exit immediately when spike reverses.",
   "Manipulation candle ke high/low ko box karein, 5 min chart par breakout/reversal (Hammer/Engulfing) par Entry karein, SL high/low par, Target range.",
-  "Asia session ke high/low mark karo, London open pe liquidity sweep hone ke baad reverse candle close pe trade entry lo!"
+  "Asia session ke high/low mark karo, London open pe liquidity sweep hone ke baad reverse candle close pe trade entry lo!",
+  "Sure, here is the trading rule:\n\n**Range Detector + Volume breakout par entry karein, SL recent swing high/low par rakhein, aur target previous swing high/low tak rakhein.**"
 ]
