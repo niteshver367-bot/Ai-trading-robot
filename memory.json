@@ -1,5 +1,4 @@
 [
-  "Inverted flag pattern breakout pe entry, flag ka upper end SL aur next support target.",
   "Entry: OB + FVG tap.\nSL: Swing low ke niche.\nTarget: Recent High.",
   "**Entry:** Price hits Order Block + FVG with rejection candle.\n**SL:** Below Order Block low.\n**Target:** Next swing high.",
   "Breakout ke baad retest par high volume candle aur bearish/bullish signal milne par entry karein, SL thoda door rakhein.",
@@ -78,5 +77,6 @@
   "- Simple strategy use karein jo beginners ko trap hone se bachaye aur risk-free entry de.\n- Loss hone par market chhod dein.",
   "Delta Exchange par 100x leverage se long/short karein. No 30% tax and loss set off allowed!",
   "Sure, here is the trading rule: \n\nEMA 10 crosses EMA 20: Green line up crosses Red line = Long, Cross down = Exit / Short.",
-  "9/20 EMA crossover pe entry lo, recent swing high/low pe SL lagao, aur 1:3 ka target set karo."
+  "9/20 EMA crossover pe entry lo, recent swing high/low pe SL lagao, aur 1:3 ka target set karo.",
+  "Fair Value Gap (FVG) ke midpoint ke niche Price aane par Support lekar Long entry lein, SL FVG ke niche aur Target 1:2 ya 1:3 rakhein."
 ]
