@@ -104,7 +104,7 @@ ROBOT_STATS = gh_read_json(STATS_FILE, {
     "videos_watched": len(QUEUE_DATA.get("done", [])),
     "historical_charts_read": 0,
     "historical_candles_read": 0,
-    "total_strategies": max(len(LEARNED_STRATEGIES), 89),
+    "total_strategies": max(len(LEARNED_STRATEGIES), 232),
     "wins": 0,
     "losses": 0
 })
@@ -116,7 +116,7 @@ LATEST_SCAN_CACHE = gh_read_json(TRADES_FILE, {"total_scanned": 0, "signals": []
 
 ML_SNIPER_STATE = {
     "locked": True,
-    "verified_signals": LATEST_SCAN_CACHE.get("signals", []),
+    "verified_signals": [s for s in LATEST_SCAN_CACHE.get("signals", []) if float(s.get("profit_pct", 0)) >= 4.5],
     "live_news": LATEST_SCAN_CACHE.get("live_news", []),
     "status_msg": "🔒 Full-Day Intraday (6H–12H) 20-ML Active",
     "verified_at": LATEST_SCAN_CACHE.get("updated_at", "")
@@ -249,7 +249,7 @@ def worker_youtube_24x7():
                         if news_rule not in LEARNED_STRATEGIES:
                             LEARNED_STRATEGIES.append(news_rule)
                             ROBOT_STATS["total_strategies"] = max(
-                                ROBOT_STATS.get("total_strategies", 89) + 1,
+                                ROBOT_STATS.get("total_strategies", 232) + 1,
                                 len(LEARNED_STRATEGIES)
                             )
                     except Exception:
@@ -258,7 +258,7 @@ def worker_youtube_24x7():
             if summary and summary not in LEARNED_STRATEGIES:
                 LEARNED_STRATEGIES.append(summary)
                 ROBOT_STATS["total_strategies"] = max(
-                    ROBOT_STATS.get("total_strategies", 89) + 1,
+                    ROBOT_STATS.get("total_strategies", 232) + 1,
                     len(LEARNED_STRATEGIES)
                 )
 
@@ -767,7 +767,7 @@ def run_full_market_scan():
         usd_inr = get_usd_to_inr()
         macro_charts_and_news, macro_nums, live_headlines = read_all_crypto_macro_charts_and_news()
 
-        total_strats_count = max(len(LEARNED_STRATEGIES), ROBOT_STATS.get("total_strategies", 89))
+        total_strats_count = max(len(LEARNED_STRATEGIES), ROBOT_STATS.get("total_strategies", 232))
         strat_weight = min(1.0, total_strats_count / 100.0)
         all_learned_knowledge = "\n".join([f"- {s}" for s in LEARNED_STRATEGIES[-30:]])
         smc_hits = sum(1 for k in ["liquidity", "order block", "bos", "retest", "breakout", "support"] if k in all_learned_knowledge.lower())
@@ -816,7 +816,6 @@ def run_full_market_scan():
                 locked_syms.add(updated_old.get("clean_sym", updated_old.get("symbol", "")))
 
         new_worthy_coins = []
-        news_tag = f"News Bullish {int(macro_nums['news_bull_score']*100)}%"
         for cand in ml_candidates:
             c_sym = cand.get("clean_sym", cand.get("symbol", ""))
             if c_sym in locked_syms:
@@ -876,7 +875,7 @@ def serve_app():
 
 @app.get("/api/auto-status")
 def get_auto_status():
-    total_strats = max(len(LEARNED_STRATEGIES), ROBOT_STATS.get("total_strategies", 89))
+    total_strats = max(len(LEARNED_STRATEGIES), ROBOT_STATS.get("total_strategies", 232))
     return {
         "running": len(QUEUE_DATA.get("pending", [])) > 0,
         "remaining_videos": len(QUEUE_DATA.get("pending", [])),
@@ -931,12 +930,12 @@ def start_channel_learning(data: ChannelInput):
 def get_live_signals(force: bool = False):
     if force and not IS_SCANNING:
         threading.Thread(target=run_full_market_scan, daemon=True).start()
-    elif not LATEST_SCAN_CACHE.get("signals") and not IS_SCANNING:
+    elif not ML_SNIPER_STATE.get("verified_signals") and not IS_SCANNING:
         threading.Thread(target=run_full_market_scan, daemon=True).start()
 
-    sigs = ML_SNIPER_STATE.get("verified_signals") or LATEST_SCAN_CACHE.get("signals", [])
+    sigs = ML_SNIPER_STATE.get("verified_signals") or [s for s in LATEST_SCAN_CACHE.get("signals", []) if float(s.get("profit_pct", 0)) >= 4.5]
     news_list = ML_SNIPER_STATE.get("live_news") or LATEST_SCAN_CACHE.get("live_news", [])
-    total_strats = max(len(LEARNED_STRATEGIES), ROBOT_STATS.get("total_strategies", 89))
+    total_strats = max(len(LEARNED_STRATEGIES), ROBOT_STATS.get("total_strategies", 232))
     return {
         "locked": True,
         "status_msg": ML_SNIPER_STATE.get("status_msg", ""),
