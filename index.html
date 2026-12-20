@@ -3,13 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CoinSwitch Gainers Pro-Chart AI Robot</title>
+  <title>100% Complete 4-Model Autonomous ML Robot</title>
   <style>
     body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #0b0e14; color: #f1f5f9; padding: 14px; }
     .header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid #1e293b; }
     .title { font-size: 18px; font-weight: 700; color: #38bdf8; }
     .scan-btn { background: #2563eb; color: #fff; border: none; padding: 10px 14px; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer; }
-    .scan-btn:disabled { background: #334155; }
     .stats-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
     .stat-card { background: #131822; border: 1px solid #1e293b; border-radius: 10px; padding: 10px 6px; text-align: center; }
     .stat-num { font-size: 16px; font-weight: 700; color: #34d399; }
@@ -19,6 +18,8 @@
     .input-row { display: flex; gap: 8px; }
     input { flex: 1; background: #0b0e14; border: 1px solid #334155; color: #fff; padding: 8px 10px; border-radius: 6px; font-size: 13px; }
     .learn-btn { background: #059669; color: #fff; border: none; padding: 8px 12px; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer; }
+    .sniper-box { background: #0f172a; border: 1px solid #38bdf8; border-radius: 10px; padding: 14px; margin: 12px 0; text-align: center; }
+    .sniper-sub { font-size: 13px; font-weight: 600; color: #fbbf24; line-height: 1.45; }
     .status { font-size: 13px; color: #94a3b8; margin: 10px 0; }
     .card { background: #131822; border: 1px solid #1e293b; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
     .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
@@ -43,8 +44,8 @@
 </head>
 <body>
   <div class="header">
-    <div class="title">🧠 CoinSwitch AI Robot</div>
-    <button id="scanBtn" class="scan-btn" onclick="loadSignals()">ML Live Scan</button>
+    <div class="title">👑 Full-Decision ML Robot</div>
+    <button id="scanBtn" class="scan-btn" onclick="pollMLServer()">ML Live Scan</button>
   </div>
 
   <div class="stats-bar">
@@ -71,12 +72,17 @@
     <div id="learnStatus" style="font-size:12px; color:#34d399; margin-top:8px;"></div>
   </div>
 
-  <div id="status" class="status">"ML Live Scan" dabakar CoinSwitch Top Gainers + Profit + Marked Chart dekhein...</div>
+  <div id="sniperLockBox" class="sniper-box">
+    <div id="mlStatusMsg" class="sniper-sub">Backend Master ML se live status aa raha hai...</div>
+  </div>
+
+  <div id="status" class="status"></div>
   <div id="signalsList"></div>
 
   <script>
     const BASE_URL = ["https://", "ai-trading-robot-3dsx.", "onrender.com"].join("");
     const urlInput = document.getElementById("ytUrl");
+    let lastRenderedStamp = "";
 
     const savedLink = localStorage.getItem("active_channel_link");
     if (savedLink) {
@@ -187,9 +193,108 @@
           </svg>
           <div class="chart-legend">
             <span><span style="color:#06b6d4">--- Trendline</span> | <span style="color:#a855f7">~ EMA21</span> | <span style="color:#fbbf24">⭕ Sweep</span></span>
-            <span style="color:#38bdf8">Pro-Marked 15m</span>
+            <span style="color:#38bdf8">ML Decided Levels</span>
           </div>
         </div>`;
+    }
+
+    async function pollMLServer() {
+      try {
+        const res = await fetch(BASE_URL + "/api/signals");
+        const data = await res.json();
+
+        if (data.videos_watched !== undefined) document.getElementById("vidWatched").innerText = data.videos_watched;
+        if (data.historical_charts !== undefined) document.getElementById("chartsRead").innerText = data.historical_charts.toLocaleString();
+        if (data.learned_total !== undefined) document.getElementById("stratCount").innerText = data.learned_total;
+
+        const lockBox = document.getElementById("sniperLockBox");
+        const msgEl = document.getElementById("mlStatusMsg");
+        const list = document.getElementById("signalsList");
+        const status = document.getElementById("status");
+
+        msgEl.innerText = data.status_msg || "";
+
+        if (data.locked) {
+          lockBox.style.borderColor = "#38bdf8";
+          msgEl.style.color = "#fbbf24";
+          list.innerHTML = "";
+          status.innerText = "🔒 Master ML ne Lock lagaya hai — 00:00 par khud decision unlock karega.";
+          lastRenderedStamp = "";
+          return;
+        }
+
+        lockBox.style.borderColor = "#22c55e";
+        msgEl.style.color = "#34d399";
+        status.innerText = `👑 ML Decision Unlocked • ${data.updated_at}`;
+
+        if (lastRenderedStamp === data.updated_at && list.innerHTML !== "") {
+          return;
+        }
+        lastRenderedStamp = data.updated_at;
+        list.innerHTML = "";
+
+        if (!data.signals || data.signals.length === 0) {
+          list.innerHTML = `<div class="card">Master ML ne 18 inputs check kiye—abhi ML ka decision <b>HOLD / NO TRADE</b> hai. Agli 5m candle close ka intezar karein!</div>`;
+          return;
+        }
+
+        data.signals.forEach(s => {
+          const isLong = s.signal.includes("LONG");
+          const tagsHtml = (s.strategies_used || []).map(t => `<span class="strat-tag">⚡ ${t}</span>`).join("");
+          const chartHtml = renderMarkedChart(s);
+          const markDetailsHtml = (s.marking_details || []).map(m => `<div>${m}</div>`).join("");
+
+          list.innerHTML += `
+            <div class="card">
+              <div class="card-top">
+                <div>
+                  <span class="symbol">${s.symbol}</span>
+                  <span style="font-size:12px;color:#fbbf24"> (ML: ${s.ml_prob}%)</span>
+                </div>
+                <span class="${isLong ? 'badge-long' : 'badge-short'}">${s.signal}</span>
+              </div>
+
+              <div class="tags-row">${tagsHtml}</div>
+
+              ${chartHtml}
+
+              ${markDetailsHtml ? `<div class="mark-details"><b>📌 ML Decision & Chart Marking:</b>${markDetailsHtml}</div>` : ''}
+
+              ${s.profit_pct ? `
+              <div class="profit-bar">
+                <span>💰 ML Profit: +${s.profit_pct}% (₹${s.profit_10k} on ₹10k)</span>
+                <span style="color:#f87171">SL Risk: -${s.risk_pct}%</span>
+              </div>` : ''}
+
+              <div class="time-bar">
+                <span>🟢 <b>Entry:</b> ${s.entry_time || ''}</span>
+                <span>🏁 <b>Exit Window:</b> ${s.exit_time || ''}</span>
+              </div>
+
+              <div class="tf-strip">📊 <b>5m–1Y (12-TF):</b> ${s.tf_summary || ''}</div>
+
+              <div class="verdict">👑 <b>Master ML Decision & Soch:</b><br/>${s.ai_reasoning || ''}</div>
+
+              <div class="grid">
+                <div class="box">
+                  <div class="label">ML ENTRY</div>
+                  <div class="val" style="color:#38bdf8">$${s.entry}</div>
+                  <div class="inr">₹${s.entry_inr || ''}</div>
+                </div>
+                <div class="box">
+                  <div class="label">ML STOP LOSS</div>
+                  <div class="val" style="color:#f87171">$${s.stop_loss}</div>
+                  <div class="inr">₹${s.sl_inr || ''}</div>
+                </div>
+                <div class="box">
+                  <div class="label">ML TARGET</div>
+                  <div class="val" style="color:#34d399">$${s.target}</div>
+                  <div class="inr">₹${s.tgt_inr || ''}</div>
+                </div>
+              </div>
+            </div>`;
+        });
+      } catch (e) {}
     }
 
     async function startAutoLearn() {
@@ -242,90 +347,10 @@
       } catch (e) {}
     }
 
+    pollMLServer();
     checkAutoStatus();
+    setInterval(pollMLServer, 350);
     setInterval(checkAutoStatus, 10000);
-
-    async function loadSignals() {
-      const btn = document.getElementById("scanBtn");
-      const status = document.getElementById("status");
-      const list = document.getElementById("signalsList");
-      btn.disabled = true; btn.innerText = "Loading...";
-      status.innerText = "CoinSwitch Top Gainers + Profit + Marked Charts load ho rahe hain...";
-      list.innerHTML = "";
-
-      try {
-        const res = await fetch(BASE_URL + "/api/signals");
-        const data = await res.json();
-        if (data.videos_watched !== undefined) document.getElementById("vidWatched").innerText = data.videos_watched;
-        if (data.historical_charts !== undefined) document.getElementById("chartsRead").innerText = data.historical_charts.toLocaleString();
-        if (data.learned_total !== undefined) document.getElementById("stratCount").innerText = data.learned_total;
-
-        status.innerText = `LIVE Scanned ${data.total_scanned} CoinSwitch Gainer charts • ${data.updated_at}`;
-        if (!data.signals || data.signals.length === 0) {
-          list.innerHTML = `<div class="card">Abhi background mein CoinSwitch Top Gainers scan chal raha hai—15 second baad dubara "ML Live Scan" dabayein!</div>`;
-        }
-        data.signals.forEach(s => {
-          const isLong = s.signal.includes("LONG");
-          const tagsHtml = (s.strategies_used || []).map(t => `<span class="strat-tag">⚡ ${t}</span>`).join("");
-          const chartHtml = renderMarkedChart(s);
-          const markDetailsHtml = (s.marking_details || []).map(m => `<div>${m}</div>`).join("");
-
-          list.innerHTML += `
-            <div class="card">
-              <div class="card-top">
-                <div>
-                  <span class="symbol">${s.symbol}</span>
-                  <span style="font-size:12px;color:#fbbf24"> (ML: ${s.ml_prob}%)</span>
-                </div>
-                <span class="${isLong ? 'badge-long' : 'badge-short'}">${s.signal}</span>
-              </div>
-
-              <div class="tags-row">${tagsHtml}</div>
-
-              ${chartHtml}
-
-              ${markDetailsHtml ? `<div class="mark-details"><b>📌 Chart Marking Details (Kyu Mark Kiya):</b>${markDetailsHtml}</div>` : ''}
-
-              <!-- Expected Profit & Risk-Reward Strip -->
-              ${s.profit_pct ? `
-              <div class="profit-bar">
-                <span>💰 Expected Profit: +${s.profit_pct}% (₹${s.profit_10k} on ₹10k)</span>
-                <span style="color:#f87171">SL Risk: -${s.risk_pct}%</span>
-              </div>` : ''}
-
-              <div class="time-bar">
-                <span>🟢 <b>Entry:</b> ${s.entry_time || s.scan_time || ''}</span>
-                <span>🏁 <b>Exit Window:</b> ${s.exit_time || '45m - 2h'}</span>
-              </div>
-
-              <div class="tf-strip">📊 <b>5m–1Y (12-TF):</b> ${s.tf_summary || ''}</div>
-
-              <div class="verdict">🧠 <b>Pro Trader Soch & Decision:</b><br/>${s.ai_reasoning || s.ai_verdict}</div>
-
-              <div class="grid">
-                <div class="box">
-                  <div class="label">ENTRY</div>
-                  <div class="val" style="color:#38bdf8">$${s.entry}</div>
-                  <div class="inr">₹${s.entry_inr || ''}</div>
-                </div>
-                <div class="box">
-                  <div class="label">STOP LOSS</div>
-                  <div class="val" style="color:#f87171">$${s.stop_loss}</div>
-                  <div class="inr">₹${s.sl_inr || ''}</div>
-                </div>
-                <div class="box">
-                  <div class="label">TARGET</div>
-                  <div class="val" style="color:#34d399">$${s.target}</div>
-                  <div class="inr">₹${s.tgt_inr || ''}</div>
-                </div>
-              </div>
-            </div>`;
-        });
-      } catch (e) {
-        status.innerText = "Status: Server abhi restart ho raha hai, 15 second baad dabayein.";
-      }
-      btn.disabled = false; btn.innerText = "ML Live Scan";
-    }
   </script>
 </body>
 </html>
