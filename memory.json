@@ -1,5 +1,4 @@
 [
-  "- **Long:** Price > Keltner Center + OCC Green. SL: Last Swing Low. Target: Risk \u00d7 1.5.\n- **Short:** Price < Keltner Center + OCC Red. SL: Last Swing High. Target: Risk \u00d7 1.5.",
   "Market structure (CHOCH/BOS) + Buy Sell Calendar + Extrapolated Previous Trend use karo. Order block pe entry, swing low ke niche SL.",
   "**Rule:** Liquidity sweep + FVG + Structure break (MSS) ke baad unmitigated discount order block pe reversal candle dekh ke entry, SL swing ke peeche, Target 1:2/1:3.",
   "[Crypto News Rule] ETH DeFi risk me sabse safe hai, par North Korea hack/cashing out risk aur quantum-proof upgrades ko dhyan me rakho!",
@@ -78,5 +77,6 @@
   "Buy Futures on major dips (500-1000 pts) using Algo. SL: Protected by simultaneous Put options buying. Target: Book profit quickly on upward bounce.",
   "Breakout ke baad retest ka wait karein, confirmation candle milne par entry lein. SL candle ke low/high ke paas rakhein.",
   "[Crypto News Rule] ETH DeFi par trust karo, L2s security upgrade kar rahe hain, par North Korea hack risk se cashout time yaad rakho!",
-  "**Rules:**\n- **Sell:** Price < ZLSMA + Sell Signal, SL above, Target 2:1.\n- **Buy:** Price > ZLSMA + Buy Signal, SL below, Target 2:1."
+  "**Rules:**\n- **Sell:** Price < ZLSMA + Sell Signal, SL above, Target 2:1.\n- **Buy:** Price > ZLSMA + Buy Signal, SL below, Target 2:1.",
+  "Real Breakout: Resistance ke upar candle close hone par Buy karein, SL resistance ke niche, target next resistance tak rakhein."
 ]
