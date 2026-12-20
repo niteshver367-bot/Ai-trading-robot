@@ -1,5 +1,4 @@
 [
-  "Crypto option 3X rule: Adjust when one side's premium hits 3x the other. Book profitable side, re-sell equivalent put. SL: $600, Target: $450.",
   "AI analysis par 'Wait' signal mile tab tak entry mat lo, aur position size hi stoploss mano (lose all).",
   "Daily 1D candle high/low mark karo. 1-minute time frame pe 1st buyer/seller aane do, high/low break pe entry lo, SL opposite candle pe, Target swing high/low.",
   "1. Support/Resistance se Reversal Pattern (e.g., Head & Shoulders) banne aur Strong Candlestick breakout par entry karein.\n2. SL previous swing high/low par rakhein.\n3. Target 1:3 ya 1:4 Risk-Reward ratio ke mutabiq set ",
@@ -78,5 +77,6 @@
   "Entry: Expiry ke 6 days pehle 12:00 PM pe ATM CE & PE buy.\nSL: 50% on each leg.\nTarget: No target (Hold till expiry).",
   "[Crypto News Rule] ETH safest DeFi asset, lekin NK hacks risk hain; safe L2s par focus karo, long-term holding aur exchange security tight rakho.",
   "Based on the standard swing trading setup usually implied without specific video details:\n\n**Entry:** Break above resistance  \n**SL:** Below recent swing low  \n**Target:** 1.5x to 2x risk.",
-  "Gold buy karein: Support area se bounce aur trendline break hone par. Stop Loss: Support ke niche. Target: Next resistance level."
+  "Gold buy karein: Support area se bounce aur trendline break hone par. Stop Loss: Support ke niche. Target: Next resistance level.",
+  "**Trading Rule:**  \nBreakout aur 5th wave target ke baad buy karein, Stop Loss channel support ke neeche."
 ]
