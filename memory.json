@@ -1,5 +1,4 @@
 [
-  "EMA 9 upar cross hone par long trade le, breaking candle low ka SL lagayein aur 1:2 target rakhein.",
   "Buy 500-1000 pts down/up spikes using Algo in Futures with a protective Put option for hedging. SL/Target: Exit immediately when spike reverses.",
   "Manipulation candle ke high/low ko box karein, 5 min chart par breakout/reversal (Hammer/Engulfing) par Entry karein, SL high/low par, Target range.",
   "Asia session ke high/low mark karo, London open pe liquidity sweep hone ke baad reverse candle close pe trade entry lo!",
@@ -78,5 +77,6 @@
   "- **Entry:** POI area \u0938\u0947 BUY.\n- **SL:** POI \u0915\u0947 \u0928\u0940\u091a\u0947.\n- **Target:** \u092a\u093f\u091b\u0932\u0947 High \u0924\u0915.",
   "Judas Swing: High/Low sweep ke baad 9:30-9:45 NY session mein entry lo, trend ke opposite move par trade karo.",
   "[Crypto News Rule] ETH DeFi safe hai, L2s quantum-proof ho rahe, par hacks badh rahe. Strong fundamentals mein trade karo, par strict wallet security rakho!",
-  "1-min TF break-retest par 15-min HTF trend ke direction me entry lo, resistance ke upar/neeche SL lagao."
+  "1-min TF break-retest par 15-min HTF trend ke direction me entry lo, resistance ke upar/neeche SL lagao.",
+  "**Rule:**\nLiquidity sweep ke baad FVG ya Order Block mitigation par entry lo, SL structure ke neeche, aur target 2:1 ratio rakho."
 ]
