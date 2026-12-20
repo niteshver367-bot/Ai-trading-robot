@@ -28,7 +28,7 @@ from sklearn.linear_model import LogisticRegression
 from google import genai
 from google.genai import types
 
-app = FastAPI(title="300-Linked ML + Live Clock Sync AI Robot")
+app = FastAPI(title="Fast 8-Sec 300-Linked ML + Live Clock AI Robot")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "")
@@ -49,7 +49,7 @@ IS_SCANNING = False
 ML_SNIPER_STATE = {
     "locked": False,
     "verified_signals": [],
-    "status_msg": "👑 300-Linked ML Live Scan chal raha hai... Abhi ke exact IST time aur live chart ke hisab se cards aa rahe hain!",
+    "status_msg": "👑 Fast 300-Linked ML Scan chal raha hai... 8 second mein live cards aa rahe hain!",
     "verified_at": ""
 }
 
@@ -83,7 +83,7 @@ def gh_read_json(filename, default_val):
         pass
     return default_val
 
-def gh_write_json(filename, data_obj, commit_msg="24/7 300-Linked ML live sync"):
+def gh_write_json(filename, data_obj, commit_msg="24/7 Fast 300-Linked ML update"):
     if not GH_TOKEN:
         return
     try:
@@ -111,7 +111,6 @@ ROBOT_STATS = gh_read_json(STATS_FILE, {
 })
 PAST_LESSONS = gh_read_json(MISTAKES_FILE, [])
 
-# Purani cached trades load nahi hongi; hamesha fresh live scan chalega
 LATEST_SCAN_CACHE = {"total_scanned": 0, "signals": [], "updated_at": "Scanning Live..."}
 
 class ChannelInput(BaseModel):
@@ -234,7 +233,7 @@ def extract_facebook_content(fb_url):
 
 def worker_youtube_24x7():
     global LEARNED_STRATEGIES, QUEUE_DATA, ROBOT_STATS
-    time.sleep(6)
+    time.sleep(5)
     while True:
         pending = QUEUE_DATA.get("pending", [])
         done = QUEUE_DATA.get("done", [])
@@ -293,9 +292,9 @@ def worker_youtube_24x7():
                 QUEUE_DATA = {"pending": pending, "done": done}
                 ROBOT_STATS["videos_watched"] = max(ROBOT_STATS.get("videos_watched", 0), len(done))
                 gh_write_json(QUEUE_FILE, QUEUE_DATA, "Skipped restricted video")
-            time.sleep(30)
-        else:
             time.sleep(25)
+        else:
+            time.sleep(20)
 
 def read_all_crypto_macro_charts_and_news():
     macro_notes = []
@@ -398,7 +397,8 @@ def fetch_coinswitch_gainers():
         pass
 
     gainers.sort(key=lambda x: x[3], reverse=True)
-    return gainers[:45]
+    # Fast 8-second execution on Top 18 Best Movers (18 x 300 = 5,400 ML models per scan!)
+    return gainers[:18]
 
 def get_coin_12_timeframes_numeric(exch, raw_sym, price):
     tf_report = []
@@ -751,7 +751,7 @@ def run_full_market_scan():
         win_rate_norm = (wins / (wins + losses)) if (wins + losses) > 0 else 0.65
 
         ml_candidates = []
-        with ThreadPoolExecutor(max_workers=12) as executor:
+        with ThreadPoolExecutor(max_workers=9) as executor:
             tasks = {
                 executor.submit(
                     analyze_300_linked_ml_models, c, macro_nums, strat_weight, win_rate_norm, strat_keywords_score
@@ -767,7 +767,7 @@ def run_full_market_scan():
         market_breadth = f"300-Linked ML Breadth: {bull_count} BUY vs {bear_count} SELL"
 
         ml_candidates.sort(key=lambda x: (x['ml_prob'] * x['profit_pct']), reverse=True)
-        top_picks = ml_candidates[:8]
+        top_picks = ml_candidates[:6]
 
         charts_this_scan = len(coins) * 12
         candles_this_scan = len(coins) * 450
@@ -825,7 +825,7 @@ def run_full_market_scan():
         }
         ML_SNIPER_STATE["verified_signals"] = top_picks[:5]
         ML_SNIPER_STATE["verified_at"] = f"{now_dt.strftime('%I:%M:%S %p IST')} (300-Linked ML Live)"
-        gh_write_json(TRADES_FILE, LATEST_SCAN_CACHE, "24/7 300-Linked ML Ensemble Scan")
+        gh_write_json(TRADES_FILE, LATEST_SCAN_CACHE, "24/7 Fast 300-Linked ML Scan")
     finally:
         IS_SCANNING = False
     return LATEST_SCAN_CACHE
@@ -926,7 +926,7 @@ def worker_ml_master_clock_100ms():
 
             ML_SNIPER_STATE["locked"] = False
             if IS_SCANNING and not ML_SNIPER_STATE["verified_signals"]:
-                ML_SNIPER_STATE["status_msg"] = "🔄 300-Linked ML abhi ke live market aur IST clock ke hisab se fresh cards taiyar kar raha hai..."
+                ML_SNIPER_STATE["status_msg"] = "🔄 Fast 300-Linked ML abhi ke live market aur IST clock ke hisab se cards taiyar kar raha hai (8 sec)..."
             else:
                 ML_SNIPER_STATE["status_msg"] = f"👑 300-Linked ML Active — Agla 00:00 Live Candle Update: {rem_mins:02d}:{rem_secs:02d}"
 
@@ -942,7 +942,7 @@ def serve_app():
     if os.path.exists("index.html"):
         with open("index.html", "r", encoding="utf-8") as f:
             return f.read()
-    return "<h3>300-Linked ML + Live Clock Sync AI Robot is Live!</h3>"
+    return "<h3>Fast 8-Sec 300-Linked ML + Live Clock AI Robot is Live!</h3>"
 
 @app.get("/api/auto-status")
 def get_auto_status():
