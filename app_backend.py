@@ -28,7 +28,7 @@ from sklearn.linear_model import LogisticRegression
 from google import genai
 from google.genai import types
 
-app = FastAPI(title="300-Linked ML Ensemble & Meta-Stacking AI Robot")
+app = FastAPI(title="300-Linked ML + YouTube & Facebook Auto-Learner Robot")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "")
@@ -83,7 +83,7 @@ def gh_read_json(filename, default_val):
         pass
     return default_val
 
-def gh_write_json(filename, data_obj, commit_msg="24/7 300-Linked ML update"):
+def gh_write_json(filename, data_obj, commit_msg="24/7 300-Linked ML + FB/YT update"):
     if not GH_TOKEN:
         return
     try:
@@ -204,9 +204,27 @@ def auto_discover_youtube_videos():
     except Exception:
         pass
 
+def extract_facebook_content(fb_url):
+    try:
+        headers = {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+            "Accept-Language": "en-US,en;q=0.9"
+        }
+        resp = requests.get(fb_url, headers=headers, timeout=10, allow_redirects=True)
+        html = resp.text
+        og_title = re.search(r'<meta property="og:title" content="(.*?)"', html)
+        og_desc = re.search(r'<meta property="og:description" content="(.*?)"', html)
+        title_txt = og_title.group(1) if og_title else ""
+        desc_txt = og_desc.group(1) if og_desc else ""
+        combined = f"Title: {title_txt}\nDescription/Captions: {desc_txt}".strip()
+        return combined if (title_txt or desc_txt) else ""
+    except Exception:
+        return ""
+
+# 24/7 DUAL AUTO-LEARNER (YouTube + Facebook Links)
 def worker_youtube_24x7():
     global LEARNED_STRATEGIES, QUEUE_DATA, ROBOT_STATS
-    time.sleep(10)
+    time.sleep(8)
     while True:
         pending = QUEUE_DATA.get("pending", [])
         done = QUEUE_DATA.get("done", [])
@@ -222,15 +240,30 @@ def worker_youtube_24x7():
                 gh_write_json(QUEUE_FILE, QUEUE_DATA, "Skip duplicate")
                 continue
             try:
-                response = ai_client.models.generate_content(
-                    model=ACTIVE_MODEL,
-                    contents=types.Content(
-                        parts=[
-                            types.Part(file_data=types.FileData(file_uri=vid_url)),
-                            types.Part(text="Watch and listen to this crypto trading video like a human trader. Extract the exact strategy rules (Exact Entry, Stop-Loss, Profit Exit Target, Chart Pattern) in 2 short bullet points in simple Hindi-English.")
-                        ]
+                is_fb = ("facebook.com" in vid_url.lower() or "fb.watch" in vid_url.lower())
+                if is_fb:
+                    fb_text = extract_facebook_content(vid_url)
+                    if not fb_text:
+                        done.append(vid_url)
+                        pending.pop(0)
+                        QUEUE_DATA = {"pending": pending, "done": done}
+                        gh_write_json(QUEUE_FILE, QUEUE_DATA, "Skipped private/empty FB link")
+                        time.sleep(5)
+                        continue
+                    response = ai_client.models.generate_content(
+                        model=ACTIVE_MODEL,
+                        contents=f"Read this Facebook crypto trading video/post info and extract the exact strategy rules (Exact Entry, Stop-Loss, Profit Exit Target, Chart Pattern) in 2 short bullet points in simple Hindi-English:\n\n{fb_text}"
                     )
-                )
+                else:
+                    response = ai_client.models.generate_content(
+                        model=ACTIVE_MODEL,
+                        contents=types.Content(
+                            parts=[
+                                types.Part(file_data=types.FileData(file_uri=vid_url)),
+                                types.Part(text="Watch and listen to this crypto trading video like a human trader. Extract the exact strategy rules (Exact Entry, Stop-Loss, Profit Exit Target, Chart Pattern) in 2 short bullet points in simple Hindi-English.")
+                            ]
+                        )
+                    )
                 summary = response.text.strip()
                 if summary and summary not in LEARNED_STRATEGIES:
                     LEARNED_STRATEGIES.append(summary)
@@ -238,7 +271,7 @@ def worker_youtube_24x7():
                 done.append(vid_url)
                 pending.pop(0)
                 QUEUE_DATA = {"pending": pending, "done": done}
-                ROBOT_STATS["videos_watched"] = len(done)
+                ROBOT_STATS["videos_watched"] = max(ROBOT_STATS.get("videos_watched", 0) + 1, len(done))
                 gh_write_json(QUEUE_FILE, QUEUE_DATA, "Updated video queue")
                 gh_write_json(STATS_FILE, ROBOT_STATS, "Updated video count")
             except Exception as e:
@@ -248,11 +281,11 @@ def worker_youtube_24x7():
                 done.append(vid_url)
                 pending.pop(0)
                 QUEUE_DATA = {"pending": pending, "done": done}
-                ROBOT_STATS["videos_watched"] = len(done)
+                ROBOT_STATS["videos_watched"] = max(ROBOT_STATS.get("videos_watched", 0), len(done))
                 gh_write_json(QUEUE_FILE, QUEUE_DATA, "Skipped restricted video")
-            time.sleep(35)
-        else:
             time.sleep(30)
+        else:
+            time.sleep(25)
 
 def read_all_crypto_macro_charts_and_news():
     macro_notes = []
@@ -406,10 +439,7 @@ def get_coin_12_timeframes_numeric(exch, raw_sym, price):
     htf_bull_ratio = (up_count / total_tfs) if total_tfs > 0 else 0.5
     return " | ".join(tf_report), round(htf_bull_ratio, 3)
 
-# 300-LINKED ML MODELS + STACKED META-ML ENGINE (Max Safe Free Server Power):
-# Layer 1: 270 Direction ML Models (80 RandomForest + 80 ExtraTrees + 60 GradientBoosting + 50 AdaBoost)
-# Layer 2: 30 Linked Price/Time Regressor ML Models (10 RF + 10 ET + 10 GBDT)
-# Layer 3: Meta-Brain links all 300 ML outputs together for the final unified decision!
+# 300-LINKED ML MODELS + STACKED META-ML ENGINE
 def analyze_300_linked_ml_models(coin_tuple, macro_nums, strat_weight, win_rate_norm, strat_keywords_score):
     exch, raw_sym, clean_sym, gain_pct = coin_tuple
     try:
@@ -503,9 +533,6 @@ def analyze_300_linked_ml_models(coin_tuple, macro_nums, strat_weight, win_rate_
         if len(np.unique(y_dir)) < 2:
             return None
 
-        # ==============================================================================
-        # LAYER 1: 270 DIRECTION ML MODELS (80 RF + 80 ExtraTrees + 60 GBDT + 50 AdaBoost)
-        # ==============================================================================
         rf_clf = RandomForestClassifier(n_estimators=80, max_depth=6, random_state=42).fit(X, y_dir)
         et_clf = ExtraTreesClassifier(n_estimators=80, max_depth=6, random_state=42).fit(X, y_dir)
         gb_clf = GradientBoostingClassifier(n_estimators=60, max_depth=3, random_state=42).fit(X, y_dir)
@@ -522,7 +549,6 @@ def analyze_300_linked_ml_models(coin_tuple, macro_nums, strat_weight, win_rate_
             meta_train_cols.append(m.predict_proba(X))
             meta_latest_cols.append(m.predict_proba(latest_X))
 
-        # Tally votes from all 160 Forest/ExtraTrees estimators
         for est in rf_clf.estimators_ + et_clf.estimators_:
             pred_cls = classes_list[int(est.predict(latest_X)[0])]
             if pred_cls == 1:
@@ -530,7 +556,6 @@ def analyze_300_linked_ml_models(coin_tuple, macro_nums, strat_weight, win_rate_
             elif pred_cls == -1:
                 sell_votes += 1
 
-        # Tally weighted votes from 60 GradientBoosting + 50 AdaBoost models = 110 Boosted Models
         for boost_m, weight_v in [(gb_clf, 60), (ab_clf, 50)]:
             b_cls = int(boost_m.predict(latest_X)[0])
             if b_cls == 1:
@@ -538,10 +563,6 @@ def analyze_300_linked_ml_models(coin_tuple, macro_nums, strat_weight, win_rate_
             elif b_cls == -1:
                 sell_votes += weight_v
 
-        # ==============================================================================
-        # LAYER 2: 30 REGRESSOR ML MODELS (Linked Entry, Exit Target, SL & Exit Time)
-        # Total Linked ML Models = 270 Direction Models + 30 Price/Time Models = 300 ML!
-        # ==============================================================================
         reg_low_rf = RandomForestRegressor(n_estimators=6, max_depth=5, random_state=42).fit(X, df_clean['next_low_pct'].iloc[:-8].values)
         reg_high_rf = RandomForestRegressor(n_estimators=6, max_depth=5, random_state=42).fit(X, df_clean['next_high_pct'].iloc[:-8].values)
         reg_up_et = ExtraTreesRegressor(n_estimators=6, max_depth=5, random_state=42).fit(X, df_clean['fut_max_up'].iloc[:-8].values)
@@ -561,9 +582,6 @@ def analyze_300_linked_ml_models(coin_tuple, macro_nums, strat_weight, win_rate_
         ])
         reg_lt_stack = np.array([[pred_dip_pct, pred_spike_pct, pred_up_move, pred_dn_move, float(pred_bars)]])
 
-        # ==============================================================================
-        # LAYER 3: SUPREME META-ML (Links all 300 ML Models together for Final Decision!)
-        # ==============================================================================
         X_meta_train = np.hstack(meta_train_cols + [reg_tr_stack])
         X_meta_latest = np.hstack(meta_latest_cols + [reg_lt_stack])
 
@@ -912,7 +930,7 @@ def serve_app():
     if os.path.exists("index.html"):
         with open("index.html", "r", encoding="utf-8") as f:
             return f.read()
-    return "<h3>300-Linked ML Ensemble & Meta-Stacking AI Robot is Live!</h3>"
+    return "<h3>300-Linked ML + YouTube & Facebook Auto-Learner Robot is Live!</h3>"
 
 @app.get("/api/auto-status")
 def get_auto_status():
@@ -932,20 +950,30 @@ def start_channel_learning(data: ChannelInput):
     pending = QUEUE_DATA.get("pending", [])
     done = QUEUE_DATA.get("done", [])
     try:
+        # 1. Facebook Video / Reel / Post Link Support
+        if "facebook.com" in url.lower() or "fb.watch" in url.lower():
+            if url not in done and url not in pending:
+                pending.insert(0, url)
+                QUEUE_DATA = {"pending": pending, "done": done}
+                gh_write_json(QUEUE_FILE, QUEUE_DATA, "Added Facebook video/post link")
+            return {"message": "Facebook video/post queue mein jud gaya! Turant seekhna shuru hoga.", "queued": len(pending)}
+
+        # 2. Direct YouTube Video Link Support
         if "watch?v=" in url or "youtu.be/" in url:
             vid_id = url.split("youtu.be/")[1].split("?")[0] if "youtu.be/" in url else url.split("v=")[1].split("&")[0]
             clean_url = "".join(["https://", "www.", "youtube.com", "/watch?v=", vid_id])
             if clean_url not in done and clean_url not in pending:
-                pending.append(clean_url)
+                pending.insert(0, clean_url)
                 QUEUE_DATA = {"pending": pending, "done": done}
-                gh_write_json(QUEUE_FILE, QUEUE_DATA, "Added manual video")
-            return {"message": "Video queue mein jud gaya!", "queued": len(pending)}
+                gh_write_json(QUEUE_FILE, QUEUE_DATA, "Added manual YouTube video")
+            return {"message": "YouTube video queue mein jud gaya!", "queued": len(pending)}
 
+        # 3. YouTube Channel Link Support
         headers = {"User-Agent": "Mozilla/5.0"}
         html = requests.get(url, headers=headers, timeout=8).text
         match = re.search(r'"externalId":"(UC[a-zA-Z0-9_-]{22})"', html) or re.search(r'channel_id=(UC[a-zA-Z0-9_-]{22})', html)
         if not match:
-            return {"error": "Channel ID nahi mili."}
+            return {"error": "Valid YouTube ya Facebook video link dalein."}
         channel_id = match.group(1)
         rss_url = "".join(["https://", "www.", "youtube.com", f"/feeds/videos.xml?channel_id={channel_id}"])
         rss_xml = requests.get(rss_url, timeout=8).text
