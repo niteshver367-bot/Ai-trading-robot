@@ -1,6 +1,4 @@
 [
-  "**Trading Rule:**\n4H range mark karke, 5m candle out of range close ho aur phir wapas range ke andar aaye, tab entry lo. SL: High/Low. Target: 2R.",
-  "MA20/50 cross, MACD & Bullish Engulfing par Buy trade lein. SL MA ke neeche, 1:1 Risk-Reward Target set karein.",
   "9:30 AM \u0915\u0947 15-min high/low mark karein. 5-min candle breakdown/breakout par pullback trade karein. SL support/resistance par aur target risk-to-reward ke hisaab se set karein.",
   "POI aur order block area me liquidity sweep aur false breakout ke baad entry le. SL us POI ke just upar/neeche rakhe. Target next liquidity ya structure break tak.",
   "Entry: HTF Order Block ke pullback par LTF mein Choch milne par OB zone ke start par Limit Order lagayein. Stop Loss OB ke upar/neeche rakhein aur Target next HTF zone ya 1:2 R:R tak manage karein.",
@@ -78,5 +76,7 @@
   "Liquidity sweep, strong displacement aur CHOCH ke baad FVG ya Order Block par entry lein. Stop loss zone ke thoda upar/neeche rakhein.",
   "**Order Block entry:** Bullish OB banta hai jab last bearish candle ke baad sharp green candle aati hai. OB zone par limit buy order lagao, SL OB ke niche, aur target next resistance.",
   "Short on Falling Wedge breakdown. Target at wedge support, Stop Loss at previous swing high.",
-  "No trading rule provided."
+  "No trading rule provided.",
+  "[Crypto News Rule] Safe DeFi par focus karo, quantum security rakho, aur wallet hacks se bachne ke liye strong self-custody use karo.",
+  "Resistance ke paas market consolidate hone ke baad, breakout candle ke high break hone par buy entry le, aur SL breakout candle ke low par rakhe."
 ]
