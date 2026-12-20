@@ -1,5 +1,4 @@
 [
-  "15m/1m Demand Zone pe Change of Character ke baad Break of Structure hone par Buy Limit order lagayein, SL Zone ke niche, aur TP Swing High par rakhein.",
   "- **Entry:** 15m breakout/rejection pe.\n- **SL:** Support/Resistance ke 100-200 pts upar/neeche.\n- **Target:** Agle S&R zone tak.",
   "- **Entry:** All timeframes (15m, 1hr, 4hr) bullish trend confirm hone par candle close pe Buy karein.\n- **SL:** Candle low ke paas.\n- **Target:** Next swing high.",
   "- **Entry:** Support line touch (Waves 2, 4, 6)\n- **SL:** Below recent swing low \n- **Target:** Upper trendline (Wave 3, 5)",
@@ -78,5 +77,6 @@
   "Breakout zone ke paas pullback, higher lows aur increasing volume par entry lo. Stop loss last swing ke niche rakho.",
   "**Breakdown Rule:**\n* **Entry:** Breakdown candle ke niche price close ho toh sell side entry.\n* **SL:** Breakdown candle ke upar.\n* **Target:** Next liquidity/support zone.",
   "Opening 15m candle high/low box karo. ATR check karo. 5m par John Wick candle break hone par entry, Wick ke niche SL, target opening range ka high!",
-  "MA (20/50) + MACD crossover + Bullish Engulfing par entry lo. SL MA ke niche rakho. Target 1:1 ya 1:2."
+  "MA (20/50) + MACD crossover + Bullish Engulfing par entry lo. SL MA ke niche rakho. Target 1:1 ya 1:2.",
+  "1m chart per 9&21 EMA pullback, candle close entry, SL swing low ke neeche, Take Profit 2x risk pe."
 ]
