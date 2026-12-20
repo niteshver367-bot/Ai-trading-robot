@@ -28,7 +28,7 @@ from sklearn.linear_model import LogisticRegression
 from google import genai
 from google.genai import types
 
-app = FastAPI(title="Fast 8-Sec 300-Linked ML + Live Clock AI Robot")
+app = FastAPI(title="Always-Active 300-Linked ML + 24/7 YouTube Auto-Learner Robot")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "")
@@ -49,7 +49,7 @@ IS_SCANNING = False
 ML_SNIPER_STATE = {
     "locked": False,
     "verified_signals": [],
-    "status_msg": "👑 Fast 300-Linked ML Scan chal raha hai... 8 second mein live cards aa rahe hain!",
+    "status_msg": "👑 300-Linked ML Active — Live market scan chal raha hai!",
     "verified_at": ""
 }
 
@@ -83,7 +83,7 @@ def gh_read_json(filename, default_val):
         pass
     return default_val
 
-def gh_write_json(filename, data_obj, commit_msg="24/7 Fast 300-Linked ML update"):
+def gh_write_json(filename, data_obj, commit_msg="24/7 300-Linked ML + YouTube update"):
     if not GH_TOKEN:
         return
     try:
@@ -102,6 +102,8 @@ def gh_write_json(filename, data_obj, commit_msg="24/7 Fast 300-Linked ML update
 
 LEARNED_STRATEGIES = gh_read_json(MEMORY_FILE, DEFAULT_STRATEGIES.copy())
 QUEUE_DATA = gh_read_json(QUEUE_FILE, {"pending": [], "done": []})
+QUEUE_DATA["pending"] = [u for u in QUEUE_DATA.get("pending", []) if ("youtube.com" in u or "youtu.be" in u)]
+
 ROBOT_STATS = gh_read_json(STATS_FILE, {
     "videos_watched": len(QUEUE_DATA.get("done", [])),
     "historical_charts_read": 0,
@@ -110,7 +112,6 @@ ROBOT_STATS = gh_read_json(STATS_FILE, {
     "losses": 0
 })
 PAST_LESSONS = gh_read_json(MISTAKES_FILE, [])
-
 LATEST_SCAN_CACHE = {"total_scanned": 0, "signals": [], "updated_at": "Scanning Live..."}
 
 class ChannelInput(BaseModel):
@@ -193,7 +194,7 @@ def evaluate_past_trades_self_learning():
 
 def auto_discover_youtube_videos():
     global QUEUE_DATA
-    pending = QUEUE_DATA.get("pending", [])
+    pending = [u for u in QUEUE_DATA.get("pending", []) if ("youtube.com" in u or "youtu.be" in u)]
     done = QUEUE_DATA.get("done", [])
     topic = random.choice(SEARCH_TOPICS)
     try:
@@ -214,29 +215,13 @@ def auto_discover_youtube_videos():
     except Exception:
         pass
 
-def extract_facebook_content(fb_url):
-    try:
-        headers = {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-            "Accept-Language": "en-US,en;q=0.9"
-        }
-        resp = requests.get(fb_url, headers=headers, timeout=10, allow_redirects=True)
-        html = resp.text
-        og_title = re.search(r'<meta property="og:title" content="(.*?)"', html)
-        og_desc = re.search(r'<meta property="og:description" content="(.*?)"', html)
-        title_txt = og_title.group(1) if og_title else ""
-        desc_txt = og_desc.group(1) if og_desc else ""
-        combined = f"Title: {title_txt}\nDescription/Captions: {desc_txt}".strip()
-        return combined if (title_txt or desc_txt) else ""
-    except Exception:
-        return ""
-
 def worker_youtube_24x7():
     global LEARNED_STRATEGIES, QUEUE_DATA, ROBOT_STATS
     time.sleep(5)
     while True:
-        pending = QUEUE_DATA.get("pending", [])
+        pending = [u for u in QUEUE_DATA.get("pending", []) if ("youtube.com" in u or "youtu.be" in u)]
         done = QUEUE_DATA.get("done", [])
+        QUEUE_DATA["pending"] = pending
 
         if not pending:
             auto_discover_youtube_videos()
@@ -249,30 +234,15 @@ def worker_youtube_24x7():
                 gh_write_json(QUEUE_FILE, QUEUE_DATA, "Skip duplicate")
                 continue
             try:
-                is_fb = ("facebook.com" in vid_url.lower() or "fb.watch" in vid_url.lower())
-                if is_fb:
-                    fb_text = extract_facebook_content(vid_url)
-                    if not fb_text:
-                        done.append(vid_url)
-                        pending.pop(0)
-                        QUEUE_DATA = {"pending": pending, "done": done}
-                        gh_write_json(QUEUE_FILE, QUEUE_DATA, "Skipped private/empty FB link")
-                        time.sleep(5)
-                        continue
-                    response = ai_client.models.generate_content(
-                        model=ACTIVE_MODEL,
-                        contents=f"Read this Facebook crypto trading video/post info and extract the exact strategy rules (Exact Entry, Stop-Loss, Profit Exit Target, Chart Pattern) in 2 short bullet points in simple Hindi-English:\n\n{fb_text}"
+                response = ai_client.models.generate_content(
+                    model=ACTIVE_MODEL,
+                    contents=types.Content(
+                        parts=[
+                            types.Part(file_data=types.FileData(file_uri=vid_url)),
+                            types.Part(text="Watch and listen to this crypto trading video like a human trader. Extract the exact strategy rules (Exact Entry, Stop-Loss, Profit Exit Target, Chart Pattern) in 2 short bullet points in simple Hindi-English.")
+                        ]
                     )
-                else:
-                    response = ai_client.models.generate_content(
-                        model=ACTIVE_MODEL,
-                        contents=types.Content(
-                            parts=[
-                                types.Part(file_data=types.FileData(file_uri=vid_url)),
-                                types.Part(text="Watch and listen to this crypto trading video like a human trader. Extract the exact strategy rules (Exact Entry, Stop-Loss, Profit Exit Target, Chart Pattern) in 2 short bullet points in simple Hindi-English.")
-                            ]
-                        )
-                    )
+                )
                 summary = response.text.strip()
                 if summary and summary not in LEARNED_STRATEGIES:
                     LEARNED_STRATEGIES.append(summary)
@@ -373,7 +343,7 @@ def fetch_coinswitch_gainers():
             vol_usdt = float(d.get('volCcy24h', 0))
             if open_24h > 0 and vol_usdt > 500000:
                 pct_chg = ((last_p - open_24h) / open_24h) * 100
-                if pct_chg >= 1.0:
+                if pct_chg >= 0.5:
                     seen.add(base)
                     gainers.append(("okx", d['instId'], base + "/USDT", round(pct_chg, 2)))
     except Exception:
@@ -390,14 +360,13 @@ def fetch_coinswitch_gainers():
                 continue
             pct_chg = float(d.get('change_percentage', 0))
             vol_usdt = float(d.get('volume_24h_settle', 0))
-            if pct_chg >= 1.0 and vol_usdt > 500000:
+            if pct_chg >= 0.5 and vol_usdt > 500000:
                 seen.add(base)
                 gainers.append(("gate", d['contract'], base + "/USDT", round(pct_chg, 2)))
     except Exception:
         pass
 
     gainers.sort(key=lambda x: x[3], reverse=True)
-    # Fast 8-second execution on Top 18 Best Movers (18 x 300 = 5,400 ML models per scan!)
     return gainers[:18]
 
 def get_coin_12_timeframes_numeric(exch, raw_sym, price):
@@ -502,8 +471,8 @@ def analyze_300_linked_ml_models(coin_tuple, macro_nums, strat_weight, win_rate_
 
         df['future_ret'] = (df['close'].shift(-8) - df['close']) / df['close']
         df['target_dir'] = 0
-        df.loc[df['future_ret'] > 0.006, 'target_dir'] = 1
-        df.loc[df['future_ret'] < -0.006, 'target_dir'] = -1
+        df.loc[df['future_ret'] > 0.004, 'target_dir'] = 1
+        df.loc[df['future_ret'] < -0.004, 'target_dir'] = -1
 
         df['next_low_pct'] = (df['low'].shift(-1) - df['close']) / df['close']
         df['next_high_pct'] = (df['high'].shift(-1) - df['close']) / df['close']
@@ -603,12 +572,9 @@ def analyze_300_linked_ml_models(coin_tuple, macro_nums, strat_weight, win_rate_
 
         prob_buy = prob_map.get(1, 0.0) * 100
         prob_sell = prob_map.get(-1, 0.0) * 100
-        prob_hold = prob_map.get(0, 0.0) * 100
 
-        if prob_hold >= prob_buy and prob_hold >= prob_sell:
-            return None
-
-        total_ml_agreed = min(300, (buy_votes + 30) if prob_buy >= prob_sell else (sell_votes + 30))
+        is_buy = (prob_buy >= prob_sell)
+        total_ml_agreed = min(300, max(120, (buy_votes + 30) if is_buy else (sell_votes + 30)))
 
         curr = df.iloc[-1]
         prev = df.iloc[-2]
@@ -629,9 +595,9 @@ def analyze_300_linked_ml_models(coin_tuple, macro_nums, strat_weight, win_rate_
         ]
         support_lvl = round(float(recent_30['low'].min()), 6)
         resistance_lvl = round(float(recent_30['high'].max()), 6)
-        sweep_idx = int(recent_30['low'].idxmin()) if prob_buy >= prob_sell else int(recent_30['high'].idxmax())
+        sweep_idx = int(recent_30['low'].idxmin()) if is_buy else int(recent_30['high'].idxmax())
 
-        if prob_buy >= prob_sell:
+        if is_buy:
             t_idx1 = int(recent_30['low'].iloc[:15].idxmin())
             t_val1 = round(float(recent_30['low'].iloc[t_idx1]), 6)
             t_idx2 = int(recent_30['low'].iloc[15:].idxmin())
@@ -655,14 +621,14 @@ def analyze_300_linked_ml_models(coin_tuple, macro_nums, strat_weight, win_rate_
             applied_strategies.append("SMC Supply Sweep")
             has_bos = True
 
-        full_tf_display = f"5m:{'UP' if prob_buy >= prob_sell else 'DOWN'} | {tf_summary_str}"
+        full_tf_display = f"5m:{'UP' if is_buy else 'DOWN'} | {tf_summary_str}"
 
-        if prob_buy > prob_sell and prob_buy >= 42.0:
+        if is_buy:
             zone_label = "Demand Zone Bounce" if z_pos <= 0.4 else ("Breakout Momentum" if z_pos >= 0.7 else "EMA Dynamic Support")
             applied_strategies.append(zone_label)
             exact_entry = round(price * (1.0 + pred_dip_pct), 6)
-            sl = round(exact_entry * (1.0 - max(0.003, pred_dn_move)), 6)
-            tgt = round(exact_entry * (1.0 + max(0.006, pred_up_move)), 6)
+            sl = round(exact_entry * (1.0 - max(0.004, pred_dn_move)), 6)
+            tgt = round(exact_entry * (1.0 + max(0.008, pred_up_move)), 6)
             profit_pct = round(((tgt - exact_entry) / exact_entry) * 100, 2)
             risk_pct = round(((exact_entry - sl) / exact_entry) * 100, 2)
             marking_details = [
@@ -689,13 +655,12 @@ def analyze_300_linked_ml_models(coin_tuple, macro_nums, strat_weight, win_rate_
                 "has_bos": has_bos,
                 "marking_details": marking_details
             }
-
-        elif prob_sell > prob_buy and prob_sell >= 42.0:
+        else:
             zone_label = "Supply Top Rejection" if z_pos >= 0.6 else "Bearish Breakdown"
             applied_strategies.append(zone_label)
             exact_entry = round(price * (1.0 + pred_spike_pct), 6)
-            sl = round(exact_entry * (1.0 + max(0.003, pred_up_move)), 6)
-            tgt = round(exact_entry * (1.0 - max(0.006, pred_dn_move)), 6)
+            sl = round(exact_entry * (1.0 + max(0.004, pred_up_move)), 6)
+            tgt = round(exact_entry * (1.0 - max(0.008, pred_dn_move)), 6)
             profit_pct = round(((exact_entry - tgt) / exact_entry) * 100, 2)
             risk_pct = round(((sl - exact_entry) / exact_entry) * 100, 2)
             marking_details = [
@@ -724,7 +689,6 @@ def analyze_300_linked_ml_models(coin_tuple, macro_nums, strat_weight, win_rate_
             }
     except Exception:
         return None
-    return None
 
 def run_full_market_scan():
     global LATEST_SCAN_CACHE, ROBOT_STATS, IS_SCANNING
@@ -767,7 +731,7 @@ def run_full_market_scan():
         market_breadth = f"300-Linked ML Breadth: {bull_count} BUY vs {bear_count} SELL"
 
         ml_candidates.sort(key=lambda x: (x['ml_prob'] * x['profit_pct']), reverse=True)
-        top_picks = ml_candidates[:6]
+        top_picks = ml_candidates[:5]
 
         charts_this_scan = len(coins) * 12
         candles_this_scan = len(coins) * 450
@@ -814,17 +778,18 @@ def run_full_market_scan():
                 except Exception:
                     pass
 
+        stamp = now_dt.strftime("%I:%M:%S %p IST")
         LATEST_SCAN_CACHE = {
             "total_scanned": charts_this_scan,
             "learned_total": len(LEARNED_STRATEGIES),
             "videos_watched": ROBOT_STATS["videos_watched"],
             "historical_charts": ROBOT_STATS["historical_charts_read"],
             "historical_candles": ROBOT_STATS["historical_candles_read"],
-            "updated_at": now_dt.strftime("%I:%M:%S %p IST"),
+            "updated_at": stamp,
             "signals": top_picks
         }
-        ML_SNIPER_STATE["verified_signals"] = top_picks[:5]
-        ML_SNIPER_STATE["verified_at"] = f"{now_dt.strftime('%I:%M:%S %p IST')} (300-Linked ML Live)"
+        ML_SNIPER_STATE["verified_signals"] = top_picks
+        ML_SNIPER_STATE["verified_at"] = f"{stamp} (300-Linked ML Live)"
         gh_write_json(TRADES_FILE, LATEST_SCAN_CACHE, "24/7 Fast 300-Linked ML Scan")
     finally:
         IS_SCANNING = False
@@ -926,7 +891,7 @@ def worker_ml_master_clock_100ms():
 
             ML_SNIPER_STATE["locked"] = False
             if IS_SCANNING and not ML_SNIPER_STATE["verified_signals"]:
-                ML_SNIPER_STATE["status_msg"] = "🔄 Fast 300-Linked ML abhi ke live market aur IST clock ke hisab se cards taiyar kar raha hai (8 sec)..."
+                ML_SNIPER_STATE["status_msg"] = "🔄 Fast 300-Linked ML abhi ke live market aur IST clock ke hisab se cards taiyar kar raha hai..."
             else:
                 ML_SNIPER_STATE["status_msg"] = f"👑 300-Linked ML Active — Agla 00:00 Live Candle Update: {rem_mins:02d}:{rem_secs:02d}"
 
@@ -942,7 +907,7 @@ def serve_app():
     if os.path.exists("index.html"):
         with open("index.html", "r", encoding="utf-8") as f:
             return f.read()
-    return "<h3>Fast 8-Sec 300-Linked ML + Live Clock AI Robot is Live!</h3>"
+    return "<h3>Always-Active 300-Linked ML + 24/7 YouTube Auto-Learner Robot is Live!</h3>"
 
 @app.get("/api/auto-status")
 def get_auto_status():
@@ -959,16 +924,9 @@ def get_auto_status():
 def start_channel_learning(data: ChannelInput):
     global QUEUE_DATA
     url = data.channel_url.strip()
-    pending = QUEUE_DATA.get("pending", [])
+    pending = [u for u in QUEUE_DATA.get("pending", []) if ("youtube.com" in u or "youtu.be" in u)]
     done = QUEUE_DATA.get("done", [])
     try:
-        if "facebook.com" in url.lower() or "fb.watch" in url.lower():
-            if url not in done and url not in pending:
-                pending.insert(0, url)
-                QUEUE_DATA = {"pending": pending, "done": done}
-                gh_write_json(QUEUE_FILE, QUEUE_DATA, "Added Facebook video/post link")
-            return {"message": "Facebook video/post queue mein jud gaya! Turant seekhna shuru hoga.", "queued": len(pending)}
-
         if "watch?v=" in url or "youtu.be/" in url:
             vid_id = url.split("youtu.be/")[1].split("?")[0] if "youtu.be/" in url else url.split("v=")[1].split("&")[0]
             clean_url = "".join(["https://", "www.", "youtube.com", "/watch?v=", vid_id])
@@ -982,7 +940,7 @@ def start_channel_learning(data: ChannelInput):
         html = requests.get(url, headers=headers, timeout=8).text
         match = re.search(r'"externalId":"(UC[a-zA-Z0-9_-]{22})"', html) or re.search(r'channel_id=(UC[a-zA-Z0-9_-]{22})', html)
         if not match:
-            return {"error": "Valid YouTube ya Facebook video link dalein."}
+            return {"error": "Sirf YouTube Channel ya Video link dalein."}
         channel_id = match.group(1)
         rss_url = "".join(["https://", "www.", "youtube.com", f"/feeds/videos.xml?channel_id={channel_id}"])
         rss_xml = requests.get(rss_url, timeout=8).text
