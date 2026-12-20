@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>100% Complete 4-Model Autonomous ML Robot</title>
+  <title>Live-Candle Auto-Refresh 25-Linked ML Robot</title>
   <style>
     body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #0b0e14; color: #f1f5f9; padding: 14px; }
     .header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid #1e293b; }
@@ -18,12 +18,12 @@
     .input-row { display: flex; gap: 8px; }
     input { flex: 1; background: #0b0e14; border: 1px solid #334155; color: #fff; padding: 8px 10px; border-radius: 6px; font-size: 13px; }
     .learn-btn { background: #059669; color: #fff; border: none; padding: 8px 12px; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer; }
-    .sniper-box { background: #0f172a; border: 1px solid #38bdf8; border-radius: 10px; padding: 14px; margin: 12px 0; text-align: center; }
-    .sniper-sub { font-size: 13px; font-weight: 600; color: #fbbf24; line-height: 1.45; }
-    .status { font-size: 13px; color: #94a3b8; margin: 10px 0; }
+    .live-banner { background: #052e16; border: 1px solid #22c55e; border-radius: 10px; padding: 10px 12px; margin: 12px 0; text-align: center; font-size: 13px; font-weight: 600; color: #4ade80; }
+    .status { font-size: 12px; color: #94a3b8; margin: 8px 0; }
     .card { background: #131822; border: 1px solid #1e293b; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
     .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .symbol { font-size: 16px; font-weight: 700; }
+    .live-pill { font-size: 11px; background: #0f172a; color: #38bdf8; border: 1px solid #0284c7; padding: 2px 7px; border-radius: 5px; margin-left: 6px; font-weight: 700; }
     .badge-long { background: #064e3b; color: #34d399; padding: 4px 10px; border-radius: 6px; font-weight: 700; font-size: 12px; }
     .badge-short { background: #7f1d1d; color: #f87171; padding: 4px 10px; border-radius: 6px; font-weight: 700; font-size: 12px; }
     .tags-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
@@ -45,7 +45,7 @@
 <body>
   <div class="header">
     <div class="title">👑 Full-Decision ML Robot</div>
-    <button id="scanBtn" class="scan-btn" onclick="pollMLServer()">ML Live Scan</button>
+    <button id="scanBtn" class="scan-btn" onclick="pollMLServer(true)">ML Live Scan</button>
   </div>
 
   <div class="stats-bar">
@@ -66,27 +66,26 @@
   <div class="learn-box">
     <div class="learn-title">🤖 24/7 YouTube Auto-Learner (Khud + Manual Link)</div>
     <div class="input-row">
-      <input id="ytUrl" type="text" placeholder="Optional: Koi aur Channel/Video link dalein..." />
+      <input id="ytUrl" type="text" placeholder="YouTube Channel ya Video link dalein..." />
       <button id="learnBtn" class="learn-btn" onclick="startAutoLearn()">Auto Seekho</button>
     </div>
     <div id="learnStatus" style="font-size:12px; color:#34d399; margin-top:8px;"></div>
   </div>
 
-  <div id="sniperLockBox" class="sniper-box">
-    <div id="mlStatusMsg" class="sniper-sub">Backend Master ML se live status aa raha hai...</div>
-  </div>
-
+  <div class="live-banner" id="mlStatusMsg">⚡ Live Chart Auto-Refresh & 25-ML Active!</div>
   <div id="status" class="status"></div>
   <div id="signalsList"></div>
 
   <script>
     const BASE_URL = ["https://", "ai-trading-robot-3dsx.", "onrender.com"].join("");
     const urlInput = document.getElementById("ytUrl");
-    let lastRenderedStamp = "";
 
-    const savedLink = localStorage.getItem("active_channel_link");
-    if (savedLink) {
+    // Clear any old non-YouTube saved link automatically
+    const savedLink = localStorage.getItem("active_channel_link") || "";
+    if (savedLink && (savedLink.includes("youtube.com") || savedLink.includes("youtu.be"))) {
       urlInput.value = savedLink;
+    } else {
+      localStorage.removeItem("active_channel_link");
     }
 
     function renderMarkedChart(s) {
@@ -104,6 +103,8 @@
       const yTgt = getY(s.target);
       const ySup = getY(s.support || minP);
       const yRes = getY(s.resistance || maxP);
+      const liveP = s.live_price || candles[candles.length - 1].c;
+      const yLive = getY(liveP);
 
       const chartRight = W - 54;
       const step = (chartRight - 8) / candles.length;
@@ -116,15 +117,16 @@
         const x = 8 + i * step;
         const cx = x + step * 0.35;
         const isGreen = c.c >= c.o;
-        const col = isGreen ? "#22c55e" : "#ef4444";
+        const isLastLive = (i === candles.length - 1);
+        const col = isLastLive ? (isGreen ? "#4ade80" : "#fb7185") : (isGreen ? "#22c55e" : "#ef4444");
         const yHigh = getY(c.h);
         const yLow = getY(c.l);
         const yTop = getY(Math.max(c.o, c.c));
         const yBot = getY(Math.min(c.o, c.c));
         const bodyH = Math.max(2, yBot - yTop);
 
-        candleSvg += `<line x1="${cx}" y1="${yHigh}" x2="${cx}" y2="${yLow}" stroke="${col}" stroke-width="1"/>`;
-        candleSvg += `<rect x="${x}" y="${yTop}" width="${Math.max(3, step*0.7)}" height="${bodyH}" fill="${col}"/>`;
+        candleSvg += `<line x1="${cx}" y1="${yHigh}" x2="${cx}" y2="${yLow}" stroke="${col}" stroke-width="${isLastLive ? '1.6' : '1'}"/>`;
+        candleSvg += `<rect x="${x}" y="${yTop}" width="${Math.max(3, step*0.72)}" height="${bodyH}" fill="${col}" ${isLastLive ? 'stroke="#ffffff" stroke-width="0.6"' : ''}/>`;
 
         if (c.e) {
           emaPoints.push(`${cx},${getY(c.e)}`);
@@ -156,11 +158,6 @@
       const lossTop = Math.min(yEntry, ySL);
       const lossH = Math.abs(ySL - yEntry);
 
-      const lastX = 8 + (candles.length - 1) * step + step * 0.35;
-      const arrowTag = s.side === "LONG"
-        ? `<text x="${lastX - 14}" y="${yEntry + 12}" fill="#34d399" font-size="8.5" font-weight="bold">▲ BUY</text>`
-        : `<text x="${lastX - 16}" y="${yEntry - 6}" fill="#f87171" font-size="8.5" font-weight="bold">▼ SELL</text>`;
-
       const emaLine = emaPoints.length > 1 ? `<polyline fill="none" stroke="#a855f7" stroke-width="1.2" points="${emaPoints.join(' ')}"/>` : "";
 
       return `
@@ -180,7 +177,9 @@
             ${trendlineSvg}
             ${sweepMarker}
             ${bosTag}
-            ${arrowTag}
+
+            <line x1="6" y1="${yLive}" x2="${chartRight}" y2="${yLive}" stroke="#facc15" stroke-width="1" stroke-dasharray="2,2"/>
+            <text x="${chartRight + 3}" y="${yLive + 3}" fill="#facc15" font-size="7.5" font-weight="bold">LIVE</text>
 
             <line x1="6" y1="${yTgt}" x2="${chartRight}" y2="${yTgt}" stroke="#34d399" stroke-width="1.3" stroke-dasharray="4,2"/>
             <text x="${chartRight + 3}" y="${yTgt + 3}" fill="#34d399" font-size="8" font-weight="bold">TGT</text>
@@ -192,63 +191,45 @@
             <text x="${chartRight + 3}" y="${ySL + 3}" fill="#f87171" font-size="8" font-weight="bold">SL</text>
           </svg>
           <div class="chart-legend">
-            <span><span style="color:#06b6d4">--- Trendline</span> | <span style="color:#a855f7">~ EMA21</span> | <span style="color:#fbbf24">⭕ Sweep</span></span>
-            <span style="color:#38bdf8">ML Decided Levels</span>
+            <span><span style="color:#facc15">--- Live Tick</span> | <span style="color:#06b6d4">--- Trend</span> | <span style="color:#a855f7">~ EMA21</span></span>
+            <span style="color:#4ade80">● Live Candle Auto-Refresh</span>
           </div>
         </div>`;
     }
 
-    async function pollMLServer() {
+    async function pollMLServer(forceScan = false) {
       try {
-        const res = await fetch(BASE_URL + "/api/signals");
+        const endpoint = forceScan ? "/api/signals?force=true" : "/api/signals";
+        const res = await fetch(BASE_URL + endpoint);
         const data = await res.json();
 
         if (data.videos_watched !== undefined) document.getElementById("vidWatched").innerText = data.videos_watched;
         if (data.historical_charts !== undefined) document.getElementById("chartsRead").innerText = data.historical_charts.toLocaleString();
         if (data.learned_total !== undefined) document.getElementById("stratCount").innerText = data.learned_total;
 
-        const lockBox = document.getElementById("sniperLockBox");
-        const msgEl = document.getElementById("mlStatusMsg");
+        document.getElementById("mlStatusMsg").innerText = data.status_msg || "⚡ Live Chart Auto-Refresh Active!";
+        document.getElementById("status").innerText = `🟢 Live Chart Synced • ${data.updated_at}`;
+
         const list = document.getElementById("signalsList");
-        const status = document.getElementById("status");
-
-        msgEl.innerText = data.status_msg || "";
-
-        if (data.locked) {
-          lockBox.style.borderColor = "#38bdf8";
-          msgEl.style.color = "#fbbf24";
-          list.innerHTML = "";
-          status.innerText = "🔒 Master ML ne Lock lagaya hai — 00:00 par khud decision unlock karega.";
-          lastRenderedStamp = "";
-          return;
-        }
-
-        lockBox.style.borderColor = "#22c55e";
-        msgEl.style.color = "#34d399";
-        status.innerText = `👑 ML Decision Unlocked • ${data.updated_at}`;
-
-        if (lastRenderedStamp === data.updated_at && list.innerHTML !== "") {
-          return;
-        }
-        lastRenderedStamp = data.updated_at;
-        list.innerHTML = "";
-
         if (!data.signals || data.signals.length === 0) {
-          list.innerHTML = `<div class="card">Master ML ne 18 inputs check kiye—abhi ML ka decision <b>HOLD / NO TRADE</b> hai. Agli 5m candle close ka intezar karein!</div>`;
+          list.innerHTML = `<div class="card">🔄 25-Linked ML live market scan kar raha hai (2–3 second)...</div>`;
           return;
         }
 
-        data.signals.forEach(s => {
+        let htmlBuffer = "";
+        data.signals.forEach((s, idx) => {
           const isLong = s.signal.includes("LONG");
           const tagsHtml = (s.strategies_used || []).map(t => `<span class="strat-tag">⚡ ${t}</span>`).join("");
           const chartHtml = renderMarkedChart(s);
           const markDetailsHtml = (s.marking_details || []).map(m => `<div>${m}</div>`).join("");
+          const livePriceTag = s.live_price ? `<span class="live-pill">LIVE: $${s.live_price}</span>` : "";
 
-          list.innerHTML += `
-            <div class="card">
+          htmlBuffer += `
+            <div class="card" id="card-${idx}">
               <div class="card-top">
                 <div>
                   <span class="symbol">${s.symbol}</span>
+                  ${livePriceTag}
                   <span style="font-size:12px;color:#fbbf24"> (ML: ${s.ml_prob}%)</span>
                 </div>
                 <span class="${isLong ? 'badge-long' : 'badge-short'}">${s.signal}</span>
@@ -256,7 +237,7 @@
 
               <div class="tags-row">${tagsHtml}</div>
 
-              ${chartHtml}
+              <div id="chart-wrap-${idx}">${chartHtml}</div>
 
               ${markDetailsHtml ? `<div class="mark-details"><b>📌 ML Decision & Chart Marking:</b>${markDetailsHtml}</div>` : ''}
 
@@ -294,6 +275,7 @@
               </div>
             </div>`;
         });
+        list.innerHTML = htmlBuffer;
       } catch (e) {}
     }
 
@@ -304,7 +286,7 @@
 
       localStorage.setItem("active_channel_link", url);
       lStatus.style.color = "#fbbf24";
-      lStatus.innerText = "Videos dhundh kar queue mein daal raha hai...";
+      lStatus.innerText = "YouTube videos dhundh kar queue mein daal raha hai...";
 
       try {
         const res = await fetch(BASE_URL + "/api/start-channel-learning", {
@@ -322,7 +304,7 @@
         }
       } catch (e) {
         lStatus.style.color = "#f87171";
-        lStatus.innerText = "Server start ho raha hai, 30 sec baad try karein.";
+        lStatus.innerText = "Server start ho raha hai, 20 sec baad try karein.";
       }
     }
 
@@ -337,19 +319,19 @@
         const lStatus = document.getElementById("learnStatus");
         if (st.running || st.remaining_videos > 0) {
           lStatus.style.color = "#38bdf8";
-          lStatus.innerText = `🔄 24/7 Auto-Learner Active... Bachi videos: ${st.remaining_videos}`;
-        } else if (localStorage.getItem("active_channel_link")) {
+          lStatus.innerText = `🔄 24/7 YouTube Auto-Learner Active... Bachi videos: ${st.remaining_videos}`;
+        } else {
           localStorage.removeItem("active_channel_link");
-          urlInput.value = "";
           lStatus.style.color = "#34d399";
-          lStatus.innerText = `✅ Saari videos complete! Robot khud nayi videos dhundhta rahega.`;
+          lStatus.innerText = `✅ 24/7 YouTube Auto-Learner Active — Nayi videos khud dhundh raha hai.`;
         }
       } catch (e) {}
     }
 
-    pollMLServer();
+    pollMLServer(false);
     checkAutoStatus();
-    setInterval(pollMLServer, 350);
+    // Auto-refresh live chart candles & live price every 2 seconds!
+    setInterval(() => pollMLServer(false), 2000);
     setInterval(checkAutoStatus, 10000);
   </script>
 </body>
