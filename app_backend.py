@@ -59,7 +59,7 @@ NEWS_RSS_FEEDS = [
 ]
 
 DEFAULT_STRATEGIES = [
-    "Full-Day 20-ML Rule: Ek hi strong coin par poore din (6H-12H) hold karke Major Swing Target (+5% se +12%) pakadna."
+    "Full-Day 20-ML Rule: Ek hi strong coin par poore din (6H-12H) hold karke Major Swing Target (+6% se +15%) pakadna."
 ]
 
 def gh_read_json(filename, default_val):
@@ -449,11 +449,9 @@ def get_coin_full_00s_to_1y_charts(exch, raw_sym, price):
     htf_bull_ratio = (up_count / total_tfs) if total_tfs > 0 else 0.5
     return " | ".join(tf_report), round(htf_bull_ratio, 3), tf_charts
 
-# FULL-DAY INTRADAY (1H / 4H SWING TARGET +6% TO +14%) + 20-ML ENGINE
 def analyze_20_ml_fullday_decision(coin_tuple, macro_nums, strat_weight, win_rate_norm, strat_keywords_score, total_strats_count):
     exch, raw_sym, clean_sym, gain_pct = coin_tuple
     try:
-        # Train & analyze on 1H candles (180 hours = 7.5 full days) for true Full-Day Swing moves!
         if exch == "okx":
             u_1h = "".join(["https://", "www.", "okx.com", f"/api/v5/market/candles?instId={raw_sym}&bar=1H&limit=180"])
             c1h = requests.get(u_1h, timeout=2.5).json().get("data", [])
@@ -502,7 +500,6 @@ def analyze_20_ml_fullday_decision(coin_tuple, macro_nums, strat_weight, win_rat
         df['self_win_rate'] = win_rate_norm
         df['gainer_momentum'] = gain_pct / 100.0
 
-        # Predict 8-to-12 Hour (Full-Day) swing movement!
         df['future_ret'] = (df['close'].shift(-8) - df['close']) / df['close']
         df['target_dir'] = np.where(df['future_ret'] >= 0, 1, -1)
 
@@ -609,7 +606,6 @@ def analyze_20_ml_fullday_decision(coin_tuple, macro_nums, strat_weight, win_rat
         if "1H" not in tf_charts:
             tf_charts["1H"] = default_1h_candles
 
-        # Major 24-Hour & 48-Hour Swing Levels for Full-Day Big Target (+5% to +14%)
         swing_low_12h = float(df.tail(12)['low'].min())
         swing_high_12h = float(df.tail(12)['high'].max())
         major_support_48h = float(df.tail(48)['low'].min())
@@ -639,19 +635,16 @@ def analyze_20_ml_fullday_decision(coin_tuple, macro_nums, strat_weight, win_rat
             f"News: {news_pct}% | {total_strats_count} Strategies"
         )
 
-        # FULL-DAY INTRADAY TARGET (+5.5% TO +14%) + SAFE FULL-DAY SWING STOP LOSS (2.0% TO 3.2%)
         if is_buy:
             zone_label = "1H Demand BMP" if z_pos <= 0.4 else ("1H Breakout BMP" if z_pos >= 0.7 else "1H EMA9 Pullback")
             pullback_entry = min(price, max(ema9_val, price * (1.0 - min(0.008, abs(pred_dip_pct)))))
             exact_entry = round(pullback_entry, 6)
 
-            # Safe Full-Day Stop-Loss: 2.0% to 3.2% below entry so intraday wicks don't stop you out
             raw_sl = min(swing_low_12h - (0.3 * atr_1h), exact_entry - (1.8 * atr_1h))
             bounded_sl = max(exact_entry * 0.968, min(exact_entry * 0.980, raw_sl))
             sl = round(bounded_sl, 6)
             risk_dist = abs(exact_entry - sl)
 
-            # Big Full-Day Target: 2.6x Risk Distance or 48H Major Resistance (+5.5% to +14%)
             big_tgt_candidate = max(
                 exact_entry + (risk_dist * 2.6),
                 major_resist_48h,
@@ -685,13 +678,11 @@ def analyze_20_ml_fullday_decision(coin_tuple, macro_nums, strat_weight, win_rat
             retest_entry = max(price, min(ema9_val, price * (1.0 + min(0.008, abs(pred_spike_pct)))))
             exact_entry = round(retest_entry, 6)
 
-            # Safe Full-Day Stop-Loss: 2.0% to 3.2% above entry
             raw_sl = max(swing_high_12h + (0.3 * atr_1h), exact_entry + (1.8 * atr_1h))
             bounded_sl = min(exact_entry * 1.032, max(exact_entry * 1.020, raw_sl))
             sl = round(bounded_sl, 6)
             risk_dist = abs(sl - exact_entry)
 
-            # Big Full-Day Target: 2.6x Risk Distance or 48H Major Support (+5.5% to +14%)
             big_tgt_candidate = min(
                 exact_entry - (risk_dist * 2.6),
                 major_support_48h,
@@ -817,7 +808,6 @@ def run_full_market_scan():
         locked_syms = set()
         for old_item in existing_signals:
             pin_until = old_item.get("pinned_until_ts", 0)
-            # Only keep old cards that already have the new Full-Day Big Target (>= 4.5%)
             if pin_until > now_ts and float(old_item.get("profit_pct", 0)) >= 4.5:
                 updated_old = _update_only_live_candle_on_locked_coin(old_item)
                 rem_hrs = round((pin_until - now_ts) / 3600.0, 1)
