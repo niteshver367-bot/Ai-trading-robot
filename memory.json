@@ -1,5 +1,4 @@
 [
-  "- Entry: RSI 50-65 ke beech ho, aur 20 EMA 50 EMA ko neeche se upar cross kare.\n- SL: Previous candle ka low.\n- Target: 1:2.",
   "Rule: \n- **Short Entry**: BTCUSD par 100x leverage se short order lo.\n- **SL/Target**: Chart ke mutabiq Stop Loss (SL) set karo, market girne par profit book karo.",
   "[Crypto News Rule] Ethereum safe hai par 2026 me $10B hack hue; L2s secure ho rahe. Isliye, funds L2s par diversify karo, cold wallet use karo.",
   "Daily/4H trend aligned, fresh order block ke return par lower timeframe me reaction dekh kar entry le, swing high par SL rakhe.",
@@ -78,5 +77,6 @@
   "ETH ko short aur BTC ko long karo, hedging use karke market drops manage karo. Target risk-reward par depend hai.",
   "No specific trading rule is provided in this video.",
   "Futures me leverage se trade karein. Price badhne ya ghatne dono par profit milta hai, par SL aur broker selection zaroori hai.",
-  "Futures trading risk: Leverage se capital bada hota hai, but loss chances bhi fast hote hain. Bina knowledge trade na karein!"
+  "Futures trading risk: Leverage se capital bada hota hai, but loss chances bhi fast hote hain. Bina knowledge trade na karein!",
+  "Sure, here's the rule:\n\n**15M 9/15 EMA crossover + 30\u00b0 angle, enter on confirmation candle high/low. SL = entry candle high/low, Target = 1:2.**"
 ]
