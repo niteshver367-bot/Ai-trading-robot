@@ -25,7 +25,7 @@ from sklearn.linear_model import LogisticRegression
 from google import genai
 from google.genai import types
 
-app = FastAPI(title="Manual-Refresh 25-Linked ML + 24/7 YouTube Robot")
+app = FastAPI(title="Exact-Time Synced 25-Linked ML + 24/7 YouTube Robot")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "")
@@ -80,7 +80,7 @@ def gh_read_json(filename, default_val):
         pass
     return default_val
 
-def gh_write_json(filename, data_obj, commit_msg="Manual-Refresh 25-Linked ML update"):
+def gh_write_json(filename, data_obj, commit_msg="Exact-Time Synced 25-Linked ML update"):
     if not GH_TOKEN:
         return
     try:
@@ -122,13 +122,10 @@ def get_usd_to_inr():
     except Exception:
         return 86.5
 
-def get_live_ist_window(exit_mins=30):
-    now_dt = datetime.now(IST)
-    mins_to_next = 5 - (now_dt.minute % 5)
-    next_candle_dt = (now_dt + timedelta(minutes=mins_to_next)).replace(second=0, microsecond=0)
-    entry_str = f"{next_candle_dt.strftime('%I:%M %p IST')} (Next 5m)"
-    exit_dt = next_candle_dt + timedelta(minutes=int(exit_mins))
-    exit_str = f"{exit_dt.strftime('%I:%M %p IST')} (~{int(exit_mins)} min)"
+def get_exact_ist_window(base_dt, exit_mins=30):
+    entry_str = f"{base_dt.strftime('%I:%M %p IST')} (Now)"
+    exit_dt = base_dt + timedelta(minutes=int(exit_mins))
+    exit_str = f"{exit_dt.strftime('%I:%M %p IST')} (+{int(exit_mins)}m)"
     return entry_str, exit_str
 
 def evaluate_past_trades_self_learning():
@@ -699,7 +696,6 @@ def run_full_market_scan():
             return LATEST_SCAN_CACHE
         usd_inr = get_usd_to_inr()
         macro_charts_and_news, macro_nums = read_all_crypto_macro_charts_and_news()
-        now_dt = datetime.now(IST)
 
         total_strats_count = len(LEARNED_STRATEGIES)
         strat_weight = min(1.0, total_strats_count / 100.0)
@@ -740,9 +736,13 @@ def run_full_market_scan():
         lessons_text = "\n".join(PAST_LESSONS[-10:]) if PAST_LESSONS else "Self-learning active."
         experience_summary = f"Videos: {ROBOT_STATS['videos_watched']} | Strategies: {total_strats_count} | Wins: {wins}, Losses: {losses}"
 
+        # Capture exact IST timestamp AFTER scan finishes so Entry, Exit & Last Refreshed match 100%
+        exact_now_dt = datetime.now(IST)
+        stamp = exact_now_dt.strftime("%I:%M:%S %p IST")
+
         for item in top_picks:
             exit_mins = item.get("ml_exit_minutes", 30)
-            entry_candle_str, ml_exit_str = get_live_ist_window(exit_mins)
+            entry_candle_str, ml_exit_str = get_exact_ist_window(exact_now_dt, exit_mins)
 
             item["usd_inr"] = usd_inr
             item["entry_time"] = entry_candle_str
@@ -752,18 +752,22 @@ def run_full_market_scan():
             item["tgt_inr"] = round(item["target"] * usd_inr, 2)
 
             votes_n = item.get("ml_votes", 20)
-            item["ai_reasoning"] = f"• 25-Linked ML Decision ({votes_n}/25 ML Agreed • {item['ml_prob']}%): 5m-1Y charts aur {total_strats_count} strategies padh kar Exact Entry $${item['entry']} aur Exit $${item['target']} chuna hai.\n• 🎯 ML Ka Faisla: {item['signal']} at $${item['entry']} → Exit $${item['target']} by {ml_exit_str} (+{item['profit_pct']}% / ₹{int(item['profit_10k'])} on ₹10k)."
+            item["ai_reasoning"] = f"• ML Ne Kya Decision Liya: {votes_n}/25 ML models ne 5m-1Y charts aur {total_strats_count} strategies padh kar Exact Entry $${item['entry']} aur Exit $${item['target']} chuna hai.\n• Profit & Exact Exit Time: +{item['profit_pct']}% profit (₹{int(item['profit_10k'])} on ₹10k), Entry at {entry_candle_str}, aur Exit Time {ml_exit_str}.\n• 🎯 ML Ka Aakhiri Faisla: ✅ ML DECISION: $${item['entry']} PAR {item['signal']} LEIN → $${item['target']} PAR EXIT KAREIN"
 
             if ai_client:
                 try:
                     prompt = f"""
                     You are translating the 25-Linked ML Ensemble & Meta-Brain's decision into simple Hinglish for the user.
-                    Exact Entry ($${item['entry']}), Profit Exit ($${item['target']}), SL ($${item['stop_loss']}), and Exit Time ({ml_exit_str}) are already calculated.
+                    DO NOT invent or change any time or price. Use the EXACT strings given below:
+                    - Exact Entry Time: {entry_candle_str}
+                    - Exact Exit Time: {ml_exit_str}
+                    - Exact Entry Price: $${item['entry']} (₹{item['entry_inr']})
+                    - Exact Exit Target: $${item['target']} (₹{item['tgt_inr']})
+                    - Exact Stop-Loss: $${item['stop_loss']} (₹{item['sl_inr']})
                     1. Experience: {experience_summary} | Lessons: {lessons_text}
                     2. Latest Learned Strategies (Total {total_strats_count}):\n{all_learned_knowledge}
                     3. Breadth & Macro: {market_breadth} | {macro_charts_and_news}
-                    4. ML Setup: {item['symbol']} | {votes_n}/25 ML Agreed | Signal: {item['signal']} | Exact Entry: ${item['entry']} (₹{item['entry_inr']}) | Exit Target: ${item['target']} (₹{item['tgt_inr']}) | SL: ${item['stop_loss']} (₹{item['sl_inr']}) | Profit: +{item['profit_pct']}% (₹{int(item['profit_10k'])} on ₹10k)
-                    5. All 12 Timeframes: {item['tf_summary']}
+                    4. All 12 Timeframes: {item['tf_summary']}
 
                     Write in this EXACT 3-line Hinglish format:
                     • ML Ne Kya Decision Liya: (mention {votes_n}/25 ML models linked together chose Entry $${item['entry']} and Exit $${item['target']} using 5m-1Y charts & {total_strats_count} strategies)
@@ -775,7 +779,6 @@ def run_full_market_scan():
                 except Exception:
                     pass
 
-        stamp = now_dt.strftime("%I:%M:%S %p IST")
         LATEST_SCAN_CACHE = {
             "total_scanned": charts_this_scan,
             "learned_total": len(LEARNED_STRATEGIES),
@@ -787,12 +790,11 @@ def run_full_market_scan():
         }
         ML_SNIPER_STATE["verified_signals"] = top_picks
         ML_SNIPER_STATE["verified_at"] = stamp
-        gh_write_json(TRADES_FILE, LATEST_SCAN_CACHE, "Manual-Refresh 25-Linked ML Scan")
+        gh_write_json(TRADES_FILE, LATEST_SCAN_CACHE, "Exact-Time Synced 25-Linked ML Scan")
     finally:
         IS_SCANNING = False
     return LATEST_SCAN_CACHE
 
-# Initial startup scan once; further scans run on Manual Refresh button click
 threading.Thread(target=worker_youtube_24x7, daemon=True).start()
 threading.Thread(target=run_full_market_scan, daemon=True).start()
 
@@ -801,7 +803,7 @@ def serve_app():
     if os.path.exists("index.html"):
         with open("index.html", "r", encoding="utf-8") as f:
             return f.read()
-    return "<h3>Manual-Refresh 25-Linked ML + 24/7 YouTube Robot is Live!</h3>"
+    return "<h3>Exact-Time Synced 25-Linked ML + 24/7 YouTube Robot is Live!</h3>"
 
 @app.get("/api/auto-status")
 def get_auto_status():
