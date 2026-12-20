@@ -1,5 +1,4 @@
 [
-  "CHOCH ke baad POI se Buy karo, Stop Loss POI ke neeche, aur Target previous high tak rakho.",
   "**Entry:** Sell side liquidity breakout par, blue box order block bounce par. \n**Target:** Buy side liquidity / upside order block.",
   "1. **Entry:** 100 pips stop loss daal sakte ho toh hi trade lo, warna corner/top pakdo.  \n2. **SL:** 100 pips.  \n3. **Target:** 1:5 ratio tak.",
   "1st Touch Support & Resistance: Enter long at support and short at resistance. SL below support/above resistance. Target: Next opposing level.",
@@ -78,5 +77,6 @@
   "Sure, here is the trading rule:\n\n**Range Detector + Volume breakout par entry karein, SL recent swing high/low par rakhein, aur target previous swing high/low tak rakhein.**",
   "Strong support per hold ho aur volume badh raha ho, toh resistance break hone se pehle (Pre-Breakout) buy entry le lo.",
   "Strong support aur resistance ke beech uptrend me, pre-breakout zone ke paas holding dekhkar long entry plan karein. SL last swing ke niche.",
-  "Golden Rule: Breakout candle ke close hone aur retest ka wait karo, phir entry lo. SL: Breakout candle ka low/high."
+  "Golden Rule: Breakout candle ke close hone aur retest ka wait karo, phir entry lo. SL: Breakout candle ka low/high.",
+  "Liquidity run + 2X force + No weak hands near level = Real breakout. Entry after retest, SL below candle, Target 1:2."
 ]
