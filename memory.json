@@ -1,5 +1,4 @@
 [
-  "- **Entry:** Support line touch (Waves 2, 4, 6)\n- **SL:** Below recent swing low \n- **Target:** Upper trendline (Wave 3, 5)",
   "- Entry: Breakout of flag pattern.\n- SL: Swing low.\n- Target: 1.618 Fib extension.",
   "Resistance ke upar candle close hone par breakout maanein, volume dekhein aur retest ke baad confirmation lekar entry karein.",
   "**Entry:** Inside Bar ke High/Low ka body se breakout hone par.  \n**SL:** Fake breakout se bachne ke liye wick breakout par entry na lein.  \n**Target:** 1:2.",
@@ -78,5 +77,6 @@
   "MA (20/50) + MACD crossover + Bullish Engulfing par entry lo. SL MA ke niche rakho. Target 1:1 ya 1:2.",
   "1m chart per 9&21 EMA pullback, candle close entry, SL swing low ke neeche, Take Profit 2x risk pe.",
   "9:30 AM ki 15m candle ka high/low mark karein. Breakout ke baad pullback par entry lein. SL recent support/resistance aur Target risk:reward 1:2 rakhein.",
-  "True Algo strategy ke according: Candle close par Short/Sell karo, Stop Loss box ke upar, aur Target next lower box!"
+  "True Algo strategy ke according: Candle close par Short/Sell karo, Stop Loss box ke upar, aur Target next lower box!",
+  "**Uptrend** me **demand zone** + **FVG** par **Buy**, SL zone ke niche, **Target** next resistance/liquidity!"
 ]
