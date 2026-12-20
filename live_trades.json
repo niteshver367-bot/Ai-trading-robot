@@ -2,36 +2,36 @@
   "total_scanned": 144,
   "learned_total": 89,
   "videos_watched": 164,
-  "historical_charts": 213408,
-  "historical_candles": 4251860,
-  "updated_at": "10:21:15 AM IST",
+  "historical_charts": 213552,
+  "historical_candles": 4257260,
+  "updated_at": "10:22:55 AM IST",
   "signals": [
     {
       "exch": "okx",
       "raw_sym": "OL-USDT-SWAP",
-      "symbol": "OL/USDT (+23.91%)",
-      "gain_pct": 23.91,
+      "symbol": "OL/USDT (+24.03%)",
+      "gain_pct": 24.03,
       "entry_zone_type": "Bearish Breakdown",
-      "atr": 4.887779813546132e-05,
+      "atr": 4.952065527831846e-05,
       "ml_exit_minutes": 35,
       "ml_votes": 19,
-      "points_18_summary": "RSI:46.6 | Vol:0.06x | 12-TF:45% | Sent:13/100 | BTC.D:55.0% | WinRate:45%",
+      "points_18_summary": "RSI:45.9 | Vol:0.12x | 12-TF:45% | Sent:13/100 | BTC.D:55.0% | WinRate:45%",
       "signal": "SHORT (SELL)",
       "side": "SHORT",
-      "ml_prob": 86.1,
-      "live_price": 0.00227,
-      "entry": 0.002298,
-      "stop_loss": 0.002381,
-      "target": 0.002111,
-      "rsi": 46.6,
-      "profit_pct": 8.14,
-      "risk_pct": 3.61,
-      "profit_10k": 814.0,
-      "risk_10k": 361.0,
+      "ml_prob": 88.8,
+      "live_price": 0.002266,
+      "entry": 0.002294,
+      "stop_loss": 0.002377,
+      "target": 0.002107,
+      "rsi": 45.9,
+      "profit_pct": 8.15,
+      "risk_pct": 3.62,
+      "profit_10k": 815.0,
+      "risk_10k": 362.0,
       "strategies_used": [
         "\u26a1 19/25 ML Agree",
         "12-TF 45%",
-        "RSI 46.6",
+        "RSI 45.9",
         "Bearish Breakdown"
       ],
       "tf_summary": "5m:DOWN | 15m:DOWN | 1H:DOWN | 4H:UP | 6H:UP | 12H:UP | 1D:UP | 1W:UP | 1M:DOWN | 2M:DOWN | 3M:DOWN | 1Y:DOWN",
@@ -241,10 +241,10 @@
         },
         {
           "o": 0.002272,
-          "h": 0.002274,
-          "l": 0.002268,
-          "c": 0.00227,
-          "e": 0.002272
+          "h": 0.002276,
+          "l": 0.002261,
+          "c": 0.002266,
+          "e": 0.002271
         }
       ],
       "support": 0.002109,
@@ -258,31 +258,31 @@
       },
       "has_bos": false,
       "usd_inr": 92.67,
-      "entry_time": "10:21 AM IST (Now)",
-      "exit_time": "10:56 AM IST (+35m)",
+      "entry_time": "10:22 AM IST (Now)",
+      "exit_time": "10:57 AM IST (+35m)",
       "entry_inr": 0.21,
       "sl_inr": 0.22,
       "tgt_inr": 0.2,
-      "ai_reasoning": "\u2022 ML Decision (19/25 ML Agree \u2022 86.1%): 18 points + 12-TF + 89 strategies ke base par Entry $$0.002298 aur Exit $$0.002111 chuna.\n\u2022 Profit & Exit: +8.14% (\u20b9814 on \u20b910k) | Exit Time: 10:56 AM IST (+35m)\n\u2022 \ud83c\udfaf Final Order: \u2705 $$0.002298 PAR SHORT (SELL) LEIN \u2192 $$0.002111 PAR EXIT KAREIN"
+      "ai_reasoning": "\u2022 ML Decision (19/25 ML Agree \u2022 88.8%): 18 points + 12-TF + 89 strategies ke base par Entry $$0.002294 aur Exit $$0.002107 chuna.\n\u2022 Profit & Exit: +8.15% (\u20b9815 on \u20b910k) | Exit Time: 10:57 AM IST (+35m)\n\u2022 \ud83c\udfaf Final Order: \u2705 $$0.002294 PAR SHORT (SELL) LEIN \u2192 $$0.002107 PAR EXIT KAREIN"
     },
     {
       "exch": "okx",
       "raw_sym": "EDGE-USDT-SWAP",
-      "symbol": "EDGE/USDT (+7.43%)",
-      "gain_pct": 7.43,
+      "symbol": "EDGE/USDT (+7.58%)",
+      "gain_pct": 7.58,
       "entry_zone_type": "Demand Zone Bounce",
       "atr": 0.002053889879917269,
       "ml_exit_minutes": 10,
       "ml_votes": 25,
-      "points_18_summary": "RSI:43.4 | Vol:0.44x | 12-TF:54% | Sent:13/100 | BTC.D:55.0% | WinRate:45%",
+      "points_18_summary": "RSI:43.6 | Vol:0.62x | 12-TF:54% | Sent:13/100 | BTC.D:55.0% | WinRate:45%",
       "signal": "LONG (BUY)",
       "side": "LONG",
-      "ml_prob": 98.8,
-      "live_price": 0.2086,
-      "entry": 0.208176,
-      "stop_loss": 0.207167,
-      "target": 0.219144,
-      "rsi": 43.4,
+      "ml_prob": 98.6,
+      "live_price": 0.2087,
+      "entry": 0.208276,
+      "stop_loss": 0.207267,
+      "target": 0.219249,
+      "rsi": 43.6,
       "profit_pct": 5.27,
       "risk_pct": 0.48,
       "profit_10k": 527.0,
@@ -290,7 +290,7 @@
       "strategies_used": [
         "\u26a1 25/25 ML Agree",
         "12-TF 54%",
-        "RSI 43.4",
+        "RSI 43.6",
         "Demand Zone Bounce"
       ],
       "tf_summary": "5m:UP | 15m:DOWN | 1H:UP | 4H:UP | 6H:UP | 12H:UP | 1D:UP | 1W:UP | 1M:DOWN | 2M:DOWN | 3M:DOWN | 1Y:DOWN",
@@ -502,8 +502,8 @@
           "o": 0.2088,
           "h": 0.2094,
           "l": 0.2083,
-          "c": 0.2086,
-          "e": 0.210233
+          "c": 0.2087,
+          "e": 0.210242
         }
       ],
       "support": 0.2065,
@@ -517,31 +517,31 @@
       },
       "has_bos": false,
       "usd_inr": 92.67,
-      "entry_time": "10:21 AM IST (Now)",
-      "exit_time": "10:31 AM IST (+10m)",
-      "entry_inr": 19.29,
-      "sl_inr": 19.2,
-      "tgt_inr": 20.31,
-      "ai_reasoning": "\u2022 ML Decision (25/25 ML Agree \u2022 98.8%): 18 points + 12-TF + 89 strategies ke base par Entry $$0.208176 aur Exit $$0.219144 chuna.\n\u2022 Profit & Exit: +5.27% (\u20b9527 on \u20b910k) | Exit Time: 10:31 AM IST (+10m)\n\u2022 \ud83c\udfaf Final Order: \u2705 $$0.208176 PAR LONG (BUY) LEIN \u2192 $$0.219144 PAR EXIT KAREIN"
+      "entry_time": "10:22 AM IST (Now)",
+      "exit_time": "10:32 AM IST (+10m)",
+      "entry_inr": 19.3,
+      "sl_inr": 19.21,
+      "tgt_inr": 20.32,
+      "ai_reasoning": "\u2022 ML Decision (25/25 ML Agree \u2022 98.6%): 18 points + 12-TF + 89 strategies ke base par Entry $$0.208276 aur Exit $$0.219249 chuna.\n\u2022 Profit & Exit: +5.27% (\u20b9527 on \u20b910k) | Exit Time: 10:32 AM IST (+10m)\n\u2022 \ud83c\udfaf Final Order: \u2705 $$0.208276 PAR LONG (BUY) LEIN \u2192 $$0.219249 PAR EXIT KAREIN"
     },
     {
       "exch": "okx",
       "raw_sym": "BARD-USDT-SWAP",
-      "symbol": "BARD/USDT (+9.09%)",
-      "gain_pct": 9.09,
+      "symbol": "BARD/USDT (+9.04%)",
+      "gain_pct": 9.04,
       "entry_zone_type": "Demand Zone Bounce",
-      "atr": 0.001087428100624194,
+      "atr": 0.0011145709577670506,
       "ml_exit_minutes": 30,
       "ml_votes": 22,
-      "points_18_summary": "RSI:36.6 | Vol:0.04x | 12-TF:54% | Sent:13/100 | BTC.D:55.0% | WinRate:45%",
+      "points_18_summary": "RSI:34.9 | Vol:0.14x | 12-TF:54% | Sent:13/100 | BTC.D:55.0% | WinRate:45%",
       "signal": "LONG (BUY)",
       "side": "LONG",
-      "ml_prob": 94.5,
-      "live_price": 0.08831,
-      "entry": 0.087962,
-      "stop_loss": 0.087604,
-      "target": 0.091416,
-      "rsi": 36.6,
+      "ml_prob": 93.4,
+      "live_price": 0.08797,
+      "entry": 0.087911,
+      "stop_loss": 0.087554,
+      "target": 0.091363,
+      "rsi": 34.9,
       "profit_pct": 3.93,
       "risk_pct": 0.41,
       "profit_10k": 393.0,
@@ -549,7 +549,7 @@
       "strategies_used": [
         "\u26a1 22/25 ML Agree",
         "12-TF 54%",
-        "RSI 36.6",
+        "RSI 34.9",
         "Demand Zone Bounce"
       ],
       "tf_summary": "5m:UP | 15m:DOWN | 1H:UP | 4H:UP | 6H:UP | 12H:UP | 1D:UP | 1W:UP | 1M:DOWN | 2M:DOWN | 3M:DOWN | 1Y:DOWN",
@@ -759,10 +759,10 @@
         },
         {
           "o": 0.08832,
-          "h": 0.08832,
-          "l": 0.08814,
-          "c": 0.08831,
-          "e": 0.0898
+          "h": 0.08835,
+          "l": 0.08779,
+          "c": 0.08797,
+          "e": 0.089769
         }
       ],
       "support": 0.08684,
@@ -776,301 +776,42 @@
       },
       "has_bos": false,
       "usd_inr": 92.67,
-      "entry_time": "10:21 AM IST (Now)",
-      "exit_time": "10:51 AM IST (+30m)",
+      "entry_time": "10:22 AM IST (Now)",
+      "exit_time": "10:52 AM IST (+30m)",
       "entry_inr": 8.15,
-      "sl_inr": 8.12,
+      "sl_inr": 8.11,
       "tgt_inr": 8.47,
-      "ai_reasoning": "\u2022 ML Decision (22/25 ML Agree \u2022 94.5%): 18 points + 12-TF + 89 strategies ke base par Entry $$0.087962 aur Exit $$0.091416 chuna.\n\u2022 Profit & Exit: +3.93% (\u20b9393 on \u20b910k) | Exit Time: 10:51 AM IST (+30m)\n\u2022 \ud83c\udfaf Final Order: \u2705 $$0.087962 PAR LONG (BUY) LEIN \u2192 $$0.091416 PAR EXIT KAREIN"
-    },
-    {
-      "exch": "okx",
-      "raw_sym": "APR-USDT-SWAP",
-      "symbol": "APR/USDT (+20.36%)",
-      "gain_pct": 20.36,
-      "entry_zone_type": "Supply Top Rejection",
-      "atr": 0.00035774434134690545,
-      "ml_exit_minutes": 35,
-      "ml_votes": 23,
-      "points_18_summary": "RSI:75.0 | Vol:0.33x | 12-TF:63% | Sent:13/100 | BTC.D:55.0% | WinRate:45%",
-      "signal": "SHORT (SELL)",
-      "side": "SHORT",
-      "ml_prob": 90.8,
-      "live_price": 0.02269,
-      "entry": 0.022907,
-      "stop_loss": 0.02312,
-      "target": 0.022407,
-      "rsi": 75.0,
-      "profit_pct": 2.18,
-      "risk_pct": 0.93,
-      "profit_10k": 218.0,
-      "risk_10k": 93.0,
-      "strategies_used": [
-        "\u26a1 23/25 ML Agree",
-        "12-TF 63%",
-        "RSI 75.0",
-        "Supply Top Rejection"
-      ],
-      "tf_summary": "5m:DOWN | 15m:UP | 1H:UP | 4H:UP | 6H:UP | 12H:UP | 1D:UP | 1W:UP | 1M:DOWN | 2M:DOWN | 3M:DOWN | 1Y:DOWN",
-      "chart_candles": [
-        {
-          "o": 0.02096,
-          "h": 0.02101,
-          "l": 0.0208,
-          "c": 0.02081,
-          "e": 0.020953
-        },
-        {
-          "o": 0.0208,
-          "h": 0.02082,
-          "l": 0.02034,
-          "c": 0.02055,
-          "e": 0.020916
-        },
-        {
-          "o": 0.02054,
-          "h": 0.02061,
-          "l": 0.02052,
-          "c": 0.02053,
-          "e": 0.020881
-        },
-        {
-          "o": 0.02054,
-          "h": 0.02063,
-          "l": 0.02051,
-          "c": 0.02057,
-          "e": 0.020853
-        },
-        {
-          "o": 0.02055,
-          "h": 0.02079,
-          "l": 0.02052,
-          "c": 0.0206,
-          "e": 0.02083
-        },
-        {
-          "o": 0.02062,
-          "h": 0.02084,
-          "l": 0.02062,
-          "c": 0.02084,
-          "e": 0.020831
-        },
-        {
-          "o": 0.02081,
-          "h": 0.02098,
-          "l": 0.02081,
-          "c": 0.02087,
-          "e": 0.020834
-        },
-        {
-          "o": 0.02085,
-          "h": 0.02101,
-          "l": 0.02077,
-          "c": 0.02097,
-          "e": 0.020847
-        },
-        {
-          "o": 0.02095,
-          "h": 0.02123,
-          "l": 0.02095,
-          "c": 0.02096,
-          "e": 0.020857
-        },
-        {
-          "o": 0.02096,
-          "h": 0.02099,
-          "l": 0.02082,
-          "c": 0.02087,
-          "e": 0.020858
-        },
-        {
-          "o": 0.02087,
-          "h": 0.02088,
-          "l": 0.02068,
-          "c": 0.0207,
-          "e": 0.020844
-        },
-        {
-          "o": 0.02068,
-          "h": 0.02073,
-          "l": 0.02061,
-          "c": 0.02066,
-          "e": 0.020827
-        },
-        {
-          "o": 0.02065,
-          "h": 0.02083,
-          "l": 0.02064,
-          "c": 0.02081,
-          "e": 0.020826
-        },
-        {
-          "o": 0.02084,
-          "h": 0.0209,
-          "l": 0.02074,
-          "c": 0.02089,
-          "e": 0.020831
-        },
-        {
-          "o": 0.02087,
-          "h": 0.02089,
-          "l": 0.02076,
-          "c": 0.02083,
-          "e": 0.020831
-        },
-        {
-          "o": 0.02082,
-          "h": 0.02082,
-          "l": 0.02071,
-          "c": 0.02075,
-          "e": 0.020824
-        },
-        {
-          "o": 0.02076,
-          "h": 0.02085,
-          "l": 0.02072,
-          "c": 0.02083,
-          "e": 0.020824
-        },
-        {
-          "o": 0.02082,
-          "h": 0.02086,
-          "l": 0.02072,
-          "c": 0.02073,
-          "e": 0.020816
-        },
-        {
-          "o": 0.02072,
-          "h": 0.02077,
-          "l": 0.02069,
-          "c": 0.02072,
-          "e": 0.020807
-        },
-        {
-          "o": 0.0207,
-          "h": 0.0207,
-          "l": 0.02044,
-          "c": 0.02056,
-          "e": 0.020785
-        },
-        {
-          "o": 0.02057,
-          "h": 0.02111,
-          "l": 0.02057,
-          "c": 0.02105,
-          "e": 0.020809
-        },
-        {
-          "o": 0.02104,
-          "h": 0.02134,
-          "l": 0.02096,
-          "c": 0.02134,
-          "e": 0.020857
-        },
-        {
-          "o": 0.02132,
-          "h": 0.02164,
-          "l": 0.02111,
-          "c": 0.02149,
-          "e": 0.020915
-        },
-        {
-          "o": 0.02148,
-          "h": 0.02197,
-          "l": 0.02146,
-          "c": 0.02176,
-          "e": 0.020991
-        },
-        {
-          "o": 0.02175,
-          "h": 0.02224,
-          "l": 0.02161,
-          "c": 0.02212,
-          "e": 0.021094
-        },
-        {
-          "o": 0.02214,
-          "h": 0.02274,
-          "l": 0.02182,
-          "c": 0.02246,
-          "e": 0.021218
-        },
-        {
-          "o": 0.02245,
-          "h": 0.02285,
-          "l": 0.02236,
-          "c": 0.02264,
-          "e": 0.021347
-        },
-        {
-          "o": 0.02264,
-          "h": 0.02265,
-          "l": 0.02223,
-          "c": 0.0223,
-          "e": 0.021434
-        },
-        {
-          "o": 0.02229,
-          "h": 0.02282,
-          "l": 0.02206,
-          "c": 0.02259,
-          "e": 0.021539
-        },
-        {
-          "o": 0.02258,
-          "h": 0.02269,
-          "l": 0.02252,
-          "c": 0.02269,
-          "e": 0.021644
-        }
-      ],
-      "support": 0.02034,
-      "resistance": 0.02285,
-      "sweep_idx": 26,
-      "trendline": {
-        "i1": 8,
-        "v1": 0.02123,
-        "i2": 26,
-        "v2": 0.02285
-      },
-      "has_bos": false,
-      "usd_inr": 92.67,
-      "entry_time": "10:21 AM IST (Now)",
-      "exit_time": "10:56 AM IST (+35m)",
-      "entry_inr": 2.12,
-      "sl_inr": 2.14,
-      "tgt_inr": 2.08,
-      "ai_reasoning": "\u2022 ML Decision (23/25 ML Agree \u2022 90.8%): 18 points + 12-TF + 89 strategies ke base par Entry $$0.022907 aur Exit $$0.022407 chuna.\n\u2022 Profit & Exit: +2.18% (\u20b9218 on \u20b910k) | Exit Time: 10:56 AM IST (+35m)\n\u2022 \ud83c\udfaf Final Order: \u2705 $$0.022907 PAR SHORT (SELL) LEIN \u2192 $$0.022407 PAR EXIT KAREIN"
+      "ai_reasoning": "\u2022 ML Decision (22/25 ML Agree \u2022 93.4%): 18 points + 12-TF + 89 strategies ke base par Entry $$0.087911 aur Exit $$0.091363 chuna.\n\u2022 Profit & Exit: +3.93% (\u20b9393 on \u20b910k) | Exit Time: 10:52 AM IST (+30m)\n\u2022 \ud83c\udfaf Final Order: \u2705 $$0.087911 PAR LONG (BUY) LEIN \u2192 $$0.091363 PAR EXIT KAREIN"
     },
     {
       "exch": "gate",
       "raw_sym": "SKYAI_USDT",
-      "symbol": "SKYAI/USDT (+16.37%)",
-      "gain_pct": 16.37,
-      "entry_zone_type": "EMA Dynamic Support",
-      "atr": 0.0005988417801874474,
-      "ml_exit_minutes": 30,
-      "ml_votes": 24,
-      "points_18_summary": "RSI:57.7 | Vol:0.0x | 12-TF:90% | Sent:13/100 | BTC.D:55.0% | WinRate:45%",
-      "signal": "LONG (BUY)",
-      "side": "LONG",
-      "ml_prob": 84.5,
-      "live_price": 0.07333,
-      "entry": 0.073106,
-      "stop_loss": 0.072814,
-      "target": 0.074662,
-      "rsi": 57.7,
-      "profit_pct": 2.13,
+      "symbol": "SKYAI/USDT (+16.16%)",
+      "gain_pct": 16.16,
+      "entry_zone_type": "Bearish Breakdown",
+      "atr": 0.0006166989230445893,
+      "ml_exit_minutes": 35,
+      "ml_votes": 16,
+      "points_18_summary": "RSI:51.3 | Vol:0.04x | 12-TF:90% | Sent:13/100 | BTC.D:55.0% | WinRate:45%",
+      "signal": "SHORT (SELL)",
+      "side": "SHORT",
+      "ml_prob": 75.9,
+      "live_price": 0.0729,
+      "entry": 0.073202,
+      "stop_loss": 0.073495,
+      "target": 0.070268,
+      "rsi": 51.3,
+      "profit_pct": 4.01,
       "risk_pct": 0.4,
-      "profit_10k": 213.0,
+      "profit_10k": 401.0,
       "risk_10k": 40.0,
       "strategies_used": [
-        "\u26a1 24/25 ML Agree",
+        "\u26a1 16/25 ML Agree",
         "12-TF 90%",
-        "RSI 57.7",
-        "EMA Dynamic Support"
+        "RSI 51.3",
+        "Bearish Breakdown"
       ],
-      "tf_summary": "5m:UP | 15m:UP | 1H:UP | 4H:UP | 6H:UP | 12H:UP | 1D:DOWN | 1W:UP | 1M:UP | 2M:UP | 3M:UP | 1Y:UP",
+      "tf_summary": "5m:DOWN | 15m:UP | 1H:UP | 4H:UP | 6H:UP | 12H:UP | 1D:DOWN | 1W:UP | 1M:UP | 2M:UP | 3M:UP | 1Y:UP",
       "chart_candles": [
         {
           "o": 0.072,
@@ -1277,29 +1018,288 @@
         },
         {
           "o": 0.07312,
-          "h": 0.07333,
-          "l": 0.07312,
-          "c": 0.07333,
-          "e": 0.072942
+          "h": 0.07336,
+          "l": 0.0729,
+          "c": 0.0729,
+          "e": 0.072903
         }
       ],
       "support": 0.07148,
       "resistance": 0.0747,
-      "sweep_idx": 1,
+      "sweep_idx": 16,
       "trendline": {
-        "i1": 1,
-        "v1": 0.07148,
-        "i2": 23,
-        "v2": 0.07229
+        "i1": 10,
+        "v1": 0.07394,
+        "i2": 16,
+        "v2": 0.0747
       },
       "has_bos": false,
       "usd_inr": 92.67,
-      "entry_time": "10:21 AM IST (Now)",
-      "exit_time": "10:51 AM IST (+30m)",
-      "entry_inr": 6.77,
-      "sl_inr": 6.75,
-      "tgt_inr": 6.92,
-      "ai_reasoning": "\u2022 ML Decision (24/25 ML Agree \u2022 84.5%): 18 points + 12-TF + 89 strategies ke base par Entry $$0.073106 aur Exit $$0.074662 chuna.\n\u2022 Profit & Exit: +2.13% (\u20b9213 on \u20b910k) | Exit Time: 10:51 AM IST (+30m)\n\u2022 \ud83c\udfaf Final Order: \u2705 $$0.073106 PAR LONG (BUY) LEIN \u2192 $$0.074662 PAR EXIT KAREIN"
+      "entry_time": "10:22 AM IST (Now)",
+      "exit_time": "10:57 AM IST (+35m)",
+      "entry_inr": 6.78,
+      "sl_inr": 6.81,
+      "tgt_inr": 6.51,
+      "ai_reasoning": "\u2022 ML Decision (16/25 ML Agree \u2022 75.9%): 18 points + 12-TF + 89 strategies ke base par Entry $$0.073202 aur Exit $$0.070268 chuna.\n\u2022 Profit & Exit: +4.01% (\u20b9401 on \u20b910k) | Exit Time: 10:57 AM IST (+35m)\n\u2022 \ud83c\udfaf Final Order: \u2705 $$0.073202 PAR SHORT (SELL) LEIN \u2192 $$0.070268 PAR EXIT KAREIN"
+    },
+    {
+      "exch": "gate",
+      "raw_sym": "BIRB_USDT",
+      "symbol": "BIRB/USDT (+14.4%)",
+      "gain_pct": 14.4,
+      "entry_zone_type": "EMA Dynamic Support",
+      "atr": 0.000559019339218996,
+      "ml_exit_minutes": 40,
+      "ml_votes": 21,
+      "points_18_summary": "RSI:49.1 | Vol:0.06x | 12-TF:90% | Sent:13/100 | BTC.D:55.0% | WinRate:45%",
+      "signal": "LONG (BUY)",
+      "side": "LONG",
+      "ml_prob": 80.8,
+      "live_price": 0.08836,
+      "entry": 0.088407,
+      "stop_loss": 0.088053,
+      "target": 0.089915,
+      "rsi": 49.1,
+      "profit_pct": 1.71,
+      "risk_pct": 0.4,
+      "profit_10k": 171.0,
+      "risk_10k": 40.0,
+      "strategies_used": [
+        "\u26a1 21/25 ML Agree",
+        "12-TF 90%",
+        "RSI 49.1",
+        "EMA Dynamic Support"
+      ],
+      "tf_summary": "5m:UP | 15m:UP | 1H:UP | 4H:UP | 6H:UP | 12H:UP | 1D:UP | 1W:UP | 1M:UP | 2M:UP | 3M:UP | 1Y:DOWN",
+      "chart_candles": [
+        {
+          "o": 0.08792,
+          "h": 0.08841,
+          "l": 0.08792,
+          "c": 0.08833,
+          "e": 0.08825
+        },
+        {
+          "o": 0.08839,
+          "h": 0.08866,
+          "l": 0.08839,
+          "c": 0.08866,
+          "e": 0.088288
+        },
+        {
+          "o": 0.08891,
+          "h": 0.08913,
+          "l": 0.08891,
+          "c": 0.08913,
+          "e": 0.088364
+        },
+        {
+          "o": 0.08913,
+          "h": 0.08913,
+          "l": 0.08833,
+          "c": 0.08888,
+          "e": 0.088411
+        },
+        {
+          "o": 0.08888,
+          "h": 0.08915,
+          "l": 0.08864,
+          "c": 0.08873,
+          "e": 0.08844
+        },
+        {
+          "o": 0.08885,
+          "h": 0.08885,
+          "l": 0.08722,
+          "c": 0.08738,
+          "e": 0.088344
+        },
+        {
+          "o": 0.0872,
+          "h": 0.08743,
+          "l": 0.08672,
+          "c": 0.08734,
+          "e": 0.088252
+        },
+        {
+          "o": 0.087,
+          "h": 0.08814,
+          "l": 0.08695,
+          "c": 0.08724,
+          "e": 0.08816
+        },
+        {
+          "o": 0.08724,
+          "h": 0.08758,
+          "l": 0.08648,
+          "c": 0.08683,
+          "e": 0.088039
+        },
+        {
+          "o": 0.08739,
+          "h": 0.08744,
+          "l": 0.08738,
+          "c": 0.08744,
+          "e": 0.087985
+        },
+        {
+          "o": 0.08726,
+          "h": 0.08745,
+          "l": 0.0872,
+          "c": 0.08745,
+          "e": 0.087936
+        },
+        {
+          "o": 0.08767,
+          "h": 0.08807,
+          "l": 0.08767,
+          "c": 0.08807,
+          "e": 0.087948
+        },
+        {
+          "o": 0.08788,
+          "h": 0.08841,
+          "l": 0.08788,
+          "c": 0.0881,
+          "e": 0.087962
+        },
+        {
+          "o": 0.08812,
+          "h": 0.08812,
+          "l": 0.08782,
+          "c": 0.08782,
+          "e": 0.087949
+        },
+        {
+          "o": 0.08813,
+          "h": 0.08816,
+          "l": 0.08813,
+          "c": 0.08816,
+          "e": 0.087968
+        },
+        {
+          "o": 0.08823,
+          "h": 0.08823,
+          "l": 0.08738,
+          "c": 0.08759,
+          "e": 0.087934
+        },
+        {
+          "o": 0.08758,
+          "h": 0.08885,
+          "l": 0.08745,
+          "c": 0.08878,
+          "e": 0.088011
+        },
+        {
+          "o": 0.08855,
+          "h": 0.09031,
+          "l": 0.08855,
+          "c": 0.08962,
+          "e": 0.088157
+        },
+        {
+          "o": 0.08975,
+          "h": 0.08975,
+          "l": 0.08899,
+          "c": 0.08928,
+          "e": 0.088259
+        },
+        {
+          "o": 0.08908,
+          "h": 0.08928,
+          "l": 0.08902,
+          "c": 0.08919,
+          "e": 0.088344
+        },
+        {
+          "o": 0.08865,
+          "h": 0.08901,
+          "l": 0.08865,
+          "c": 0.08901,
+          "e": 0.088404
+        },
+        {
+          "o": 0.08908,
+          "h": 0.08936,
+          "l": 0.08877,
+          "c": 0.0888,
+          "e": 0.08844
+        },
+        {
+          "o": 0.08871,
+          "h": 0.08883,
+          "l": 0.0885,
+          "c": 0.08876,
+          "e": 0.088469
+        },
+        {
+          "o": 0.08887,
+          "h": 0.08895,
+          "l": 0.08866,
+          "c": 0.08867,
+          "e": 0.088488
+        },
+        {
+          "o": 0.08874,
+          "h": 0.08887,
+          "l": 0.0882,
+          "c": 0.0882,
+          "e": 0.088462
+        },
+        {
+          "o": 0.088,
+          "h": 0.08854,
+          "l": 0.088,
+          "c": 0.08854,
+          "e": 0.088469
+        },
+        {
+          "o": 0.08863,
+          "h": 0.08893,
+          "l": 0.08863,
+          "c": 0.08879,
+          "e": 0.088498
+        },
+        {
+          "o": 0.08881,
+          "h": 0.08881,
+          "l": 0.08862,
+          "c": 0.08862,
+          "e": 0.088509
+        },
+        {
+          "o": 0.0887,
+          "h": 0.0887,
+          "l": 0.0882,
+          "c": 0.08821,
+          "e": 0.088482
+        },
+        {
+          "o": 0.08836,
+          "h": 0.08836,
+          "l": 0.08836,
+          "c": 0.08836,
+          "e": 0.088471
+        }
+      ],
+      "support": 0.08648,
+      "resistance": 0.09031,
+      "sweep_idx": 8,
+      "trendline": {
+        "i1": 8,
+        "v1": 0.08648,
+        "i2": 15,
+        "v2": 0.08738
+      },
+      "has_bos": false,
+      "usd_inr": 92.67,
+      "entry_time": "10:22 AM IST (Now)",
+      "exit_time": "11:02 AM IST (+40m)",
+      "entry_inr": 8.19,
+      "sl_inr": 8.16,
+      "tgt_inr": 8.33,
+      "ai_reasoning": "\u2022 ML Decision (21/25 ML Agree \u2022 80.8%): 18 points + 12-TF + 89 strategies ke base par Entry $$0.088407 aur Exit $$0.089915 chuna.\n\u2022 Profit & Exit: +1.71% (\u20b9171 on \u20b910k) | Exit Time: 11:02 AM IST (+40m)\n\u2022 \ud83c\udfaf Final Order: \u2705 $$0.088407 PAR LONG (BUY) LEIN \u2192 $$0.089915 PAR EXIT KAREIN"
     }
   ]
 }
