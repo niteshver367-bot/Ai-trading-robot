@@ -1,5 +1,4 @@
 [
-  "SMC Buy Entry: POI zone pe price aane par, CHoCH aur BOS confirm hone ke baad long trade le. SL POI ke neeche aur Target liquidity ($$$) par.",
   "Sure, here is the trading rule: \nSell-side liquidity break par order block bounce pe buy karo. Stop-loss order block ke neeche, aur target buy-side liquidity pe rakho.",
   "**Bullish Order Block Entry:**\n\n* **Entry:** Price returns to Order Block (OB).\n* **SL:** Just below OB low.\n* **Target:** Previous high/Liquidity pool.",
   "- **Entry:** Pullback on 5m chart (EMA 9 & 21) near support on 15m/1h chart.\n- **SL:** Below swing low.\n- **Target:** 2R.",
@@ -78,5 +77,6 @@
   "Demand zone se entry lo, candle low ke niche SL lagao, aur next resistance ya break of structure par target rakho.",
   "- **Entry:** Higher timeframe order block/FVG par pullback aur LTF (5m/15m) confirmation par.\n- **SL:** Swing high/low ke bahar.\n- **Target:** Next supply/demand zone.",
   "[Crypto News Rule] Ethereum sabse safe DeFi ke liye, L2s quantum-proof ho rahe hain, par security tight rakho\u2014hackers active hain!",
-  "Buy at Discount Zone, Sell at Premium Zone using Order Blocks and wait for pullbacks after BOS/CHoCH."
+  "Buy at Discount Zone, Sell at Premium Zone using Order Blocks and wait for pullbacks after BOS/CHoCH.",
+  "Point of Interest (POI) se short karo, SL zone ke upar, aur SSL (target) ke neeche book karo."
 ]
