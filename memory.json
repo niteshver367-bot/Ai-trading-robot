@@ -1,5 +1,4 @@
 [
-  "Here are the trading rules shown in the video:\n\n- **Entry Strategy:** Look for a liquidity sweep (break below previous swing low), followed by a market structure shift (CHoCH) and a Fair Value Gap (FVG). Enter a long position when price retests the Point of Interest (POI) near the FVG.\n- **Stop-Loss and Target:** Place the Stop-Loss just below the liquidity sweep level, and set the Target at the recent higher high (HH) liquidity level.",
   "Sure! Here are the simple strategy rules shown in the video:\n\n* **Entry:** Price makes a CHoCH (Change of Character), reaches the POI (Point of Interest) zone, and forms a bullish candle.\n* **Stop Loss / Target:** Stop-loss is set below the POI zone and target is set near the recent Higher High (HH).",
   "Ye rha aapka SMC entry strategy ka short summary:\n\n* **Entry Rule:** Wait for a CHoCH (Change of Character) following a downtrend, and then enter a long trade once the price pulls back to the Point of Interest (POI) near the recent low.\n* **Exit Rule:** Set your Stop-Loss just below the POI/support zone, and target the previous high (HH).",
   "Here is the trading strategy demonstrated in the video:\n\n* **Entry:** Go long *only* when a bullish candle breaks above the resistance level **AND** closes above it (avoiding fake breakouts where the price briefly spikes above the level but closes below it).\n* **Retest & Confirmation:** Look for a successful retest of the old resistance level acting as new support to confirm the trend continuation.",
@@ -78,5 +77,6 @@
   "Resistance ke upar candle close hone par breakout maanein, volume dekhein aur retest ke baad confirmation lekar entry karein.",
   "**Entry:** Inside Bar ke High/Low ka body se breakout hone par.  \n**SL:** Fake breakout se bachne ke liye wick breakout par entry na lein.  \n**Target:** 1:2.",
   "Resist/Support ke break hone parcandle close hone ka wait karein, phir retest par entry karein. SL support/resistance ke opposite side rakhein.",
-  "Breakout ke baad price range mein wapas aane par short trade lo. SL fake breakout ke high par, Target support level par."
+  "Breakout ke baad price range mein wapas aane par short trade lo. SL fake breakout ke high par, Target support level par.",
+  "Buy future along with OTM put option hedge to limit max loss in crypto trading."
 ]
