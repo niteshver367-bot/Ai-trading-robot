@@ -1,4 +1,5 @@
 [
+  "Ye rha aapka SMC entry strategy ka short summary:\n\n* **Entry Rule:** Wait for a CHoCH (Change of Character) following a downtrend, and then enter a long trade once the price pulls back to the Point of Interest (POI) near the recent low.\n* **Exit Rule:** Set your Stop-Loss just below the POI/support zone, and target the previous high (HH).",
   "Here is the trading strategy demonstrated in the video:\n\n* **Entry:** Go long *only* when a bullish candle breaks above the resistance level **AND** closes above it (avoiding fake breakouts where the price briefly spikes above the level but closes below it).\n* **Retest & Confirmation:** Look for a successful retest of the old resistance level acting as new support to confirm the trend continuation.",
   "Here are the strategy rules extracted from the video:\n\n* **Chart Pattern & Entry:** Look for a **'Three-Drive' pattern** at a resistance level (three consecutive higher highs without any significant low breaks). **Entry:** Go short (Sell) when the price reverses and breaks the low between the highs.\n* **Stop-Loss & Target:** **Stop-Loss:** Place it just above the recent high/entry level. **Target:** Plan for a minimum 1:1 risk-to-reward ratio (or trail your stop-loss).",
   "Sure! Here are the crypto trading strategy rules based on the video:\n\n* **Entry:** Buy when the daily chart breaks out of the Value Area High (VAH) with confirmation from the ADX, RSI, and VWMA (Volume Weighted Moving Average).\n* **Stop-Loss / Target:** Not specified in the video.",
@@ -77,6 +78,5 @@
   "Resist/Support ke break hone parcandle close hone ka wait karein, phir retest par entry karein. SL support/resistance ke opposite side rakhein.",
   "Breakout ke baad price range mein wapas aane par short trade lo. SL fake breakout ke high par, Target support level par.",
   "Buy future along with OTM put option hedge to limit max loss in crypto trading.",
-  "[Crypto News Rule] ETH lowest risk DeFi mein hai, quantum security par focus karo, aur wallet safety rakh kar hack hone se bacho.",
-  "Liquidity sweep aur Fair Value Gap (FVG) dekh kar undervalued contract kharido, downside target set karo, aur profit lock karo."
+  "Liquidity sweep + FVG fill hone par down trend me entry lo, SL resistance ke upar, Target next support!"
 ]
