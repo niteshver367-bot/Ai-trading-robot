@@ -1,5 +1,4 @@
 [
-  "H4 Demand Zone mein price aane par, MSS aur FVG banne par Entry lein. Stop Loss FVG ke neeche aur Target Buy-Side Liquidity par rakhein.",
   "15m candle close hone par high/low box banayein, 5m par John Wick/Tower candle banne par entry karein, SL John Wick/Tower ke low/high par aur target opening range ka high/low hoga.",
   "4H candle range mark karo. 5m candle range break karke wapas andar close ho, toh wahi entry lo, SL range extreme, Target 2R.",
   "[Crypto News Rule] ETH DeFi risk kam hai, hack se cashing out slow hai, aur L2s quantum-proof ho rahe\u2014long-term ETH/L2 accumulate karo, security tight rakho.",
@@ -78,5 +77,6 @@
   "Okay, here's your crisp trading rule:\n\n**Futures Trading Rule:** Use same strategy across markets (Stocks/Forex/Futures) leveraging volatility, micro & mini contracts. Manage risk properly!",
   "15m chart, BRTI avg aur strike price ko ek screen (Midnight Terminal) pe dekho. Live data ke sath entry lo, SL/Target set karo.",
   "**Short Rule (Leveraged):**  \n- **Entry:** BTCUSD pe 100x leverage use karke 100$ short order place karo.  \n- **SL:** Resistance ke upar set karo.  \n- **Target:** Neeche support ya market drop pe book karo.",
-  "LuxAlgo ka Smart Money Concepts indicator use karo: Break of Structure (BOS) aur Change of Character (ChoCH) par entry lo, Order Block ke neeche SL rakho."
+  "LuxAlgo ka Smart Money Concepts indicator use karo: Break of Structure (BOS) aur Change of Character (ChoCH) par entry lo, Order Block ke neeche SL rakho.",
+  "**Trade:** Buy altcoins only after Bitcoin dominance breaks below support.  \n**SL:** Below support breakdown.  \n**Target:** 2.5x risk."
 ]
