@@ -47,9 +47,9 @@ IST = timezone(timedelta(hours=5, minutes=30))
 IS_SCANNING = False
 
 ML_SNIPER_STATE = {
-    "locked": True,
+    "locked": False,
     "verified_signals": [],
-    "status_msg": "👑 300-Linked ML Models (Stacked Meta-Brain) 5m candle close monitor kar rahe hain...",
+    "status_msg": "👑 300-Linked ML Active — Live 5m Candle & 00:00 Auto-Refresh Ready!",
     "verified_at": ""
 }
 
@@ -111,6 +111,8 @@ ROBOT_STATS = gh_read_json(STATS_FILE, {
 })
 PAST_LESSONS = gh_read_json(MISTAKES_FILE, [])
 LATEST_SCAN_CACHE = gh_read_json(TRADES_FILE, {"total_scanned": 0, "signals": [], "updated_at": "Ready"})
+if LATEST_SCAN_CACHE.get("signals"):
+    ML_SNIPER_STATE["verified_signals"] = LATEST_SCAN_CACHE["signals"][:5]
 
 class ChannelInput(BaseModel):
     channel_url: str
@@ -221,7 +223,6 @@ def extract_facebook_content(fb_url):
     except Exception:
         return ""
 
-# 24/7 DUAL AUTO-LEARNER (YouTube + Facebook Links)
 def worker_youtube_24x7():
     global LEARNED_STRATEGIES, QUEUE_DATA, ROBOT_STATS
     time.sleep(8)
@@ -817,6 +818,8 @@ def run_full_market_scan():
             "updated_at": now_dt.strftime("%I:%M:%S %p IST"),
             "signals": top_picks
         }
+        ML_SNIPER_STATE["verified_signals"] = top_picks[:5]
+        ML_SNIPER_STATE["verified_at"] = f"{now_dt.strftime('%I:%M:%S %p IST')} (300-Linked ML)"
         gh_write_json(TRADES_FILE, LATEST_SCAN_CACHE, "24/7 300-Linked ML Ensemble Scan")
     finally:
         IS_SCANNING = False
@@ -881,6 +884,8 @@ def execute_ml_01s_live_close_check():
     ML_SNIPER_STATE["verified_signals"] = verified_final[:5]
     ML_SNIPER_STATE["verified_at"] = f"{datetime.now(IST).strftime('%I:%M:%S %p IST')} ({elapsed_ms}ms 300-Linked ML Verified)"
 
+# NON-HIDING 00:00 SNIPER CLOCK:
+# Har 5m candle ke 00:00 par naya signal update hota hai, aur poora 5 minute screen par dikhta rehta hai (lock lagakar gayab nahi hota!)
 def worker_ml_master_clock_100ms():
     global ML_SNIPER_STATE
     time.sleep(5)
@@ -897,26 +902,22 @@ def worker_ml_master_clock_100ms():
             rem_mins = 4 - (mins % 5)
             rem_secs = 59 - secs
             total_rem_ms = (rem_mins * 60 + rem_secs) * 1000 + (1000 - ms)
-            elapsed_sec = (mins % 5) * 60 + secs
             candle_bucket = f"{now_dt.hour}:{mins // 5}"
 
+            # 26s pehle background scan
             if total_rem_ms <= 26000 and total_rem_ms > 22000 and pre_scan_candle_id != candle_bucket:
                 pre_scan_candle_id = candle_bucket
                 if not IS_SCANNING:
                     threading.Thread(target=run_full_market_scan, daemon=True).start()
 
+            # Aakhiri 0.5s mein 0.1s live candle close read karke card update karega
             if total_rem_ms <= 500 and verified_candle_id != candle_bucket:
                 verified_candle_id = candle_bucket
                 execute_ml_01s_live_close_check()
 
-            if elapsed_sec <= 14:
-                if ML_SNIPER_STATE["locked"] and not ML_SNIPER_STATE["verified_signals"]:
-                    execute_ml_01s_live_close_check()
-                ML_SNIPER_STATE["locked"] = False
-                ML_SNIPER_STATE["status_msg"] = "👑 300-LINKED ML UNLOCKED (00:00) — Meta-Brain Decision Taiyar!"
-            else:
-                ML_SNIPER_STATE["locked"] = True
-                ML_SNIPER_STATE["status_msg"] = f"👑 300-Linked ML Active — {rem_mins:02d}:{rem_secs:02d} baad 00:00 par Meta-ML unlock karega!"
+            # Screen hamesha unlocked rahegi taaki aap aaram se trade padh sakein!
+            ML_SNIPER_STATE["locked"] = False
+            ML_SNIPER_STATE["status_msg"] = f"👑 300-Linked ML Active — Agla 00:00 Live Candle Update: {rem_mins:02d}:{rem_secs:02d}"
 
         except Exception:
             pass
@@ -950,7 +951,6 @@ def start_channel_learning(data: ChannelInput):
     pending = QUEUE_DATA.get("pending", [])
     done = QUEUE_DATA.get("done", [])
     try:
-        # 1. Facebook Video / Reel / Post Link Support
         if "facebook.com" in url.lower() or "fb.watch" in url.lower():
             if url not in done and url not in pending:
                 pending.insert(0, url)
@@ -958,7 +958,6 @@ def start_channel_learning(data: ChannelInput):
                 gh_write_json(QUEUE_FILE, QUEUE_DATA, "Added Facebook video/post link")
             return {"message": "Facebook video/post queue mein jud gaya! Turant seekhna shuru hoga.", "queued": len(pending)}
 
-        # 2. Direct YouTube Video Link Support
         if "watch?v=" in url or "youtu.be/" in url:
             vid_id = url.split("youtu.be/")[1].split("?")[0] if "youtu.be/" in url else url.split("v=")[1].split("&")[0]
             clean_url = "".join(["https://", "www.", "youtube.com", "/watch?v=", vid_id])
@@ -968,7 +967,6 @@ def start_channel_learning(data: ChannelInput):
                 gh_write_json(QUEUE_FILE, QUEUE_DATA, "Added manual YouTube video")
             return {"message": "YouTube video queue mein jud gaya!", "queued": len(pending)}
 
-        # 3. YouTube Channel Link Support
         headers = {"User-Agent": "Mozilla/5.0"}
         html = requests.get(url, headers=headers, timeout=8).text
         match = re.search(r'"externalId":"(UC[a-zA-Z0-9_-]{22})"', html) or re.search(r'channel_id=(UC[a-zA-Z0-9_-]{22})', html)
@@ -995,18 +993,20 @@ def start_channel_learning(data: ChannelInput):
         return {"error": f"Error: {str(e)}"}
 
 @app.get("/api/signals")
-def get_live_signals():
-    if not LATEST_SCAN_CACHE.get("signals") and not IS_SCANNING:
+def get_live_signals(force: bool = False):
+    if force and not IS_SCANNING:
+        threading.Thread(target=run_full_market_scan, daemon=True).start()
+    elif not LATEST_SCAN_CACHE.get("signals") and not IS_SCANNING:
         threading.Thread(target=run_full_market_scan, daemon=True).start()
 
-    is_locked = ML_SNIPER_STATE.get("locked", True)
+    sigs = ML_SNIPER_STATE.get("verified_signals") or LATEST_SCAN_CACHE.get("signals", [])[:5]
     return {
-        "locked": is_locked,
+        "locked": False,
         "status_msg": ML_SNIPER_STATE.get("status_msg", ""),
         "total_scanned": LATEST_SCAN_CACHE.get("total_scanned", 0),
         "learned_total": len(LEARNED_STRATEGIES),
         "videos_watched": max(ROBOT_STATS.get("videos_watched", 0), len(QUEUE_DATA.get("done", []))),
         "historical_charts": ROBOT_STATS.get("historical_charts_read", 0),
         "updated_at": ML_SNIPER_STATE.get("verified_at") or LATEST_SCAN_CACHE.get("updated_at", ""),
-        "signals": [] if is_locked else ML_SNIPER_STATE.get("verified_signals", [])
+        "signals": sigs
     }
