@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Live-Candle Auto-Refresh 25-Linked ML Robot</title>
+  <title>Manual-Refresh 25-Linked ML Robot</title>
   <style>
     body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #0b0e14; color: #f1f5f9; padding: 14px; }
     .header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid #1e293b; }
     .title { font-size: 18px; font-weight: 700; color: #38bdf8; }
     .scan-btn { background: #2563eb; color: #fff; border: none; padding: 10px 14px; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer; }
+    .scan-btn:active { background: #1d4ed8; }
     .stats-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
     .stat-card { background: #131822; border: 1px solid #1e293b; border-radius: 10px; padding: 10px 6px; text-align: center; }
     .stat-num { font-size: 16px; font-weight: 700; color: #34d399; }
@@ -45,7 +46,7 @@
 <body>
   <div class="header">
     <div class="title">👑 Full-Decision ML Robot</div>
-    <button id="scanBtn" class="scan-btn" onclick="pollMLServer(true)">ML Live Scan</button>
+    <button id="scanBtn" class="scan-btn" onclick="manualRefreshScan()">🔄 Refresh / Live Scan</button>
   </div>
 
   <div class="stats-bar">
@@ -72,7 +73,7 @@
     <div id="learnStatus" style="font-size:12px; color:#34d399; margin-top:8px;"></div>
   </div>
 
-  <div class="live-banner" id="mlStatusMsg">⚡ Live Chart Auto-Refresh & 25-ML Active!</div>
+  <div class="live-banner" id="mlStatusMsg">⚡ Manual Refresh Mode — "Refresh / Live Scan" dabakar naya chart dekhein!</div>
   <div id="status" class="status"></div>
   <div id="signalsList"></div>
 
@@ -80,7 +81,6 @@
     const BASE_URL = ["https://", "ai-trading-robot-3dsx.", "onrender.com"].join("");
     const urlInput = document.getElementById("ytUrl");
 
-    // Clear any old non-YouTube saved link automatically
     const savedLink = localStorage.getItem("active_channel_link") || "";
     if (savedLink && (savedLink.includes("youtube.com") || savedLink.includes("youtu.be"))) {
       urlInput.value = savedLink;
@@ -192,12 +192,30 @@
           </svg>
           <div class="chart-legend">
             <span><span style="color:#facc15">--- Live Tick</span> | <span style="color:#06b6d4">--- Trend</span> | <span style="color:#a855f7">~ EMA21</span></span>
-            <span style="color:#4ade80">● Live Candle Auto-Refresh</span>
+            <span style="color:#38bdf8">● Manual Refresh Ready</span>
           </div>
         </div>`;
     }
 
-    async function pollMLServer(forceScan = false) {
+    async function manualRefreshScan() {
+      const btn = document.getElementById("scanBtn");
+      btn.innerText = "⏳ Scanning...";
+      btn.disabled = true;
+      try {
+        await fetch(BASE_URL + "/api/signals?force=true");
+        setTimeout(async () => {
+          await loadMLCards(false);
+          await checkAutoStatus();
+          btn.innerText = "🔄 Refresh / Live Scan";
+          btn.disabled = false;
+        }, 3500);
+      } catch (e) {
+        btn.innerText = "🔄 Refresh / Live Scan";
+        btn.disabled = false;
+      }
+    }
+
+    async function loadMLCards(forceScan = false) {
       try {
         const endpoint = forceScan ? "/api/signals?force=true" : "/api/signals";
         const res = await fetch(BASE_URL + endpoint);
@@ -207,12 +225,12 @@
         if (data.historical_charts !== undefined) document.getElementById("chartsRead").innerText = data.historical_charts.toLocaleString();
         if (data.learned_total !== undefined) document.getElementById("stratCount").innerText = data.learned_total;
 
-        document.getElementById("mlStatusMsg").innerText = data.status_msg || "⚡ Live Chart Auto-Refresh Active!";
-        document.getElementById("status").innerText = `🟢 Live Chart Synced • ${data.updated_at}`;
+        document.getElementById("mlStatusMsg").innerText = "✅ Manual Refresh Active — Naya chart dekhne ke liye upar 'Refresh / Live Scan' dabayein!";
+        document.getElementById("status").innerText = `🟢 Last Refreshed: ${data.updated_at}`;
 
         const list = document.getElementById("signalsList");
         if (!data.signals || data.signals.length === 0) {
-          list.innerHTML = `<div class="card">🔄 25-Linked ML live market scan kar raha hai (2–3 second)...</div>`;
+          list.innerHTML = `<div class="card">🔄 Server scan chal raha hai — 5 second baad upar <b>Refresh / Live Scan</b> button dabayein.</div>`;
           return;
         }
 
@@ -328,11 +346,8 @@
       } catch (e) {}
     }
 
-    pollMLServer(false);
+    loadMLCards(false);
     checkAutoStatus();
-    // Auto-refresh live chart candles & live price every 2 seconds!
-    setInterval(() => pollMLServer(false), 2000);
-    setInterval(checkAutoStatus, 10000);
   </script>
 </body>
 </html>
