@@ -1,5 +1,4 @@
 [
-  "Here are the Order Block (OB) trading strategy rules extracted from the video:\n\n* **Entry:** \u091c\u092c Price \u0935\u093e\u092a\u0938 Order Block (OB) zone \u092e\u0947\u0902 \u0906\u090f \u0914\u0930 Fair Value Gap (FVG) \u092c\u0928\u0947, \u0924\u092c Long (Buy) \u092f\u093e Short (Sell) position \u092c\u0928\u093e\u090f\u0902\u0964\n* **Stop-Loss & Target:** Stop-Loss Order Block zone \u0915\u0947 \u0925\u094b\u0921\u093c\u093e \u0928\u0940\u091a\u0947 (Buy \u0915\u0947 \u0932\u093f\u090f) \u092f\u093e \u090a\u092a\u0930 (Sell \u0915\u0947 \u0932\u093f\u090f) \u0930\u0916\u0947\u0902, \u0914\u0930 Target \u0905\u0917\u0932\u0947 Resistance/Support level \u0924\u0915 \u0938\u0947\u091f \u0915\u0930\u0947\u0902\u0964",
   "Here are the strategy rules explained in the video:\n- **Entry Rules:** \n  1. Identify a bullish/bearish **Order Block (OB)** using the last candle before a strong momentum move.\n  2. Ensure a **Fair Value Gap (FVG)** exists and the OB is unmitigated (untouched).\n  3. Enter a trade when price returns to the Order Block zone.\n- **Stop-Loss Rules:** Place the stop-loss slightly above (for short) or below (for long) the Order Block zone.",
   "Here are the exact trading strategy rules from the video:\n\n- **Entry**: When a downtrend low is swept and a Change of Character (CISD) occurs, look for a \"Buy\" trade when the price taps into the marked Order Block (OB).\n- **Stop-Loss & Target**: Place the Stop-Loss slightly below the swept low/OB and set the Target to 1:2 or 1:3 ratio, just below the recent swing high.",
   "Sure, here are the trading strategy rules from the video:\n\n- **Entry:** Mark external range liquidity, wait for it to clear. Wait for a close above the swing high, identifying an MSS pattern and FVG. Enter when price taps the last selling candle (order block).\n- **Target:** Not specified.",
@@ -78,5 +77,6 @@
   "**Entry:** Demand zone touch hone par aur inducement sweep hone par Buy kare. \n**SL:** Zone ke just niche. \n**Target:** Previous High/Supply Zone.",
   "CHOCH ke baad POI se Buy karo, Stop Loss POI ke neeche, aur Target previous high tak rakho.",
   "**Entry:** Sell side liquidity breakout par, blue box order block bounce par. \n**Target:** Buy side liquidity / upside order block.",
-  "1. **Entry:** 100 pips stop loss daal sakte ho toh hi trade lo, warna corner/top pakdo.  \n2. **SL:** 100 pips.  \n3. **Target:** 1:5 ratio tak."
+  "1. **Entry:** 100 pips stop loss daal sakte ho toh hi trade lo, warna corner/top pakdo.  \n2. **SL:** 100 pips.  \n3. **Target:** 1:5 ratio tak.",
+  "1st Touch Support & Resistance: Enter long at support and short at resistance. SL below support/above resistance. Target: Next opposing level."
 ]
