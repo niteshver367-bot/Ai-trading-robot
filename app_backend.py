@@ -25,7 +25,7 @@ from sklearn.linear_model import LogisticRegression
 from google import genai
 from google.genai import types
 
-app = FastAPI(title="Full-Transparency 25-Linked ML + 18-Point Robot")
+app = FastAPI(title="Instant-Load 25-Linked ML + 18-Point Robot")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "")
@@ -42,13 +42,6 @@ ACTIVE_MODEL = "gemini-3.5-flash-lite"
 
 IST = timezone(timedelta(hours=5, minutes=30))
 IS_SCANNING = False
-
-ML_SNIPER_STATE = {
-    "locked": False,
-    "verified_signals": [],
-    "status_msg": "⚡ Manual Refresh Mode — '🔄 Live Scan' dabakar naya chart dekhein!",
-    "verified_at": ""
-}
 
 SEARCH_TOPICS = [
     "crypto+futures+trading+strategy+hindi",
@@ -80,7 +73,7 @@ def gh_read_json(filename, default_val):
         pass
     return default_val
 
-def gh_write_json(filename, data_obj, commit_msg="Full-Transparency 25-Linked ML update"):
+def gh_write_json(filename, data_obj, commit_msg="Instant-Load 25-Linked ML update"):
     if not GH_TOKEN:
         return
     try:
@@ -109,7 +102,16 @@ ROBOT_STATS = gh_read_json(STATS_FILE, {
     "losses": 0
 })
 PAST_LESSONS = gh_read_json(MISTAKES_FILE, [])
-LATEST_SCAN_CACHE = {"total_scanned": 0, "signals": [], "updated_at": "Ready"}
+
+# Load last saved cards immediately on startup so screen is NEVER empty
+LATEST_SCAN_CACHE = gh_read_json(TRADES_FILE, {"total_scanned": 0, "signals": [], "updated_at": ""})
+
+ML_SNIPER_STATE = {
+    "locked": False,
+    "verified_signals": LATEST_SCAN_CACHE.get("signals", []),
+    "status_msg": "⚡ Live ML Active",
+    "verified_at": LATEST_SCAN_CACHE.get("updated_at", "")
+}
 
 class ChannelInput(BaseModel):
     channel_url: str
@@ -785,7 +787,7 @@ def run_full_market_scan():
         }
         ML_SNIPER_STATE["verified_signals"] = top_picks
         ML_SNIPER_STATE["verified_at"] = stamp
-        gh_write_json(TRADES_FILE, LATEST_SCAN_CACHE, "Full-Transparency 25-Linked ML Scan")
+        gh_write_json(TRADES_FILE, LATEST_SCAN_CACHE, "Instant-Load 25-Linked ML Scan")
     finally:
         IS_SCANNING = False
     return LATEST_SCAN_CACHE
@@ -798,7 +800,7 @@ def serve_app():
     if os.path.exists("index.html"):
         with open("index.html", "r", encoding="utf-8") as f:
             return f.read()
-    return "<h3>Full-Transparency 25-Linked ML + 18-Point Robot is Live!</h3>"
+    return "<h3>Instant-Load 25-Linked ML + 18-Point Robot is Live!</h3>"
 
 @app.get("/api/auto-status")
 def get_auto_status():
