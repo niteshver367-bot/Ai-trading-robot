@@ -78,5 +78,5 @@
   "Entry: Re-test of breakout range candle. SL: Recent High/Low. Target: Previous Swing Low/High.",
   "1. **Entry:** Re-test of breakout candle.\n2. **SL:** Recent high/low.\n3. **Target:** Previous swing high/low.",
   "**Rule:** 9/20 EMA ke upar price pullback de aur support le, tab Long trade karein. SL: Last swing low. Target: Next resistance.",
-  "**Entry:** Tallest volume bar ke sweep par trade karein.  \n**SL:** Range ke niche.  \n**Target:** Opposite resistance."
+  "Market maker volume par enter karein, stop-loss range ke pass, aur target next resistance level par set karein."
 ]
