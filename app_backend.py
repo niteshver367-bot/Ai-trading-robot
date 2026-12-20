@@ -14,11 +14,11 @@ from fastapi.responses import HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from sklearn.ensemble import RandomForestClassifier
+from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
 from google import genai
 from google.genai import types
 
-app = FastAPI(title="100% Dynamic CoinSwitch Gainers Pro-Chart AI Robot")
+app = FastAPI(title="100% ML-Decision Master AI Trading Robot")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "")
@@ -28,12 +28,20 @@ MEMORY_FILE = "memory.json"
 QUEUE_FILE = "queue.json"
 TRADES_FILE = "live_trades.json"
 STATS_FILE = "robot_stats.json"
+MISTAKES_FILE = "mistakes.json"
 
 ai_client = genai.Client(api_key=GEMINI_KEY) if GEMINI_KEY else None
 ACTIVE_MODEL = "gemini-3.5-flash-lite"
 
 IST = timezone(timedelta(hours=5, minutes=30))
 IS_SCANNING = False
+
+ML_SNIPER_STATE = {
+    "locked": True,
+    "verified_signals": [],
+    "status_msg": "👑 Master ML (Direction + Entry + SL + Target) 5m candle close monitor kar raha hai...",
+    "verified_at": ""
+}
 
 SEARCH_TOPICS = [
     "crypto+futures+trading+strategy+hindi",
@@ -45,8 +53,7 @@ SEARCH_TOPICS = [
 ]
 
 DEFAULT_STRATEGIES = [
-    "SMC Liquidity Sweep & Order Block: Demand/Supply zone se Liquidity Sweep aur Break of Structure (BOS) ke baad high volume par entry lein.",
-    "12-Timeframe Master Rule: Jab 5m/15m entry ke saath 1H, 4H, 1D aur 1Y Macro trend match karein tabhi high probability trade lein."
+    "Full ML Decision Rule: Direction (BUY/SELL/HOLD), Exact Entry Price, Stop-Loss, Target, aur 00:00 Live Candle Unlock—sab kuch ML khud decide karega."
 ]
 
 def gh_read_json(filename, default_val):
@@ -66,7 +73,7 @@ def gh_read_json(filename, default_val):
         pass
     return default_val
 
-def gh_write_json(filename, data_obj, commit_msg="24/7 Dynamic AI update"):
+def gh_write_json(filename, data_obj, commit_msg="24/7 Full-Decision ML update"):
     if not GH_TOKEN:
         return
     try:
@@ -88,9 +95,12 @@ QUEUE_DATA = gh_read_json(QUEUE_FILE, {"pending": [], "done": []})
 ROBOT_STATS = gh_read_json(STATS_FILE, {
     "videos_watched": len(QUEUE_DATA.get("done", [])),
     "historical_charts_read": 0,
-    "historical_candles_read": 0
+    "historical_candles_read": 0,
+    "wins": 0,
+    "losses": 0
 })
-LATEST_SCAN_CACHE = gh_read_json(TRADES_FILE, {"total_scanned": 0, "signals": [], "updated_at": "Scanning..."})
+PAST_LESSONS = gh_read_json(MISTAKES_FILE, [])
+LATEST_SCAN_CACHE = gh_read_json(TRADES_FILE, {"total_scanned": 0, "signals": [], "updated_at": "Ready"})
 
 class ChannelInput(BaseModel):
     channel_url: str
@@ -102,6 +112,64 @@ def get_usd_to_inr():
         return float(rate)
     except Exception:
         return 86.5
+
+def evaluate_past_trades_self_learning():
+    global PAST_LESSONS, ROBOT_STATS
+    old_signals = LATEST_SCAN_CACHE.get("signals", [])
+    if not old_signals:
+        return
+    updated = False
+    for s in old_signals:
+        if s.get("evaluated"):
+            continue
+        exch = s.get("exch")
+        raw_sym = s.get("raw_sym")
+        try:
+            if exch == "okx":
+                u = "".join(["https://", "www.", "okx.com", f"/api/v5/market/candles?instId={raw_sym}&bar=5m&limit=10"])
+                c = requests.get(u, timeout=4).json().get("data", [])
+                if not c:
+                    continue
+                highs = [float(x[2]) for x in c]
+                lows = [float(x[3]) for x in c]
+            else:
+                u = "".join(["https://", "api.", "gateio.ws", f"/api/v4/futures/usdt/candlesticks?contract={raw_sym}&interval=5m&limit=10"])
+                c = requests.get(u, timeout=4).json()
+                if not isinstance(c, list) or not c:
+                    continue
+                highs = [float(x['h']) for x in c]
+                lows = [float(x['l']) for x in c]
+
+            max_h, min_l = max(highs), min(lows)
+            tgt, sl = float(s['target']), float(s['stop_loss'])
+            if s['side'] == 'LONG':
+                if max_h >= tgt:
+                    ROBOT_STATS["wins"] = ROBOT_STATS.get("wins", 0) + 1
+                    PAST_LESSONS.append(f"WIN on {s['symbol']}: ML Target hit.")
+                    s["evaluated"] = True
+                    updated = True
+                elif min_l <= sl:
+                    ROBOT_STATS["losses"] = ROBOT_STATS.get("losses", 0) + 1
+                    PAST_LESSONS.append(f"LOSS on {s['symbol']}: ML SL hit.")
+                    s["evaluated"] = True
+                    updated = True
+            else:
+                if min_l <= tgt:
+                    ROBOT_STATS["wins"] = ROBOT_STATS.get("wins", 0) + 1
+                    PAST_LESSONS.append(f"WIN on {s['symbol']}: ML Target hit.")
+                    s["evaluated"] = True
+                    updated = True
+                elif max_h >= sl:
+                    ROBOT_STATS["losses"] = ROBOT_STATS.get("losses", 0) + 1
+                    PAST_LESSONS.append(f"LOSS on {s['symbol']}: ML SL hit.")
+                    s["evaluated"] = True
+                    updated = True
+        except Exception:
+            pass
+    if updated:
+        PAST_LESSONS = PAST_LESSONS[-50:]
+        gh_write_json(MISTAKES_FILE, PAST_LESSONS, "Self-learned from past trade results")
+        gh_write_json(STATS_FILE, ROBOT_STATS, "Updated Win/Loss stats")
 
 def auto_discover_youtube_videos():
     global QUEUE_DATA
@@ -126,7 +194,6 @@ def auto_discover_youtube_videos():
     except Exception:
         pass
 
-# Unlimited Dynamic Video Learning (Sabhi strategies save hongi, koi 40 ki limit nahi!)
 def worker_youtube_24x7():
     global LEARNED_STRATEGIES, QUEUE_DATA, ROBOT_STATS
     time.sleep(10)
@@ -179,13 +246,22 @@ def worker_youtube_24x7():
 
 def read_all_crypto_macro_charts_and_news():
     macro_notes = []
+    macro_nums = {
+        "sentiment": 50.0,
+        "eth_btc_bull": 0.5,
+        "mcap_chg": 0.0,
+        "btc_dom": 55.0,
+        "usdt_dom": 5.0,
+        "news_bull_score": 0.5
+    }
     try:
         u_eb = "".join(["https://", "www.", "okx.com", "/api/v5/market/candles?instId=ETH-BTC&bar=4H&limit=20"])
         c_eb = requests.get(u_eb, timeout=4).json().get("data", [])
         if len(c_eb) >= 15:
             closes = [float(x[4]) for x in reversed(c_eb)]
-            eb_trend = "UP (Altcoins Strong)" if closes[-1] > (sum(closes[-14:]) / 14) else "DOWN (BTC Strong)"
-            macro_notes.append(f"ETH/BTC: {eb_trend}")
+            is_up = closes[-1] > (sum(closes[-14:]) / 14)
+            macro_nums["eth_btc_bull"] = 1.0 if is_up else 0.0
+            macro_notes.append(f"ETH/BTC: {'UP (Altcoins Strong)' if is_up else 'DOWN (BTC Strong)'}")
     except Exception:
         pass
 
@@ -193,8 +269,11 @@ def read_all_crypto_macro_charts_and_news():
         u_cg = "".join(["https://", "api.", "coingecko.com", "/api/v3/global"])
         g_data = requests.get(u_cg, timeout=4).json().get("data", {})
         mcap_chg = round(g_data.get("market_cap_change_percentage_24h_usd", 0), 2)
-        btc_dom = round(g_data.get("market_cap_percentage", {}).get("btc", 0), 1)
-        usdt_dom = round(g_data.get("market_cap_percentage", {}).get("usdt", 0), 1)
+        btc_dom = round(g_data.get("market_cap_percentage", {}).get("btc", 55.0), 1)
+        usdt_dom = round(g_data.get("market_cap_percentage", {}).get("usdt", 5.0), 1)
+        macro_nums["mcap_chg"] = mcap_chg
+        macro_nums["btc_dom"] = btc_dom
+        macro_nums["usdt_dom"] = usdt_dom
         macro_notes.append(f"MCap 24h: {mcap_chg}%, BTC.D: {btc_dom}%, USDT.D: {usdt_dom}%")
     except Exception:
         pass
@@ -203,7 +282,9 @@ def read_all_crypto_macro_charts_and_news():
         u_fg = "".join(["https://", "api.", "alternative.me", "/fng/?limit=7"])
         fg_list = requests.get(u_fg, timeout=4).json().get("data", [])
         if fg_list:
-            macro_notes.append(f"Sentiment: {fg_list[0]['value_classification']} ({fg_list[0]['value']}/100)")
+            sentiment_val = float(fg_list[0]['value'])
+            macro_nums["sentiment"] = sentiment_val
+            macro_notes.append(f"Sentiment: {fg_list[0]['value_classification']} ({int(sentiment_val)}/100)")
     except Exception:
         pass
 
@@ -212,11 +293,15 @@ def read_all_crypto_macro_charts_and_news():
         xml = requests.get(u_news, headers={"User-Agent": "Mozilla/5.0"}, timeout=5).text
         titles = re.findall(r'<title><!\[CDATA\[(.*?)\]\]></title>', xml) or re.findall(r'<title>(.*?)</title>', xml)[1:4]
         if titles:
-            macro_notes.append(f"News: {' | '.join(titles[:3])[:220]}")
+            joined = " | ".join(titles[:3])
+            bull_words = sum(1 for w in ["surge", "rally", "bull", "etf", "gain", "high", "adopt", "approve"] if w in joined.lower())
+            bear_words = sum(1 for w in ["crash", "drop", "hack", "ban", "sec", "lawsuit", "fall", "plunge"] if w in joined.lower())
+            macro_nums["news_bull_score"] = round((bull_words + 1) / (bull_words + bear_words + 2), 2)
+            macro_notes.append(f"News: {joined[:220]}")
     except Exception:
         pass
 
-    return " || ".join(macro_notes) if macro_notes else "Global Crypto Charts Normal"
+    return (" || ".join(macro_notes) if macro_notes else "Global Crypto Charts Normal"), macro_nums
 
 def fetch_coinswitch_gainers():
     gainers = []
@@ -236,7 +321,7 @@ def fetch_coinswitch_gainers():
             vol_usdt = float(d.get('volCcy24h', 0))
             if open_24h > 0 and vol_usdt > 500000:
                 pct_chg = ((last_p - open_24h) / open_24h) * 100
-                if pct_chg >= 2.0:
+                if pct_chg >= 1.0:
                     seen.add(base)
                     gainers.append(("okx", d['instId'], base + "/USDT", round(pct_chg, 2)))
     except Exception:
@@ -253,34 +338,90 @@ def fetch_coinswitch_gainers():
                 continue
             pct_chg = float(d.get('change_percentage', 0))
             vol_usdt = float(d.get('volume_24h_settle', 0))
-            if pct_chg >= 2.0 and vol_usdt > 500000:
+            if pct_chg >= 1.0 and vol_usdt > 500000:
                 seen.add(base)
                 gainers.append(("gate", d['contract'], base + "/USDT", round(pct_chg, 2)))
     except Exception:
         pass
 
     gainers.sort(key=lambda x: x[3], reverse=True)
-    return gainers[:50]
+    return gainers[:60]
 
-def analyze_stage1_ml(coin_tuple):
+def get_coin_12_timeframes_numeric(exch, raw_sym, price):
+    tf_report = []
+    up_count = 0
+    total_tfs = 0
+
+    try:
+        short_tfs = [("15m", "15m"), ("1H", "1h"), ("4H", "4h"), ("6H", "6h"), ("12H", "12h")]
+        for okx_tf, gate_tf in short_tfs:
+            try:
+                if exch == "okx":
+                    u = "".join(["https://", "www.", "okx.com", f"/api/v5/market/candles?instId={raw_sym}&bar={okx_tf}&limit=20"])
+                    c = requests.get(u, timeout=2.5).json().get("data", [])
+                    closes = [float(x[4]) for x in reversed(c)]
+                else:
+                    u = "".join(["https://", "api.", "gateio.ws", f"/api/v4/futures/usdt/candlesticks?contract={raw_sym}&interval={gate_tf}&limit=20"])
+                    c = requests.get(u, timeout=2.5).json()
+                    closes = [float(x['c']) for x in c]
+                if len(closes) >= 14:
+                    ema = sum(closes[-14:]) / 14
+                    is_up = price > ema
+                    total_tfs += 1
+                    if is_up:
+                        up_count += 1
+                    tf_report.append(f"{okx_tf}:{'UP' if is_up else 'DOWN'}")
+            except Exception:
+                pass
+
+        if exch == "okx":
+            u_1d = "".join(["https://", "www.", "okx.com", f"/api/v5/market/candles?instId={raw_sym}&bar=1D&limit=365"])
+            c1d = requests.get(u_1d, timeout=3.5).json().get("data", [])
+            d_closes = [float(x[4]) for x in reversed(c1d)]
+        else:
+            u_1d = "".join(["https://", "api.", "gateio.ws", f"/api/v4/futures/usdt/candlesticks?contract={raw_sym}&interval=1d&limit=365"])
+            c1d = requests.get(u_1d, timeout=3.5).json()
+            d_closes = [float(x['c']) for x in c1d]
+
+        for label, idx in [("1D", -2), ("1W", -7), ("1M", -30), ("2M", -60), ("3M", -90), ("1Y", 0)]:
+            if len(d_closes) >= abs(idx) + 2:
+                is_up = price > d_closes[idx]
+                total_tfs += 1
+                if is_up:
+                    up_count += 1
+                tf_report.append(f"{label}:{'UP' if is_up else 'DOWN'}")
+    except Exception:
+        pass
+
+    htf_bull_ratio = (up_count / total_tfs) if total_tfs > 0 else 0.5
+    return " | ".join(tf_report), round(htf_bull_ratio, 3)
+
+# 100% ML-DECISION ENGINE:
+# 1. Classifier ML decides BUY vs SELL vs HOLD
+# 2. Entry Regressor ML decides exact Limit Entry Price
+# 3. Risk-Reward Regressor ML decides exact Stop-Loss & Target Price
+def analyze_full_ml_decision(coin_tuple, macro_nums, strat_weight, win_rate_norm, strat_keywords_score):
     exch, raw_sym, clean_sym, gain_pct = coin_tuple
     try:
         if exch == "okx":
-            u_15m = "".join(["https://", "www.", "okx.com", f"/api/v5/market/candles?instId={raw_sym}&bar=15m&limit=180"])
-            c15 = requests.get(u_15m, timeout=4).json().get("data", [])
-            if len(c15) < 120:
+            u_5m = "".join(["https://", "www.", "okx.com", f"/api/v5/market/candles?instId={raw_sym}&bar=5m&limit=200"])
+            c5 = requests.get(u_5m, timeout=4).json().get("data", [])
+            if len(c5) < 130:
                 return None
-            c15.reverse()
-            df = pd.DataFrame(c15, columns=['time', 'open', 'high', 'low', 'close', 'volume', 'a', 'b', 'c'])
+            c5.reverse()
+            df = pd.DataFrame(c5, columns=['time', 'open', 'high', 'low', 'close', 'volume', 'a', 'b', 'c'])
         else:
-            u_15m = "".join(["https://", "api.", "gateio.ws", f"/api/v4/futures/usdt/candlesticks?contract={raw_sym}&interval=15m&limit=180"])
-            c15 = requests.get(u_15m, timeout=4).json()
-            if not isinstance(c15, list) or len(c15) < 120:
+            u_5m = "".join(["https://", "api.", "gateio.ws", f"/api/v4/futures/usdt/candlesticks?contract={raw_sym}&interval=5m&limit=200"])
+            c5 = requests.get(u_5m, timeout=4).json()
+            if not isinstance(c5, list) or len(c5) < 130:
                 return None
-            df = pd.DataFrame(c15).rename(columns={'o': 'open', 'h': 'high', 'l': 'low', 'c': 'close', 'v': 'volume'})
+            df = pd.DataFrame(c5).rename(columns={'o': 'open', 'h': 'high', 'l': 'low', 'c': 'close', 'v': 'volume'})
 
         for col in ['open', 'high', 'low', 'close', 'volume']:
             df[col] = df[col].astype(float)
+
+        curr_price = float(df.iloc[-1]['close'])
+        tf_summary_str, htf_bull_ratio = get_coin_12_timeframes_numeric(exch, raw_sym, curr_price)
 
         df['ema_9'] = ta.trend.EMAIndicator(df['close'], window=9).ema_indicator()
         df['ema_21'] = ta.trend.EMAIndicator(df['close'], window=21).ema_indicator()
@@ -289,31 +430,83 @@ def analyze_stage1_ml(coin_tuple):
         df['atr'] = ta.volatility.AverageTrueRange(df['high'], df['low'], df['close'], window=14).average_true_range()
         df['vol_ratio'] = df['volume'] / df['volume'].rolling(20).mean()
         df['ema_diff'] = (df['ema_9'] - df['ema_21']) / df['close']
+        df['candle_body'] = (df['close'] - df['open']) / (df['high'] - df['low'] + 1e-9)
 
-        df['roll_low'] = df['low'].rolling(20).min()
-        df['roll_high'] = df['high'].rolling(20).max()
+        df['roll_low'] = df['low'].rolling(30).min()
+        df['roll_high'] = df['high'].rolling(30).max()
         df['zone_pos'] = (df['close'] - df['roll_low']) / ((df['roll_high'] - df['roll_low']) + 1e-9)
         df['trend_slope'] = (df['ema_21'] - df['ema_21'].shift(5)) / df['close']
 
-        df['future_ret'] = (df['close'].shift(-3) - df['close']) / df['close']
-        df['target'] = (df['future_ret'] > 0.004).astype(int)
+        # 16 Connected System Inputs
+        df['htf_12tf_ratio'] = htf_bull_ratio
+        df['sentiment_norm'] = macro_nums["sentiment"] / 100.0
+        df['eth_btc_bull'] = macro_nums["eth_btc_bull"]
+        df['btc_dom_norm'] = macro_nums["btc_dom"] / 100.0
+        df['usdt_dom_norm'] = macro_nums["usdt_dom"] / 100.0
+        df['news_bull_score'] = macro_nums["news_bull_score"]
+        df['strat_density'] = strat_weight
+        df['strat_rule_strength'] = strat_keywords_score
+        df['self_win_rate'] = win_rate_norm
+        df['gainer_momentum'] = gain_pct / 100.0
+
+        # ML Targets:
+        # 1) Direction Target (BUY=1, SELL=-1, HOLD=0)
+        df['future_ret'] = (df['close'].shift(-6) - df['close']) / df['close']
+        df['target_dir'] = 0
+        df.loc[df['future_ret'] > 0.006, 'target_dir'] = 1
+        df.loc[df['future_ret'] < -0.006, 'target_dir'] = -1
+
+        # 2) ML Learned Entry Offset (% dip for BUY, % bounce for SELL)
+        df['next_low_pct'] = (df['low'].shift(-1) - df['close']) / df['close']
+        df['next_high_pct'] = (df['high'].shift(-1) - df['close']) / df['close']
+
+        # 3) ML Learned Max Upside & Max Downside over next 6 candles
+        df['fut_max_up'] = (df['high'].rolling(6).max().shift(-6) - df['close']) / df['close']
+        df['fut_max_dn'] = (df['close'] - df['low'].rolling(6).min().shift(-6)) / df['close']
 
         df_clean = df.dropna().copy()
-        if len(df_clean) < 80:
+        if len(df_clean) < 100:
             return None
 
-        features = ['rsi', 'vol_ratio', 'ema_diff', 'zone_pos', 'trend_slope']
-        X = df_clean[features].iloc[:-3]
-        y = df_clean['target'].iloc[:-3]
+        features = [
+            'rsi', 'vol_ratio', 'ema_diff', 'candle_body', 'zone_pos', 'trend_slope',
+            'htf_12tf_ratio', 'sentiment_norm', 'eth_btc_bull', 'btc_dom_norm',
+            'usdt_dom_norm', 'news_bull_score', 'strat_density', 'strat_rule_strength',
+            'self_win_rate', 'gainer_momentum'
+        ]
+        X = df_clean[features].iloc[:-6]
+        latest_X = df[features].iloc[[-1]]
 
-        model = RandomForestClassifier(n_estimators=35, max_depth=5, random_state=42)
-        model.fit(X, y)
+        # MODEL 1: Direction Decision ML
+        clf_dir = RandomForestClassifier(n_estimators=75, max_depth=8, random_state=42)
+        clf_dir.fit(X, df_clean['target_dir'].iloc[:-6])
+        probs = clf_dir.predict_proba(latest_X)[0]
+        prob_map = dict(zip(list(clf_dir.classes_), probs))
 
-        prob_up = model.predict_proba(df[features].iloc[[-1]])[0][1] * 100
+        prob_buy = prob_map.get(1, 0.0) * 100
+        prob_sell = prob_map.get(-1, 0.0) * 100
+        prob_hold = prob_map.get(0, 0.0) * 100
+
+        if prob_hold >= prob_buy and prob_hold >= prob_sell:
+            return None
+
+        # MODEL 2: Exact Entry Price ML Regressor
+        reg_low = RandomForestRegressor(n_estimators=45, max_depth=6, random_state=42).fit(X, df_clean['next_low_pct'].iloc[:-6])
+        reg_high = RandomForestRegressor(n_estimators=45, max_depth=6, random_state=42).fit(X, df_clean['next_high_pct'].iloc[:-6])
+
+        # MODEL 3: Target & Stop-Loss ML Regressor
+        reg_up = RandomForestRegressor(n_estimators=45, max_depth=6, random_state=42).fit(X, df_clean['fut_max_up'].iloc[:-6])
+        reg_dn = RandomForestRegressor(n_estimators=45, max_depth=6, random_state=42).fit(X, df_clean['fut_max_dn'].iloc[:-6])
+
+        pred_dip_pct = float(reg_low.predict(latest_X)[0])
+        pred_spike_pct = float(reg_high.predict(latest_X)[0])
+        pred_up_move = max(0.008, float(reg_up.predict(latest_X)[0]))
+        pred_dn_move = max(0.008, float(reg_dn.predict(latest_X)[0]))
+
         curr = df.iloc[-1]
         prev = df.iloc[-2]
         price = curr['close']
-        atr = curr['atr']
+        z_pos = curr['zone_pos']
 
         recent_30 = df.tail(30).reset_index(drop=True)
         chart_candles = [
@@ -328,10 +521,9 @@ def analyze_stage1_ml(coin_tuple):
         ]
         support_lvl = round(float(recent_30['low'].min()), 6)
         resistance_lvl = round(float(recent_30['high'].max()), 6)
-        sweep_idx = int(recent_30['low'].idxmin()) if prob_up >= 50 else int(recent_30['high'].idxmax())
-        sweep_price = support_lvl if prob_up >= 50 else resistance_lvl
+        sweep_idx = int(recent_30['low'].idxmin()) if prob_buy >= prob_sell else int(recent_30['high'].idxmax())
 
-        if prob_up >= 50:
+        if prob_buy >= prob_sell:
             t_idx1 = int(recent_30['low'].iloc[:15].idxmin())
             t_val1 = round(float(recent_30['low'].iloc[t_idx1]), 6)
             t_idx2 = int(recent_30['low'].iloc[15:].idxmin())
@@ -342,58 +534,45 @@ def analyze_stage1_ml(coin_tuple):
             t_idx2 = int(recent_30['high'].iloc[15:].idxmax())
             t_val2 = round(float(recent_30['high'].iloc[t_idx2]), 6)
 
-        marking_details = [
-            f"🚀 Futures 24h Top Gainer: +{gain_pct}% upar chal raha hai.",
-            f"🟩 DEMAND OB (${support_lvl}): Pichhli 30 candles ka sabse mazboot buying zone jahan se price bounce hua.",
-            f"🟥 SUPPLY OB (${resistance_lvl}): Upar ka selling zone jahan sellers active hain.",
-            f"⭕ SWEEP (${sweep_price}) & Trendline: ${t_val1} se ${t_val2} ko jod kar liquidity sweep aur trend mark kiya."
-        ]
-
-        applied_strategies = [f"24h Gainer (+{gain_pct}%)"]
-        if curr['ema_9'] > curr['ema_21'] > curr['ema_50']:
-            applied_strategies.append("EMA 9/21/50 Bullish Stack")
-        elif curr['ema_9'] < curr['ema_21'] < curr['ema_50']:
-            applied_strategies.append("EMA 9/21/50 Bearish Stack")
-
-        if curr['vol_ratio'] > 1.3:
-            applied_strategies.append(f"Whale Volume Spike ({round(curr['vol_ratio'], 1)}x)")
-
-        swing_low = df['low'].iloc[-15:-2].min()
-        swing_high = df['high'].iloc[-15:-2].max()
+        applied_strategies = [f"24h Gainer (+{gain_pct}%)", f"12-TF {int(htf_bull_ratio*100)}%", "3-Model Full ML Decision"]
         has_bos = False
-        if prev['low'] < swing_low and curr['close'] > swing_low:
-            applied_strategies.append("SMC Liquidity Sweep + Demand OB")
+        if prev['low'] < support_lvl * 1.003 and curr['close'] > curr['open']:
+            applied_strategies.append("SMC Liquidity Sweep")
             has_bos = True
-        if prev['high'] > swing_high and curr['close'] < swing_high:
-            applied_strategies.append("SMC Liquidity Sweep + Supply OB")
-            has_bos = True
-
-        if curr['close'] > swing_high:
-            applied_strategies.append("Bullish Break of Structure (BOS)")
-            has_bos = True
-        elif curr['close'] < swing_low:
-            applied_strategies.append("Bearish Break of Structure (BOS)")
+        elif prev['high'] > resistance_lvl * 0.997 and curr['close'] < curr['open']:
+            applied_strategies.append("SMC Supply Sweep")
             has_bos = True
 
-        if 52 <= curr['rsi'] <= 75:
-            applied_strategies.append(f"Bullish Momentum (RSI {round(curr['rsi'], 1)})")
-        elif 30 <= curr['rsi'] <= 48:
-            applied_strategies.append(f"Top Rejection Setup (RSI {round(curr['rsi'], 1)})")
+        full_tf_display = f"5m:{'UP' if prob_buy >= prob_sell else 'DOWN'} | {tf_summary_str}"
 
-        if prob_up >= 58 and curr['rsi'] > 50:
-            sl = round(price - (1.5 * atr), 5)
-            tgt = round(price + (3.2 * atr), 5)
-            profit_pct = round(((tgt - price) / price) * 100, 2)
-            risk_pct = round(((price - sl) / price) * 100, 2)
+        # ML DECIDES BUY + EXACT ENTRY + SL + TARGET
+        if prob_buy > prob_sell and prob_buy >= 42.0:
+            zone_label = "Demand Zone Bounce" if z_pos <= 0.4 else ("Breakout Momentum" if z_pos >= 0.7 else "EMA Dynamic Support")
+            applied_strategies.append(zone_label)
+            # Entry ML sets exact dip limit entry
+            clamped_dip = max(-0.008, min(0.0, pred_dip_pct))
+            exact_entry = round(price * (1.0 + clamped_dip), 6)
+            # Risk-Reward ML sets exact SL & Target
+            sl_dist = max(0.006, min(0.025, pred_dn_move * 0.75))
+            tgt_dist = max(sl_dist * 1.8, min(0.06, pred_up_move * 0.9))
+            sl = round(exact_entry * (1.0 - sl_dist), 6)
+            tgt = round(exact_entry * (1.0 + tgt_dist), 6)
+            profit_pct = round(((tgt - exact_entry) / exact_entry) * 100, 2)
+            risk_pct = round(((exact_entry - sl) / exact_entry) * 100, 2)
+            marking_details = [
+                f"👑 ML Decision ({round(prob_buy, 1)}%): Direction (BUY), Exact Entry (${exact_entry}), SL (${sl}), aur Target (${tgt}) teeno ML models ne khud calculate kiye hain.",
+                f"💰 ML Projected Profit: +{profit_pct}% (₹{int(10000 * (profit_pct / 100))} on ₹10k) | Risk: -{risk_pct}%."
+            ]
             return {
                 "exch": exch, "raw_sym": raw_sym, "symbol": f"{clean_sym} (+{gain_pct}%)",
-                "gain_pct": gain_pct,
-                "signal": "LONG (BUY)", "side": "LONG", "ml_prob": round(prob_up, 1),
-                "entry": price, "stop_loss": sl, "target": tgt, "rsi": round(curr['rsi'], 1),
+                "gain_pct": gain_pct, "entry_zone_type": zone_label, "atr": curr['atr'],
+                "signal": "LONG (BUY)", "side": "LONG", "ml_prob": round(prob_buy, 1),
+                "entry": exact_entry, "stop_loss": sl, "target": tgt, "rsi": round(curr['rsi'], 1),
                 "profit_pct": profit_pct, "risk_pct": risk_pct,
                 "profit_10k": round(10000 * (profit_pct / 100), 0),
                 "risk_10k": round(10000 * (risk_pct / 100), 0),
                 "strategies_used": applied_strategies,
+                "tf_summary": full_tf_display,
                 "chart_candles": chart_candles,
                 "support": support_lvl,
                 "resistance": resistance_lvl,
@@ -402,20 +581,33 @@ def analyze_stage1_ml(coin_tuple):
                 "has_bos": has_bos,
                 "marking_details": marking_details
             }
-        elif prob_up <= 40 and curr['rsi'] < 50:
-            sl = round(price + (1.5 * atr), 5)
-            tgt = round(price - (3.2 * atr), 5)
-            profit_pct = round(((price - tgt) / price) * 100, 2)
-            risk_pct = round(((sl - price) / price) * 100, 2)
+
+        # ML DECIDES SELL + EXACT ENTRY + SL + TARGET
+        elif prob_sell > prob_buy and prob_sell >= 42.0:
+            zone_label = "Supply Top Rejection" if z_pos >= 0.6 else "Bearish Breakdown"
+            applied_strategies.append(zone_label)
+            clamped_spike = max(0.0, min(0.008, pred_spike_pct))
+            exact_entry = round(price * (1.0 + clamped_spike), 6)
+            sl_dist = max(0.006, min(0.025, pred_up_move * 0.75))
+            tgt_dist = max(sl_dist * 1.8, min(0.06, pred_dn_move * 0.9))
+            sl = round(exact_entry * (1.0 + sl_dist), 6)
+            tgt = round(exact_entry * (1.0 - tgt_dist), 6)
+            profit_pct = round(((exact_entry - tgt) / exact_entry) * 100, 2)
+            risk_pct = round(((sl - exact_entry) / exact_entry) * 100, 2)
+            marking_details = [
+                f"👑 ML Decision ({round(prob_sell, 1)}%): Direction (SELL), Exact Entry (${exact_entry}), SL (${sl}), aur Target (${tgt}) teeno ML models ne khud calculate kiye hain.",
+                f"💰 ML Projected Profit: +{profit_pct}% (₹{int(10000 * (profit_pct / 100))} on ₹10k) | Risk: -{risk_pct}%."
+            ]
             return {
                 "exch": exch, "raw_sym": raw_sym, "symbol": f"{clean_sym} (+{gain_pct}%)",
-                "gain_pct": gain_pct,
-                "signal": "SHORT (SELL)", "side": "SHORT", "ml_prob": round(100 - prob_up, 1),
-                "entry": price, "stop_loss": sl, "target": tgt, "rsi": round(curr['rsi'], 1),
+                "gain_pct": gain_pct, "entry_zone_type": zone_label, "atr": curr['atr'],
+                "signal": "SHORT (SELL)", "side": "SHORT", "ml_prob": round(prob_sell, 1),
+                "entry": exact_entry, "stop_loss": sl, "target": tgt, "rsi": round(curr['rsi'], 1),
                 "profit_pct": profit_pct, "risk_pct": risk_pct,
                 "profit_10k": round(10000 * (profit_pct / 100), 0),
                 "risk_10k": round(10000 * (risk_pct / 100), 0),
                 "strategies_used": applied_strategies,
+                "tf_summary": full_tf_display,
                 "chart_candles": chart_candles,
                 "support": support_lvl,
                 "resistance": resistance_lvl,
@@ -428,76 +620,41 @@ def analyze_stage1_ml(coin_tuple):
         return None
     return None
 
-def deep_12_timeframes_xray(item):
-    exch = item["exch"]
-    raw_sym = item["raw_sym"]
-    price = item["entry"]
-    tf_report = []
-
-    try:
-        short_tfs = [("5m", "5m"), ("1H", "1h"), ("4H", "4h"), ("6H", "6h"), ("12H", "12h")]
-        for okx_tf, gate_tf in short_tfs:
-            try:
-                if exch == "okx":
-                    u = "".join(["https://", "www.", "okx.com", f"/api/v5/market/candles?instId={raw_sym}&bar={okx_tf}&limit=25"])
-                    c = requests.get(u, timeout=3).json().get("data", [])
-                    closes = [float(x[4]) for x in reversed(c)]
-                else:
-                    u = "".join(["https://", "api.", "gateio.ws", f"/api/v4/futures/usdt/candlesticks?contract={raw_sym}&interval={gate_tf}&limit=25"])
-                    c = requests.get(u, timeout=3).json()
-                    closes = [float(x['c']) for x in c]
-                if len(closes) >= 15:
-                    ema = sum(closes[-14:]) / 14
-                    tf_report.append(f"{okx_tf}:{'UP' if price > ema else 'DOWN'}")
-            except Exception:
-                pass
-
-        insert_idx = min(1, len(tf_report))
-        tf_report.insert(insert_idx, f"15m:{'UP' if item['side'] == 'LONG' else 'DOWN'}")
-
-        if exch == "okx":
-            u_1d = "".join(["https://", "www.", "okx.com", f"/api/v5/market/candles?instId={raw_sym}&bar=1D&limit=365"])
-            c1d = requests.get(u_1d, timeout=4).json().get("data", [])
-            d_closes = [float(x[4]) for x in reversed(c1d)]
-        else:
-            u_1d = "".join(["https://", "api.", "gateio.ws", f"/api/v4/futures/usdt/candlesticks?contract={raw_sym}&interval=1d&limit=365"])
-            c1d = requests.get(u_1d, timeout=4).json()
-            d_closes = [float(x['c']) for x in c1d]
-
-        if len(d_closes) >= 7:
-            tf_report.append(f"1D:{'UP' if price > d_closes[-2] else 'DOWN'}")
-            tf_report.append(f"1W:{'UP' if price > d_closes[-7] else 'DOWN'}")
-        if len(d_closes) >= 30:
-            tf_report.append(f"1M:{'UP' if price > d_closes[-30] else 'DOWN'}")
-        if len(d_closes) >= 60:
-            tf_report.append(f"2M:{'UP' if price > d_closes[-60] else 'DOWN'}")
-        if len(d_closes) >= 90:
-            tf_report.append(f"3M:{'UP' if price > d_closes[-90] else 'DOWN'}")
-        if len(d_closes) >= 200:
-            tf_report.append(f"1Y:{'UP' if price > d_closes[0] else 'DOWN'}")
-    except Exception:
-        pass
-
-    return " | ".join(tf_report) if tf_report else "15m ML Confirmed"
-
 def run_full_market_scan():
     global LATEST_SCAN_CACHE, ROBOT_STATS, IS_SCANNING
     if IS_SCANNING:
         return LATEST_SCAN_CACHE
     IS_SCANNING = True
     try:
+        evaluate_past_trades_self_learning()
         coins = fetch_coinswitch_gainers()
         if not coins:
             return LATEST_SCAN_CACHE
         usd_inr = get_usd_to_inr()
-        macro_charts_and_news = read_all_crypto_macro_charts_and_news()
+        macro_charts_and_news, macro_nums = read_all_crypto_macro_charts_and_news()
         now_dt = datetime.now(IST)
-        now_ist = now_dt.strftime("%I:%M %p IST")
-        exit_window = f"{(now_dt + timedelta(minutes=45)).strftime('%I:%M %p')} – {(now_dt + timedelta(minutes=120)).strftime('%I:%M %p IST')}"
+        mins_to_next = 5 - (now_dt.minute % 5)
+        next_candle_dt = (now_dt + timedelta(minutes=mins_to_next)).replace(second=0, microsecond=0)
+        entry_candle_str = next_candle_dt.strftime("%I:%M %p IST")
+        exit_window = f"{(next_candle_dt + timedelta(minutes=25)).strftime('%I:%M %p')} – {(next_candle_dt + timedelta(minutes=60)).strftime('%I:%M %p IST')}"
+
+        total_strats_count = len(LEARNED_STRATEGIES)
+        strat_weight = min(1.0, total_strats_count / 100.0)
+        all_learned_knowledge = "\n".join([f"- {s}" for s in LEARNED_STRATEGIES])
+        smc_hits = sum(1 for k in ["liquidity", "order block", "bos", "retest", "breakout", "support"] if k in all_learned_knowledge.lower())
+        strat_keywords_score = round(smc_hits / 6.0, 2)
+
+        wins = ROBOT_STATS.get("wins", 0)
+        losses = ROBOT_STATS.get("losses", 0)
+        win_rate_norm = (wins / (wins + losses)) if (wins + losses) > 0 else 0.65
 
         ml_candidates = []
         with ThreadPoolExecutor(max_workers=20) as executor:
-            tasks = {executor.submit(analyze_stage1_ml, c): c for c in coins}
+            tasks = {
+                executor.submit(
+                    analyze_full_ml_decision, c, macro_nums, strat_weight, win_rate_norm, strat_keywords_score
+                ): c for c in coins
+            }
             for future in as_completed(tasks):
                 res = future.result()
                 if res:
@@ -505,54 +662,46 @@ def run_full_market_scan():
 
         bull_count = sum(1 for x in ml_candidates if x['side'] == 'LONG')
         bear_count = sum(1 for x in ml_candidates if x['side'] == 'SHORT')
-        market_breadth = f"Top Gainers Breadth: {bull_count} Bullish vs {bear_count} Bearish"
+        market_breadth = f"3-Model ML Breadth: {bull_count} BUY vs {bear_count} SELL"
 
-        ml_candidates.sort(key=lambda x: (x['gain_pct'], x['ml_prob']), reverse=True)
+        ml_candidates.sort(key=lambda x: x['ml_prob'], reverse=True)
         top_picks = ml_candidates[:5]
 
         charts_this_scan = len(coins) * 12
-        candles_this_scan = len(coins) * 180 + (len(top_picks) * 490)
+        candles_this_scan = len(coins) * 450
         ROBOT_STATS["historical_charts_read"] = ROBOT_STATS.get("historical_charts_read", 0) + charts_this_scan
         ROBOT_STATS["historical_candles_read"] = ROBOT_STATS.get("historical_candles_read", 0) + candles_this_scan
         ROBOT_STATS["videos_watched"] = max(ROBOT_STATS.get("videos_watched", 0), len(QUEUE_DATA.get("done", [])))
         gh_write_json(STATS_FILE, ROBOT_STATS, "Updated historical charts & candles counter")
 
-        # SABHI Saved Strategies ko dynamically padh kar AI ko dena!
-        total_strats_count = len(LEARNED_STRATEGIES)
-        all_learned_knowledge = "\n".join([f"- {s}" for s in LEARNED_STRATEGIES])
-        experience_summary = f"Videos Watched: {ROBOT_STATS['videos_watched']} | Total Saved Strategies Used: {total_strats_count} | Historical Charts Read: {ROBOT_STATS['historical_charts_read']}"
+        lessons_text = "\n".join(PAST_LESSONS[-10:]) if PAST_LESSONS else "Self-learning active."
+        experience_summary = f"Videos: {ROBOT_STATS['videos_watched']} | Strategies: {total_strats_count} | Wins: {wins}, Losses: {losses}"
 
         for item in top_picks:
-            all_tf_summary = deep_12_timeframes_xray(item)
-            item["tf_summary"] = all_tf_summary
-            item["entry_time"] = now_ist
+            item["entry_time"] = f"{entry_candle_str} (00:00 Exact Close)"
             item["exit_time"] = exit_window
             item["entry_inr"] = round(item["entry"] * usd_inr, 2)
             item["sl_inr"] = round(item["stop_loss"] * usd_inr, 2)
             item["tgt_inr"] = round(item["target"] * usd_inr, 2)
 
-            strats_text = ", ".join(item["strategies_used"])
-            item["ai_reasoning"] = f"• Kya Sochkar Decision Liya: All {total_strats_count} saved strategies & chart setup ({strats_text}) ke hisab se Expected Profit +{item['profit_pct']}% (₹{int(item['profit_10k'])} on ₹10k) hai.\n• 🎯 Mera Final Decision: {item['signal']} par entry lein (Entry: {now_ist}, Exit Window: {exit_window})."
+            # Pure ML Decision Summary
+            item["ai_reasoning"] = f"• ML Ne Sabko Jod Kar Kya Decision Liya: 3 ML models ne 5m-1Y charts, {total_strats_count} YouTube strategies, dominance aur news ko jod kar {item['signal']} | Entry $${item['entry']} | SL $${item['stop_loss']} | Target $${item['target']} khud decide kiya hai.\n• 🎯 ML Ka Aakhiri Faisla: {item['signal']} at $${item['entry']} (Expected Profit: +{item['profit_pct']}% / ₹{int(item['profit_10k'])} on ₹10k)."
 
             if ai_client:
                 try:
                     prompt = f"""
-                    You are an expert Pro Crypto Trader speaking directly to the user in Hinglish about a Futures Top Gainer coin.
-                    Combine ALL your accumulated dynamic knowledge ({total_strats_count} strategies):
-                    1. Lifetime Experience: {experience_summary}
-                    2. ALL {total_strats_count} Learned YouTube Video Rules:
-                    {all_learned_knowledge}
-                    3. Top Gainers Breadth (5m-1Y): {market_breadth}
-                    4. Live Breaking News & Macro Charts: {macro_charts_and_news}
-                    5. Live Coin Setup: {item['symbol']} | Signal: {item['signal']} | Entry: ${item['entry']} (₹{item['entry_inr']}) | SL: ${item['stop_loss']} (₹{item['sl_inr']}) | Target: ${item['target']} (₹{item['tgt_inr']}) | Expected Profit: +{item['profit_pct']}% (₹{int(item['profit_10k'])} on ₹10,000 trade) | ML Win: {item['ml_prob']}%
-                    6. Entry Time: {now_ist} | Expected Exit Window: {exit_window}
-                    7. Marked Chart Levels: Demand/Support={item['support']}, Supply/Resistance={item['resistance']} | Strategies: {strats_text}
-                    8. All 12 Timeframes (5m to 1Y): {all_tf_summary}
+                    You are translating the Master ML Model's autonomous decision into simple Hinglish for the user.
+                    Do NOT override the ML model—the ML models ALREADY decided the Signal ({item['signal']}), Exact Entry ($${item['entry']}), Stop-Loss ($${item['stop_loss']}), and Target ($${item['target']}).
+                    1. Experience: {experience_summary} | Lessons: {lessons_text}
+                    2. ALL {total_strats_count} Strategies:\n{all_learned_knowledge}
+                    3. Breadth & Macro: {market_breadth} | {macro_charts_and_news}
+                    4. ML Decided Setup: {item['symbol']} | {item['entry_zone_type']} | Signal: {item['signal']} | ML Entry: ${item['entry']} (₹{item['entry_inr']}) | ML SL: ${item['stop_loss']} (₹{item['sl_inr']}) | ML Target: ${item['target']} (₹{item['tgt_inr']}) | Profit: +{item['profit_pct']}% (₹{int(item['profit_10k'])} on ₹10k)
+                    5. All 12 Timeframes: {item['tf_summary']}
 
-                    Write your thought process and clear personal verdict in this EXACT 3-line Hinglish format:
-                    • Kya Sochkar Decision Liya: (explain clearly what live candles/order block/sweep you saw on this Top Gainer coin, how ALL {total_strats_count} saved YouTube rules & past charts matched, and what 5m-1Y timeframes & news say)
-                    • Profit & Time Plan: (mention +{item['profit_pct']}% expected profit [₹{int(item['profit_10k'])} on ₹10k], Entry Time {now_ist}, and Exit {exit_window})
-                    • 🎯 Mera Final Decision: (give a bold, clear verdict like "✅ TRADE LENA HAI: ABHI BUY KAREIN" or "✅ TRADE LENA HAI: ABHI SELL KAREIN" or "⏳ ABHI TRADE NAHI LENA HAI: PULLBACK KA WAIT KAREIN" with 1-line reason)
+                    Write in this EXACT 3-line Hinglish format explaining the ML's decision:
+                    • ML Ne Sabko Jod Kar Kyun Ye Decision Liya: (explain why ML chose {item['signal']} at Entry $${item['entry']} using 5m-1Y charts, {total_strats_count} YouTube strategies, dominance & news)
+                    • ML Profit & Time Plan: (mention +{item['profit_pct']}% profit [₹{int(item['profit_10k'])} on ₹10k], ML Entry $${item['entry']} at {entry_candle_str}, and Exit {exit_window})
+                    • 🎯 ML Ka Aakhiri Faisla: (bold verdict: "✅ ML DECISION: $${item['entry']} PAR {item['signal']} LEIN (TGT: $${item['target']}, SL: $${item['stop_loss']})")
                     """
                     resp = ai_client.models.generate_content(model=ACTIVE_MODEL, contents=prompt)
                     item["ai_reasoning"] = resp.text.strip()
@@ -565,32 +714,113 @@ def run_full_market_scan():
             "videos_watched": ROBOT_STATS["videos_watched"],
             "historical_charts": ROBOT_STATS["historical_charts_read"],
             "historical_candles": ROBOT_STATS["historical_candles_read"],
-            "updated_at": now_ist,
+            "updated_at": now_dt.strftime("%I:%M:%S %p IST"),
             "signals": top_picks
         }
-        gh_write_json(TRADES_FILE, LATEST_SCAN_CACHE, "24/7 Dynamic Futures Top Gainers Scan")
+        gh_write_json(TRADES_FILE, LATEST_SCAN_CACHE, "24/7 3-Model Full ML Decision Scan")
     finally:
         IS_SCANNING = False
     return LATEST_SCAN_CACHE
 
-def worker_charts_and_news_24x7():
-    time.sleep(12)
+def _read_live_5m_candle_for_ml(s):
+    try:
+        exch = s.get("exch")
+        raw_sym = s.get("raw_sym")
+        if exch == "okx":
+            u = "".join(["https://", "www.", "okx.com", f"/api/v5/market/candles?instId={raw_sym}&bar=5m&limit=1"])
+            c = requests.get(u, timeout=0.45).json().get("data", [])
+            if not c:
+                return s
+            o, h, l, cl = float(c[0][1]), float(c[0][2]), float(c[0][3]), float(c[0][4])
+        else:
+            u = "".join(["https://", "api.", "gateio.ws", f"/api/v4/futures/usdt/candlesticks?contract={raw_sym}&interval=5m&limit=1"])
+            c = requests.get(u, timeout=0.45).json()
+            if not isinstance(c, list) or not c:
+                return s
+            o, h, l, cl = float(c[0]["o"]), float(c[0]["h"]), float(c[0]["l"]), float(c[0]["c"])
+
+        s_copy = dict(s)
+        candles = list(s_copy.get("chart_candles", []))
+        if candles:
+            last_c = dict(candles[-1])
+            last_c["o"], last_c["h"], last_c["l"], last_c["c"] = round(o, 6), round(h, 6), round(l, 6), round(cl, 6)
+            candles[-1] = last_c
+            s_copy["chart_candles"] = candles
+        return s_copy
+    except Exception:
+        return s
+
+def execute_ml_01s_live_close_check():
+    global ML_SNIPER_STATE
+    t0 = time.time()
+    signals = LATEST_SCAN_CACHE.get("signals", [])
+    if not signals:
+        ML_SNIPER_STATE["verified_signals"] = []
+        ML_SNIPER_STATE["verified_at"] = f"{datetime.now(IST).strftime('%I:%M:%S %p IST')} (0ms ML Decision)"
+        return
+
+    verified_final = []
+    with ThreadPoolExecutor(max_workers=len(signals)) as ex:
+        futures = [ex.submit(_read_live_5m_candle_for_ml, s) for s in signals]
+        for f in as_completed(futures):
+            res = f.result()
+            if res:
+                verified_final.append(res)
+
+    elapsed_ms = round((time.time() - t0) * 1000)
+    ML_SNIPER_STATE["verified_signals"] = verified_final
+    ML_SNIPER_STATE["verified_at"] = f"{datetime.now(IST).strftime('%I:%M:%S %p IST')} ({elapsed_ms}ms Full ML Decision)"
+
+def worker_ml_master_clock_100ms():
+    global ML_SNIPER_STATE
+    time.sleep(5)
+    pre_scan_candle_id = ""
+    verified_candle_id = ""
+
     while True:
         try:
-            run_full_market_scan()
+            now_dt = datetime.now(IST)
+            mins = now_dt.minute
+            secs = now_dt.second
+            ms = now_dt.microsecond // 1000
+
+            rem_mins = 4 - (mins % 5)
+            rem_secs = 59 - secs
+            total_rem_ms = (rem_mins * 60 + rem_secs) * 1000 + (1000 - ms)
+            elapsed_sec = (mins % 5) * 60 + secs
+            candle_bucket = f"{now_dt.hour}:{mins // 5}"
+
+            if total_rem_ms <= 24000 and total_rem_ms > 20000 and pre_scan_candle_id != candle_bucket:
+                pre_scan_candle_id = candle_bucket
+                if not IS_SCANNING:
+                    threading.Thread(target=run_full_market_scan, daemon=True).start()
+
+            if total_rem_ms <= 500 and verified_candle_id != candle_bucket:
+                verified_candle_id = candle_bucket
+                execute_ml_01s_live_close_check()
+
+            if elapsed_sec <= 14:
+                if ML_SNIPER_STATE["locked"] and not ML_SNIPER_STATE["verified_signals"]:
+                    execute_ml_01s_live_close_check()
+                ML_SNIPER_STATE["locked"] = False
+                ML_SNIPER_STATE["status_msg"] = "👑 ML DECISION UNLOCKED (00:00) — Direction, Entry, SL & Target by ML!"
+            else:
+                ML_SNIPER_STATE["locked"] = True
+                ML_SNIPER_STATE["status_msg"] = f"👑 Master ML (3 Models Active) — {rem_mins:02d}:{rem_secs:02d} baad 00:00 par ML khud decision unlock karega!"
+
         except Exception:
             pass
-        time.sleep(600)
+        time.sleep(0.1)
 
 threading.Thread(target=worker_youtube_24x7, daemon=True).start()
-threading.Thread(target=worker_charts_and_news_24x7, daemon=True).start()
+threading.Thread(target=worker_ml_master_clock_100ms, daemon=True).start()
 
 @app.get("/", response_class=HTMLResponse)
 def serve_app():
     if os.path.exists("index.html"):
         with open("index.html", "r", encoding="utf-8") as f:
             return f.read()
-    return "<h3>100% Dynamic CoinSwitch Gainers Pro-Chart AI Robot is Live!</h3>"
+    return "<h3>100% ML-Decision Master AI Trading Robot is Live!</h3>"
 
 @app.get("/api/auto-status")
 def get_auto_status():
@@ -646,11 +876,17 @@ def start_channel_learning(data: ChannelInput):
 
 @app.get("/api/signals")
 def get_live_signals():
-    if LATEST_SCAN_CACHE.get("signals"):
-        LATEST_SCAN_CACHE["learned_total"] = len(LEARNED_STRATEGIES)
-        LATEST_SCAN_CACHE["videos_watched"] = max(ROBOT_STATS.get("videos_watched", 0), len(QUEUE_DATA.get("done", [])))
-        LATEST_SCAN_CACHE["historical_charts"] = ROBOT_STATS.get("historical_charts_read", 0)
-        if not IS_SCANNING:
-            threading.Thread(target=run_full_market_scan, daemon=True).start()
-        return LATEST_SCAN_CACHE
-    return run_full_market_scan()
+    if not LATEST_SCAN_CACHE.get("signals") and not IS_SCANNING:
+        threading.Thread(target=run_full_market_scan, daemon=True).start()
+
+    is_locked = ML_SNIPER_STATE.get("locked", True)
+    return {
+        "locked": is_locked,
+        "status_msg": ML_SNIPER_STATE.get("status_msg", ""),
+        "total_scanned": LATEST_SCAN_CACHE.get("total_scanned", 0),
+        "learned_total": len(LEARNED_STRATEGIES),
+        "videos_watched": max(ROBOT_STATS.get("videos_watched", 0), len(QUEUE_DATA.get("done", []))),
+        "historical_charts": ROBOT_STATS.get("historical_charts_read", 0),
+        "updated_at": ML_SNIPER_STATE.get("verified_at") or LATEST_SCAN_CACHE.get("updated_at", ""),
+        "signals": [] if is_locked else ML_SNIPER_STATE.get("verified_signals", [])
+    }
