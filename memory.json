@@ -1,5 +1,4 @@
 [
-  "Entry: Re-test of breakout range candle. SL: Recent High/Low. Target: Previous Swing Low/High.",
   "1. **Entry:** Re-test of breakout candle.\n2. **SL:** Recent high/low.\n3. **Target:** Previous swing high/low.",
   "**Rule:** 9/20 EMA ke upar price pullback de aur support le, tab Long trade karein. SL: Last swing low. Target: Next resistance.",
   "Market maker volume par enter karein, stop-loss range ke pass, aur target next resistance level par set karein.",
@@ -78,5 +77,6 @@
   "Breakout ke baad retest par volume aur confirmation candle dekh kar entry karein. SL candle ke low par, target next resistance tak.",
   "Ichimoku Strategy (Buy):\n1. Price > Lagging Indicator \n2. Blue Line crosses above Red Line\n3. Green Cloud \nEntry: Blue line crosses above red line. \nSL: Recent Swing Low.",
   "Rule: Altcoin long na karein jab Bitcoin dominance badh raha ho. Dominance breakdown ke baad hi altcoin trade karein.",
-  "BTC Dominance <55% hone par Altcoins accumulate karein. SL & Target trend ke hisaab se set karein."
+  "BTC Dominance <55% hone par Altcoins accumulate karein. SL & Target trend ke hisaab se set karein.",
+  "**Trading Rule:**\n\n**Jab Bitcoin Dominance Peak par ho, tab altcoins buy karo (Entry).**"
 ]
