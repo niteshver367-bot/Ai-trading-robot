@@ -2,35 +2,35 @@
   "total_scanned": 144,
   "learned_total": 89,
   "videos_watched": 164,
-  "historical_charts": 208668,
-  "historical_candles": 4114980,
-  "updated_at": "09:32:03 AM IST",
+  "historical_charts": 208812,
+  "historical_candles": 4120380,
+  "updated_at": "09:33:59 AM IST",
   "signals": [
     {
       "exch": "okx",
       "raw_sym": "OL-USDT-SWAP",
-      "symbol": "OL/USDT (+18.59%)",
-      "gain_pct": 18.59,
+      "symbol": "OL/USDT (+18.61%)",
+      "gain_pct": 18.61,
       "entry_zone_type": "Demand Zone Bounce",
-      "atr": 5.914394071111502e-05,
+      "atr": 6.27153692825436e-05,
       "ml_exit_minutes": 35,
-      "ml_votes": 21,
+      "ml_votes": 22,
       "signal": "LONG (BUY)",
       "side": "LONG",
-      "ml_prob": 91.7,
-      "live_price": 0.002173,
-      "entry": 0.00211,
-      "stop_loss": 0.002028,
-      "target": 0.002229,
-      "rsi": 25.5,
-      "profit_pct": 5.64,
+      "ml_prob": 91.9,
+      "live_price": 0.002169,
+      "entry": 0.002106,
+      "stop_loss": 0.002024,
+      "target": 0.002225,
+      "rsi": 25.2,
+      "profit_pct": 5.65,
       "risk_pct": 3.89,
-      "profit_10k": 564.0,
+      "profit_10k": 565.0,
       "risk_10k": 389.0,
       "strategies_used": [
-        "\u26a1 21/25 ML Linked",
+        "\u26a1 22/25 ML Linked",
         "12-TF 45%",
-        "24h Gainer (+18.59%)",
+        "24h Gainer (+18.61%)",
         "Demand Zone Bounce"
       ],
       "tf_summary": "5m:UP | 15m:DOWN | 1H:DOWN | 4H:UP | 6H:UP | 12H:UP | 1D:UP | 1W:UP | 1M:DOWN | 2M:DOWN | 3M:DOWN | 1Y:DOWN",
@@ -241,9 +241,9 @@
         {
           "o": 0.002187,
           "h": 0.002191,
-          "l": 0.002169,
-          "c": 0.002173,
-          "e": 0.002328
+          "l": 0.002119,
+          "c": 0.002169,
+          "e": 0.002327
         }
       ],
       "support": 0.002109,
@@ -257,44 +257,44 @@
       },
       "has_bos": false,
       "marking_details": [
-        "\u26a1 25-Linked ML Consensus (21/25 ML Agreed \u2022 91.7%): Exact BUY Entry $$0.00211.",
-        "\ud83c\udfc1 ML Profit Exit ($$0.002229): +5.64% (\u20b9564 on \u20b910k) (~35 min mein).",
-        "\ud83d\udee1\ufe0f ML Stop-Loss ($$0.002028): Risk -3.89%."
+        "\u26a1 25-Linked ML Consensus (22/25 ML Agreed \u2022 91.9%): Exact BUY Entry $$0.002106.",
+        "\ud83c\udfc1 ML Profit Exit ($$0.002225): +5.65% (\u20b9565 on \u20b910k) (~35 min mein).",
+        "\ud83d\udee1\ufe0f ML Stop-Loss ($$0.002024): Risk -3.89%."
       ],
       "usd_inr": 92.67,
-      "entry_time": "09:32 AM IST (Now)",
-      "exit_time": "10:07 AM IST (+35m)",
+      "entry_time": "09:33 AM IST (Now)",
+      "exit_time": "10:08 AM IST (+35m)",
       "entry_inr": 0.2,
       "sl_inr": 0.19,
       "tgt_inr": 0.21,
-      "ai_reasoning": "\u2022 ML Ne Kya Decision Liya: 21/25 ML models ne 5m-1Y charts aur 89 strategies padh kar Exact Entry $$0.00211 aur Exit $$0.002229 chuna hai.\n\u2022 Profit & Exact Exit Time: +5.64% profit (\u20b9564 on \u20b910k), Entry at 09:32 AM IST (Now), aur Exit Time 10:07 AM IST (+35m).\n\u2022 \ud83c\udfaf ML Ka Aakhiri Faisla: \u2705 ML DECISION: $$0.00211 PAR LONG (BUY) LEIN \u2192 $$0.002229 PAR EXIT KAREIN"
+      "ai_reasoning": "\u2022 ML Ne Kya Decision Liya: 22/25 ML models ne 5m-1Y charts aur 89 strategies padh kar Exact Entry $$0.002106 aur Exit $$0.002225 chuna hai.\n\u2022 Profit & Exact Exit Time: +5.65% profit (\u20b9565 on \u20b910k), Entry at 09:33 AM IST (Now), aur Exit Time 10:08 AM IST (+35m).\n\u2022 \ud83c\udfaf ML Ka Aakhiri Faisla: \u2705 ML DECISION: $$0.002106 PAR LONG (BUY) LEIN \u2192 $$0.002225 PAR EXIT KAREIN"
     },
     {
       "exch": "okx",
       "raw_sym": "BARD-USDT-SWAP",
-      "symbol": "BARD/USDT (+16.59%)",
-      "gain_pct": 16.59,
-      "entry_zone_type": "Breakout Momentum",
+      "symbol": "BARD/USDT (+15.68%)",
+      "gain_pct": 15.68,
+      "entry_zone_type": "EMA Dynamic Support",
       "atr": 0.0011521433355989308,
-      "ml_exit_minutes": 25,
-      "ml_votes": 21,
+      "ml_exit_minutes": 35,
+      "ml_votes": 23,
       "signal": "LONG (BUY)",
       "side": "LONG",
-      "ml_prob": 82.0,
-      "live_price": 0.09316,
-      "entry": 0.092752,
-      "stop_loss": 0.092218,
-      "target": 0.095346,
-      "rsi": 61.5,
-      "profit_pct": 2.8,
+      "ml_prob": 90.3,
+      "live_price": 0.09236,
+      "entry": 0.091924,
+      "stop_loss": 0.091395,
+      "target": 0.096055,
+      "rsi": 56.5,
+      "profit_pct": 4.49,
       "risk_pct": 0.58,
-      "profit_10k": 280.0,
+      "profit_10k": 449.0,
       "risk_10k": 58.0,
       "strategies_used": [
-        "\u26a1 21/25 ML Linked",
+        "\u26a1 23/25 ML Linked",
         "12-TF 72%",
-        "24h Gainer (+16.59%)",
-        "Breakout Momentum"
+        "24h Gainer (+15.68%)",
+        "EMA Dynamic Support"
       ],
       "tf_summary": "5m:UP | 15m:UP | 1H:UP | 4H:UP | 6H:UP | 12H:UP | 1D:UP | 1W:UP | 1M:UP | 2M:DOWN | 3M:DOWN | 1Y:DOWN",
       "chart_candles": [
@@ -505,8 +505,8 @@
           "o": 0.09223,
           "h": 0.09356,
           "l": 0.09181,
-          "c": 0.09316,
-          "e": 0.091853
+          "c": 0.09236,
+          "e": 0.09178
         }
       ],
       "support": 0.08942,
@@ -520,35 +520,35 @@
       },
       "has_bos": false,
       "marking_details": [
-        "\u26a1 25-Linked ML Consensus (21/25 ML Agreed \u2022 82.0%): Exact BUY Entry $$0.092752.",
-        "\ud83c\udfc1 ML Profit Exit ($$0.095346): +2.8% (\u20b9279 on \u20b910k) (~25 min mein).",
-        "\ud83d\udee1\ufe0f ML Stop-Loss ($$0.092218): Risk -0.58%."
+        "\u26a1 25-Linked ML Consensus (23/25 ML Agreed \u2022 90.3%): Exact BUY Entry $$0.091924.",
+        "\ud83c\udfc1 ML Profit Exit ($$0.096055): +4.49% (\u20b9449 on \u20b910k) (~35 min mein).",
+        "\ud83d\udee1\ufe0f ML Stop-Loss ($$0.091395): Risk -0.58%."
       ],
       "usd_inr": 92.67,
-      "entry_time": "09:32 AM IST (Now)",
-      "exit_time": "09:57 AM IST (+25m)",
-      "entry_inr": 8.6,
-      "sl_inr": 8.55,
-      "tgt_inr": 8.84,
-      "ai_reasoning": "\u2022 ML Ne Kya Decision Liya: 21/25 ML models ne 5m-1Y charts aur 89 strategies padh kar Exact Entry $$0.092752 aur Exit $$0.095346 chuna hai.\n\u2022 Profit & Exact Exit Time: +2.8% profit (\u20b9280 on \u20b910k), Entry at 09:32 AM IST (Now), aur Exit Time 09:57 AM IST (+25m).\n\u2022 \ud83c\udfaf ML Ka Aakhiri Faisla: \u2705 ML DECISION: $$0.092752 PAR LONG (BUY) LEIN \u2192 $$0.095346 PAR EXIT KAREIN"
+      "entry_time": "09:33 AM IST (Now)",
+      "exit_time": "10:08 AM IST (+35m)",
+      "entry_inr": 8.52,
+      "sl_inr": 8.47,
+      "tgt_inr": 8.9,
+      "ai_reasoning": "\u2022 ML Ne Kya Decision Liya: 23/25 ML models ne 5m-1Y charts aur 89 strategies padh kar Exact Entry $$0.091924 aur Exit $$0.096055 chuna hai.\n\u2022 Profit & Exact Exit Time: +4.49% profit (\u20b9449 on \u20b910k), Entry at 09:33 AM IST (Now), aur Exit Time 10:08 AM IST (+35m).\n\u2022 \ud83c\udfaf ML Ka Aakhiri Faisla: \u2705 ML DECISION: $$0.091924 PAR LONG (BUY) LEIN \u2192 $$0.096055 PAR EXIT KAREIN"
     },
     {
       "exch": "okx",
       "raw_sym": "USELESS-USDT-SWAP",
-      "symbol": "USELESS/USDT (+16.45%)",
-      "gain_pct": 16.45,
+      "symbol": "USELESS/USDT (+16.66%)",
+      "gain_pct": 16.66,
       "entry_zone_type": "Supply Top Rejection",
-      "atr": 0.0008086416268672918,
-      "ml_exit_minutes": 40,
+      "atr": 0.0008093559125815772,
+      "ml_exit_minutes": 30,
       "ml_votes": 25,
       "signal": "SHORT (SELL)",
       "side": "SHORT",
-      "ml_prob": 96.9,
-      "live_price": 0.11418,
-      "entry": 0.114377,
-      "stop_loss": 0.114835,
-      "target": 0.112529,
-      "rsi": 54.6,
+      "ml_prob": 96.6,
+      "live_price": 0.11416,
+      "entry": 0.114357,
+      "stop_loss": 0.114814,
+      "target": 0.112509,
+      "rsi": 54.5,
       "profit_pct": 1.62,
       "risk_pct": 0.4,
       "profit_10k": 162.0,
@@ -556,7 +556,7 @@
       "strategies_used": [
         "\u26a1 25/25 ML Linked",
         "12-TF 81%",
-        "24h Gainer (+16.45%)",
+        "24h Gainer (+16.66%)",
         "Supply Top Rejection"
       ],
       "tf_summary": "5m:DOWN | 15m:UP | 1H:UP | 4H:UP | 6H:UP | 12H:UP | 1D:UP | 1W:UP | 1M:UP | 2M:DOWN | 3M:DOWN | 1Y:UP",
@@ -767,9 +767,9 @@
         {
           "o": 0.11393,
           "h": 0.11435,
-          "l": 0.11384,
-          "c": 0.11418,
-          "e": 0.113725
+          "l": 0.11383,
+          "c": 0.11416,
+          "e": 0.113723
         }
       ],
       "support": 0.11225,
@@ -783,17 +783,17 @@
       },
       "has_bos": false,
       "marking_details": [
-        "\u26a1 25-Linked ML Consensus (25/25 ML Agreed \u2022 96.9%): Exact SELL Entry $$0.114377.",
-        "\ud83c\udfc1 ML Profit Exit ($$0.112529): +1.62% (\u20b9162 on \u20b910k) (~40 min mein).",
-        "\ud83d\udee1\ufe0f ML Stop-Loss ($$0.114835): Risk -0.4%."
+        "\u26a1 25-Linked ML Consensus (25/25 ML Agreed \u2022 96.6%): Exact SELL Entry $$0.114357.",
+        "\ud83c\udfc1 ML Profit Exit ($$0.112509): +1.62% (\u20b9162 on \u20b910k) (~30 min mein).",
+        "\ud83d\udee1\ufe0f ML Stop-Loss ($$0.114814): Risk -0.4%."
       ],
       "usd_inr": 92.67,
-      "entry_time": "09:32 AM IST (Now)",
-      "exit_time": "10:12 AM IST (+40m)",
+      "entry_time": "09:33 AM IST (Now)",
+      "exit_time": "10:03 AM IST (+30m)",
       "entry_inr": 10.6,
       "sl_inr": 10.64,
       "tgt_inr": 10.43,
-      "ai_reasoning": "\u2022 ML Ne Kya Decision Liya: 25/25 ML models ne 5m-1Y charts aur 89 strategies padh kar Exact Entry $$0.114377 aur Exit $$0.112529 chuna hai.\n\u2022 Profit & Exact Exit Time: +1.62% profit (\u20b9162 on \u20b910k), Entry at 09:32 AM IST (Now), aur Exit Time 10:12 AM IST (+40m).\n\u2022 \ud83c\udfaf ML Ka Aakhiri Faisla: \u2705 ML DECISION: $$0.114377 PAR SHORT (SELL) LEIN \u2192 $$0.112529 PAR EXIT KAREIN"
+      "ai_reasoning": "\u2022 ML Ne Kya Decision Liya: 25/25 ML models ne 5m-1Y charts aur 89 strategies padh kar Exact Entry $$0.114357 aur Exit $$0.112509 chuna hai.\n\u2022 Profit & Exact Exit Time: +1.62% profit (\u20b9162 on \u20b910k), Entry at 09:33 AM IST (Now), aur Exit Time 10:03 AM IST (+30m).\n\u2022 \ud83c\udfaf ML Ka Aakhiri Faisla: \u2705 ML DECISION: $$0.114357 PAR SHORT (SELL) LEIN \u2192 $$0.112509 PAR EXIT KAREIN"
     },
     {
       "exch": "gate",
@@ -801,12 +801,12 @@
       "symbol": "BIRB/USDT (+18.83%)",
       "gain_pct": 18.83,
       "entry_zone_type": "Supply Top Rejection",
-      "atr": 0.0007280239517964954,
+      "atr": 0.00073230966608221,
       "ml_exit_minutes": 15,
-      "ml_votes": 14,
+      "ml_votes": 15,
       "signal": "SHORT (SELL)",
       "side": "SHORT",
-      "ml_prob": 55.4,
+      "ml_prob": 66.3,
       "live_price": 0.08915,
       "entry": 0.089153,
       "stop_loss": 0.089935,
@@ -817,7 +817,7 @@
       "profit_10k": 208.0,
       "risk_10k": 88.0,
       "strategies_used": [
-        "\u26a1 14/25 ML Linked",
+        "\u26a1 15/25 ML Linked",
         "12-TF 90%",
         "24h Gainer (+18.83%)",
         "Supply Top Rejection"
@@ -1030,7 +1030,7 @@
         {
           "o": 0.08908,
           "h": 0.08915,
-          "l": 0.08908,
+          "l": 0.08902,
           "c": 0.08915,
           "e": 0.08834
         }
@@ -1046,43 +1046,43 @@
       },
       "has_bos": false,
       "marking_details": [
-        "\u26a1 25-Linked ML Consensus (14/25 ML Agreed \u2022 55.4%): Exact SELL Entry $$0.089153.",
+        "\u26a1 25-Linked ML Consensus (15/25 ML Agreed \u2022 66.3%): Exact SELL Entry $$0.089153.",
         "\ud83c\udfc1 ML Profit Exit ($$0.087297): +2.08% (\u20b9208 on \u20b910k) (~15 min mein).",
         "\ud83d\udee1\ufe0f ML Stop-Loss ($$0.089935): Risk -0.88%."
       ],
       "usd_inr": 92.67,
-      "entry_time": "09:32 AM IST (Now)",
-      "exit_time": "09:47 AM IST (+15m)",
+      "entry_time": "09:33 AM IST (Now)",
+      "exit_time": "09:48 AM IST (+15m)",
       "entry_inr": 8.26,
       "sl_inr": 8.33,
       "tgt_inr": 8.09,
-      "ai_reasoning": "\u2022 ML Ne Kya Decision Liya: 14/25 ML models ne 5m-1Y charts aur 89 strategies padh kar Exact Entry $$0.089153 aur Exit $$0.087297 chuna hai.\n\u2022 Profit & Exact Exit Time: +2.08% profit (\u20b9208 on \u20b910k), Entry at 09:32 AM IST (Now), aur Exit Time 09:47 AM IST (+15m).\n\u2022 \ud83c\udfaf ML Ka Aakhiri Faisla: \u2705 ML DECISION: $$0.089153 PAR SHORT (SELL) LEIN \u2192 $$0.087297 PAR EXIT KAREIN"
+      "ai_reasoning": "\u2022 ML Ne Kya Decision Liya: 15/25 ML models ne 5m-1Y charts aur 89 strategies padh kar Exact Entry $$0.089153 aur Exit $$0.087297 chuna hai.\n\u2022 Profit & Exact Exit Time: +2.08% profit (\u20b9208 on \u20b910k), Entry at 09:33 AM IST (Now), aur Exit Time 09:48 AM IST (+15m).\n\u2022 \ud83c\udfaf ML Ka Aakhiri Faisla: \u2705 ML DECISION: $$0.089153 PAR SHORT (SELL) LEIN \u2192 $$0.087297 PAR EXIT KAREIN"
     },
     {
       "exch": "okx",
       "raw_sym": "RESOLV-USDT-SWAP",
-      "symbol": "RESOLV/USDT (+30.03%)",
-      "gain_pct": 30.03,
+      "symbol": "RESOLV/USDT (+32.18%)",
+      "gain_pct": 32.18,
       "entry_zone_type": "Supply Top Rejection",
-      "atr": 0.0003628273888318271,
+      "atr": 0.00036682738883182716,
       "ml_exit_minutes": 30,
       "ml_votes": 20,
       "signal": "SHORT (SELL)",
       "side": "SHORT",
-      "ml_prob": 76.1,
-      "live_price": 0.012384,
-      "entry": 0.012419,
-      "stop_loss": 0.012492,
-      "target": 0.012238,
-      "rsi": 95.0,
-      "profit_pct": 1.46,
+      "ml_prob": 82.6,
+      "live_price": 0.012704,
+      "entry": 0.012784,
+      "stop_loss": 0.012859,
+      "target": 0.012598,
+      "rsi": 95.5,
+      "profit_pct": 1.45,
       "risk_pct": 0.59,
-      "profit_10k": 146.0,
+      "profit_10k": 145.0,
       "risk_10k": 59.0,
       "strategies_used": [
         "\u26a1 20/25 ML Linked",
         "12-TF 63%",
-        "24h Gainer (+30.03%)",
+        "24h Gainer (+32.18%)",
         "Supply Top Rejection"
       ],
       "tf_summary": "5m:DOWN | 15m:UP | 1H:UP | 4H:UP | 6H:UP | 12H:UP | 1D:UP | 1W:UP | 1M:DOWN | 2M:DOWN | 3M:DOWN | 1Y:DOWN",
@@ -1292,34 +1292,34 @@
         },
         {
           "o": 0.01225,
-          "h": 0.012829,
+          "h": 0.012885,
           "l": 0.01215,
-          "c": 0.012384,
-          "e": 0.009939
+          "c": 0.012704,
+          "e": 0.009968
         }
       ],
       "support": 0.008753,
-      "resistance": 0.012829,
+      "resistance": 0.012885,
       "sweep_idx": 29,
       "trendline": {
         "i1": 6,
         "v1": 0.009071,
         "i2": 29,
-        "v2": 0.012829
+        "v2": 0.012885
       },
       "has_bos": false,
       "marking_details": [
-        "\u26a1 25-Linked ML Consensus (20/25 ML Agreed \u2022 76.1%): Exact SELL Entry $$0.012419.",
-        "\ud83c\udfc1 ML Profit Exit ($$0.012238): +1.46% (\u20b9146 on \u20b910k) (~30 min mein).",
-        "\ud83d\udee1\ufe0f ML Stop-Loss ($$0.012492): Risk -0.59%."
+        "\u26a1 25-Linked ML Consensus (20/25 ML Agreed \u2022 82.6%): Exact SELL Entry $$0.012784.",
+        "\ud83c\udfc1 ML Profit Exit ($$0.012598): +1.45% (\u20b9145 on \u20b910k) (~30 min mein).",
+        "\ud83d\udee1\ufe0f ML Stop-Loss ($$0.012859): Risk -0.59%."
       ],
       "usd_inr": 92.67,
-      "entry_time": "09:32 AM IST (Now)",
-      "exit_time": "10:02 AM IST (+30m)",
-      "entry_inr": 1.15,
-      "sl_inr": 1.16,
-      "tgt_inr": 1.13,
-      "ai_reasoning": "\u2022 ML Ne Kya Decision Liya: 20/25 ML models ne 5m-1Y charts aur 89 strategies padh kar Exact Entry $$0.012419 aur Exit $$0.012238 chuna hai.\n\u2022 Profit & Exact Exit Time: +1.46% profit (\u20b9146 on \u20b910k), Entry at 09:32 AM IST (Now), aur Exit Time 10:02 AM IST (+30m).\n\u2022 \ud83c\udfaf ML Ka Aakhiri Faisla: \u2705 ML DECISION: $$0.012419 PAR SHORT (SELL) LEIN \u2192 $$0.012238 PAR EXIT KAREIN"
+      "entry_time": "09:33 AM IST (Now)",
+      "exit_time": "10:03 AM IST (+30m)",
+      "entry_inr": 1.18,
+      "sl_inr": 1.19,
+      "tgt_inr": 1.17,
+      "ai_reasoning": "\u2022 ML Ne Kya Decision Liya: 20/25 ML models ne 5m-1Y charts aur 89 strategies padh kar Exact Entry $$0.012784 aur Exit $$0.012598 chuna hai.\n\u2022 Profit & Exact Exit Time: +1.45% profit (\u20b9145 on \u20b910k), Entry at 09:33 AM IST (Now), aur Exit Time 10:03 AM IST (+30m).\n\u2022 \ud83c\udfaf ML Ka Aakhiri Faisla: \u2705 ML DECISION: $$0.012784 PAR SHORT (SELL) LEIN \u2192 $$0.012598 PAR EXIT KAREIN"
     }
   ]
 }
