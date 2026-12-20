@@ -1,5 +1,4 @@
 [
-  "Bucko AI se bias align hone par hi trade entry karein, trend ke sath chalein.",
   "Entry: Bullish/Bearish signal & volume confirmation. \nSL: Small position size instead of stop loss. \nTarget: 100-200 points on 15m.",
   "H4 Demand Zone mein price aane par, MSS aur FVG banne par Entry lein. Stop Loss FVG ke neeche aur Target Buy-Side Liquidity par rakhein.",
   "15m candle close hone par high/low box banayein, 5m par John Wick/Tower candle banne par entry karein, SL John Wick/Tower ke low/high par aur target opening range ka high/low hoga.",
@@ -78,5 +77,6 @@
   "[Crypto News Rule] ETH DeFi risk kam hai, hack cash-out slow hai, aur L2s quantum-proof ho rahe hain. Strong L2/ETH accumulation karo.",
   "**Entry:** Liquidity Sweep ke baad 5m CISD confirmation par.\n**SL:** Sweep level ke thoda upar/neeche.\n**Target:** 1:2 Risk-Reward ratio.",
   "Okay, here's your crisp trading rule:\n\n**Futures Trading Rule:** Use same strategy across markets (Stocks/Forex/Futures) leveraging volatility, micro & mini contracts. Manage risk properly!",
-  "15m chart, BRTI avg aur strike price ko ek screen (Midnight Terminal) pe dekho. Live data ke sath entry lo, SL/Target set karo."
+  "15m chart, BRTI avg aur strike price ko ek screen (Midnight Terminal) pe dekho. Live data ke sath entry lo, SL/Target set karo.",
+  "**Short Rule (Leveraged):**  \n- **Entry:** BTCUSD pe 100x leverage use karke 100$ short order place karo.  \n- **SL:** Resistance ke upar set karo.  \n- **Target:** Neeche support ya market drop pe book karo."
 ]
