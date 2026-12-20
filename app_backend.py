@@ -18,7 +18,7 @@ from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
 from google import genai
 from google.genai import types
 
-app = FastAPI(title="100% ML-Decision Master AI Trading Robot")
+app = FastAPI(title="100% Complete 4-Model Autonomous ML Robot")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "")
@@ -39,7 +39,7 @@ IS_SCANNING = False
 ML_SNIPER_STATE = {
     "locked": True,
     "verified_signals": [],
-    "status_msg": "👑 Master ML (Direction + Entry + SL + Target) 5m candle close monitor kar raha hai...",
+    "status_msg": "👑 100% Pure ML (Entry + Exit + Time + Live Close Guard) 5m candle monitor kar raha hai...",
     "verified_at": ""
 }
 
@@ -53,7 +53,7 @@ SEARCH_TOPICS = [
 ]
 
 DEFAULT_STRATEGIES = [
-    "Full ML Decision Rule: Direction (BUY/SELL/HOLD), Exact Entry Price, Stop-Loss, Target, aur 00:00 Live Candle Unlock—sab kuch ML khud decide karega."
+    "100% Pure ML Rule: Direction, Exact Entry Point, Exact Profit Exit Point, Stop-Loss, aur Exit Time—sab kuch ML models khud decide karenge."
 ]
 
 def gh_read_json(filename, default_val):
@@ -73,7 +73,7 @@ def gh_read_json(filename, default_val):
         pass
     return default_val
 
-def gh_write_json(filename, data_obj, commit_msg="24/7 Full-Decision ML update"):
+def gh_write_json(filename, data_obj, commit_msg="24/7 Complete Pure ML update"):
     if not GH_TOKEN:
         return
     try:
@@ -145,7 +145,7 @@ def evaluate_past_trades_self_learning():
             if s['side'] == 'LONG':
                 if max_h >= tgt:
                     ROBOT_STATS["wins"] = ROBOT_STATS.get("wins", 0) + 1
-                    PAST_LESSONS.append(f"WIN on {s['symbol']}: ML Target hit.")
+                    PAST_LESSONS.append(f"WIN on {s['symbol']}: ML Exit Target hit.")
                     s["evaluated"] = True
                     updated = True
                 elif min_l <= sl:
@@ -156,7 +156,7 @@ def evaluate_past_trades_self_learning():
             else:
                 if min_l <= tgt:
                     ROBOT_STATS["wins"] = ROBOT_STATS.get("wins", 0) + 1
-                    PAST_LESSONS.append(f"WIN on {s['symbol']}: ML Target hit.")
+                    PAST_LESSONS.append(f"WIN on {s['symbol']}: ML Exit Target hit.")
                     s["evaluated"] = True
                     updated = True
                 elif max_h >= sl:
@@ -217,7 +217,7 @@ def worker_youtube_24x7():
                     contents=types.Content(
                         parts=[
                             types.Part(file_data=types.FileData(file_uri=vid_url)),
-                            types.Part(text="Watch and listen to this crypto trading video like a human trader. Extract the exact strategy rules (Entry, Stop-Loss, Target, Chart Pattern) in 2 short bullet points in simple Hindi-English.")
+                            types.Part(text="Watch and listen to this crypto trading video like a human trader. Extract the exact strategy rules (Exact Entry, Stop-Loss, Profit Exit Target, Chart Pattern) in 2 short bullet points in simple Hindi-English.")
                         ]
                     )
                 )
@@ -396,10 +396,7 @@ def get_coin_12_timeframes_numeric(exch, raw_sym, price):
     htf_bull_ratio = (up_count / total_tfs) if total_tfs > 0 else 0.5
     return " | ".join(tf_report), round(htf_bull_ratio, 3)
 
-# 100% ML-DECISION ENGINE:
-# 1. Classifier ML decides BUY vs SELL vs HOLD
-# 2. Entry Regressor ML decides exact Limit Entry Price
-# 3. Risk-Reward Regressor ML decides exact Stop-Loss & Target Price
+# 100% PURE ML-DECIDED ENTRY, EXIT, STOP-LOSS & TIME ENGINE
 def analyze_full_ml_decision(coin_tuple, macro_nums, strat_weight, win_rate_norm, strat_keywords_score):
     exch, raw_sym, clean_sym, gain_pct = coin_tuple
     try:
@@ -435,9 +432,10 @@ def analyze_full_ml_decision(coin_tuple, macro_nums, strat_weight, win_rate_norm
         df['roll_low'] = df['low'].rolling(30).min()
         df['roll_high'] = df['high'].rolling(30).max()
         df['zone_pos'] = (df['close'] - df['roll_low']) / ((df['roll_high'] - df['roll_low']) + 1e-9)
+        df['support_dist_pct'] = (df['close'] - df['roll_low']) / df['close']
+        df['resist_dist_pct'] = (df['roll_high'] - df['close']) / df['close']
         df['trend_slope'] = (df['ema_21'] - df['ema_21'].shift(5)) / df['close']
 
-        # 16 Connected System Inputs
         df['htf_12tf_ratio'] = htf_bull_ratio
         df['sentiment_norm'] = macro_nums["sentiment"] / 100.0
         df['eth_btc_bull'] = macro_nums["eth_btc_bull"]
@@ -449,37 +447,48 @@ def analyze_full_ml_decision(coin_tuple, macro_nums, strat_weight, win_rate_norm
         df['self_win_rate'] = win_rate_norm
         df['gainer_momentum'] = gain_pct / 100.0
 
-        # ML Targets:
-        # 1) Direction Target (BUY=1, SELL=-1, HOLD=0)
-        df['future_ret'] = (df['close'].shift(-6) - df['close']) / df['close']
+        df['future_ret'] = (df['close'].shift(-8) - df['close']) / df['close']
         df['target_dir'] = 0
         df.loc[df['future_ret'] > 0.006, 'target_dir'] = 1
         df.loc[df['future_ret'] < -0.006, 'target_dir'] = -1
 
-        # 2) ML Learned Entry Offset (% dip for BUY, % bounce for SELL)
         df['next_low_pct'] = (df['low'].shift(-1) - df['close']) / df['close']
         df['next_high_pct'] = (df['high'].shift(-1) - df['close']) / df['close']
 
-        # 3) ML Learned Max Upside & Max Downside over next 6 candles
-        df['fut_max_up'] = (df['high'].rolling(6).max().shift(-6) - df['close']) / df['close']
-        df['fut_max_dn'] = (df['close'] - df['low'].rolling(6).min().shift(-6)) / df['close']
+        df['fut_max_up'] = (df['high'].rolling(8).max().shift(-8) - df['close']) / df['close']
+        df['fut_max_dn'] = (df['close'] - df['low'].rolling(8).min().shift(-8)) / df['close']
+
+        bars_to_peak = []
+        closes_arr = df['close'].values
+        highs_arr = df['high'].values
+        lows_arr = df['low'].values
+        for i in range(len(df)):
+            if i + 8 >= len(df):
+                bars_to_peak.append(4.0)
+            else:
+                up_slice = highs_arr[i+1:i+9] - closes_arr[i]
+                dn_slice = closes_arr[i] - lows_arr[i+1:i+9]
+                best_bar = int(up_slice.argmax() + 1) if up_slice.max() >= dn_slice.max() else int(dn_slice.argmax() + 1)
+                bars_to_peak.append(float(best_bar))
+        df['bars_to_exit'] = bars_to_peak
 
         df_clean = df.dropna().copy()
         if len(df_clean) < 100:
             return None
 
         features = [
-            'rsi', 'vol_ratio', 'ema_diff', 'candle_body', 'zone_pos', 'trend_slope',
+            'rsi', 'vol_ratio', 'ema_diff', 'candle_body', 'zone_pos',
+            'support_dist_pct', 'resist_dist_pct', 'trend_slope',
             'htf_12tf_ratio', 'sentiment_norm', 'eth_btc_bull', 'btc_dom_norm',
             'usdt_dom_norm', 'news_bull_score', 'strat_density', 'strat_rule_strength',
             'self_win_rate', 'gainer_momentum'
         ]
-        X = df_clean[features].iloc[:-6]
+        X = df_clean[features].iloc[:-8]
         latest_X = df[features].iloc[[-1]]
 
-        # MODEL 1: Direction Decision ML
+        # MODEL 1: Direction ML
         clf_dir = RandomForestClassifier(n_estimators=75, max_depth=8, random_state=42)
-        clf_dir.fit(X, df_clean['target_dir'].iloc[:-6])
+        clf_dir.fit(X, df_clean['target_dir'].iloc[:-8])
         probs = clf_dir.predict_proba(latest_X)[0]
         prob_map = dict(zip(list(clf_dir.classes_), probs))
 
@@ -490,22 +499,28 @@ def analyze_full_ml_decision(coin_tuple, macro_nums, strat_weight, win_rate_norm
         if prob_hold >= prob_buy and prob_hold >= prob_sell:
             return None
 
-        # MODEL 2: Exact Entry Price ML Regressor
-        reg_low = RandomForestRegressor(n_estimators=45, max_depth=6, random_state=42).fit(X, df_clean['next_low_pct'].iloc[:-6])
-        reg_high = RandomForestRegressor(n_estimators=45, max_depth=6, random_state=42).fit(X, df_clean['next_high_pct'].iloc[:-6])
+        # MODEL 2: Pure Exact Entry Point ML Regressor
+        reg_low = RandomForestRegressor(n_estimators=50, max_depth=7, random_state=42).fit(X, df_clean['next_low_pct'].iloc[:-8])
+        reg_high = RandomForestRegressor(n_estimators=50, max_depth=7, random_state=42).fit(X, df_clean['next_high_pct'].iloc[:-8])
 
-        # MODEL 3: Target & Stop-Loss ML Regressor
-        reg_up = RandomForestRegressor(n_estimators=45, max_depth=6, random_state=42).fit(X, df_clean['fut_max_up'].iloc[:-6])
-        reg_dn = RandomForestRegressor(n_estimators=45, max_depth=6, random_state=42).fit(X, df_clean['fut_max_dn'].iloc[:-6])
+        # MODEL 3: Pure Exact Profit Exit Point & SL ML Regressor
+        reg_up = RandomForestRegressor(n_estimators=50, max_depth=7, random_state=42).fit(X, df_clean['fut_max_up'].iloc[:-8])
+        reg_dn = RandomForestRegressor(n_estimators=50, max_depth=7, random_state=42).fit(X, df_clean['fut_max_dn'].iloc[:-8])
+
+        # MODEL 4: Pure Exact Exit Time ML Regressor
+        reg_time = RandomForestRegressor(n_estimators=45, max_depth=6, random_state=42).fit(X, df_clean['bars_to_exit'].iloc[:-8])
+        pred_bars = max(1, round(float(reg_time.predict(latest_X)[0])))
+        ml_exit_minutes = int(pred_bars * 5)
 
         pred_dip_pct = float(reg_low.predict(latest_X)[0])
         pred_spike_pct = float(reg_high.predict(latest_X)[0])
-        pred_up_move = max(0.008, float(reg_up.predict(latest_X)[0]))
-        pred_dn_move = max(0.008, float(reg_dn.predict(latest_X)[0]))
+        pred_up_move = abs(float(reg_up.predict(latest_X)[0]))
+        pred_dn_move = abs(float(reg_dn.predict(latest_X)[0]))
 
         curr = df.iloc[-1]
         prev = df.iloc[-2]
         price = curr['close']
+        atr = curr['atr']
         z_pos = curr['zone_pos']
 
         recent_30 = df.tail(30).reset_index(drop=True)
@@ -534,7 +549,7 @@ def analyze_full_ml_decision(coin_tuple, macro_nums, strat_weight, win_rate_norm
             t_idx2 = int(recent_30['high'].iloc[15:].idxmax())
             t_val2 = round(float(recent_30['high'].iloc[t_idx2]), 6)
 
-        applied_strategies = [f"24h Gainer (+{gain_pct}%)", f"12-TF {int(htf_bull_ratio*100)}%", "3-Model Full ML Decision"]
+        applied_strategies = [f"24h Gainer (+{gain_pct}%)", f"12-TF {int(htf_bull_ratio*100)}%", "100% Pure ML Entry+Exit"]
         has_bos = False
         if prev['low'] < support_lvl * 1.003 and curr['close'] > curr['open']:
             applied_strategies.append("SMC Liquidity Sweep")
@@ -545,27 +560,23 @@ def analyze_full_ml_decision(coin_tuple, macro_nums, strat_weight, win_rate_norm
 
         full_tf_display = f"5m:{'UP' if prob_buy >= prob_sell else 'DOWN'} | {tf_summary_str}"
 
-        # ML DECIDES BUY + EXACT ENTRY + SL + TARGET
         if prob_buy > prob_sell and prob_buy >= 42.0:
             zone_label = "Demand Zone Bounce" if z_pos <= 0.4 else ("Breakout Momentum" if z_pos >= 0.7 else "EMA Dynamic Support")
             applied_strategies.append(zone_label)
-            # Entry ML sets exact dip limit entry
-            clamped_dip = max(-0.008, min(0.0, pred_dip_pct))
-            exact_entry = round(price * (1.0 + clamped_dip), 6)
-            # Risk-Reward ML sets exact SL & Target
-            sl_dist = max(0.006, min(0.025, pred_dn_move * 0.75))
-            tgt_dist = max(sl_dist * 1.8, min(0.06, pred_up_move * 0.9))
-            sl = round(exact_entry * (1.0 - sl_dist), 6)
-            tgt = round(exact_entry * (1.0 + tgt_dist), 6)
+            exact_entry = round(price * (1.0 + pred_dip_pct), 6)
+            sl = round(exact_entry * (1.0 - max(0.003, pred_dn_move)), 6)
+            tgt = round(exact_entry * (1.0 + max(0.006, pred_up_move)), 6)
             profit_pct = round(((tgt - exact_entry) / exact_entry) * 100, 2)
             risk_pct = round(((exact_entry - sl) / exact_entry) * 100, 2)
             marking_details = [
-                f"👑 ML Decision ({round(prob_buy, 1)}%): Direction (BUY), Exact Entry (${exact_entry}), SL (${sl}), aur Target (${tgt}) teeno ML models ne khud calculate kiye hain.",
-                f"💰 ML Projected Profit: +{profit_pct}% (₹{int(10000 * (profit_pct / 100))} on ₹10k) | Risk: -{risk_pct}%."
+                f"📍 Pure ML Entry Point (${exact_entry}): ML Regressor ne Order Blocks aur 18 features se khud BUY entry set ki hai.",
+                f"🏁 Pure ML Exit Point (${tgt}): ML ne +{profit_pct}% (₹{int(10000 * (profit_pct / 100))} on ₹10k) par profit exit set kiya (~{ml_exit_minutes} min).",
+                f"🛡️ Pure ML Stop-Loss (${sl}): Risk -{risk_pct}%."
             ]
             return {
                 "exch": exch, "raw_sym": raw_sym, "symbol": f"{clean_sym} (+{gain_pct}%)",
-                "gain_pct": gain_pct, "entry_zone_type": zone_label, "atr": curr['atr'],
+                "gain_pct": gain_pct, "entry_zone_type": zone_label, "atr": atr,
+                "ml_exit_minutes": ml_exit_minutes,
                 "signal": "LONG (BUY)", "side": "LONG", "ml_prob": round(prob_buy, 1),
                 "entry": exact_entry, "stop_loss": sl, "target": tgt, "rsi": round(curr['rsi'], 1),
                 "profit_pct": profit_pct, "risk_pct": risk_pct,
@@ -582,25 +593,23 @@ def analyze_full_ml_decision(coin_tuple, macro_nums, strat_weight, win_rate_norm
                 "marking_details": marking_details
             }
 
-        # ML DECIDES SELL + EXACT ENTRY + SL + TARGET
         elif prob_sell > prob_buy and prob_sell >= 42.0:
             zone_label = "Supply Top Rejection" if z_pos >= 0.6 else "Bearish Breakdown"
             applied_strategies.append(zone_label)
-            clamped_spike = max(0.0, min(0.008, pred_spike_pct))
-            exact_entry = round(price * (1.0 + clamped_spike), 6)
-            sl_dist = max(0.006, min(0.025, pred_up_move * 0.75))
-            tgt_dist = max(sl_dist * 1.8, min(0.06, pred_dn_move * 0.9))
-            sl = round(exact_entry * (1.0 + sl_dist), 6)
-            tgt = round(exact_entry * (1.0 - tgt_dist), 6)
+            exact_entry = round(price * (1.0 + pred_spike_pct), 6)
+            sl = round(exact_entry * (1.0 + max(0.003, pred_up_move)), 6)
+            tgt = round(exact_entry * (1.0 - max(0.006, pred_dn_move)), 6)
             profit_pct = round(((exact_entry - tgt) / exact_entry) * 100, 2)
             risk_pct = round(((sl - exact_entry) / exact_entry) * 100, 2)
             marking_details = [
-                f"👑 ML Decision ({round(prob_sell, 1)}%): Direction (SELL), Exact Entry (${exact_entry}), SL (${sl}), aur Target (${tgt}) teeno ML models ne khud calculate kiye hain.",
-                f"💰 ML Projected Profit: +{profit_pct}% (₹{int(10000 * (profit_pct / 100))} on ₹10k) | Risk: -{risk_pct}%."
+                f"📍 Pure ML Entry Point (${exact_entry}): ML Regressor ne Order Blocks aur 18 features se khud SELL entry set ki hai.",
+                f"🏁 Pure ML Exit Point (${tgt}): ML ne +{profit_pct}% (₹{int(10000 * (profit_pct / 100))} on ₹10k) par profit exit set kiya (~{ml_exit_minutes} min).",
+                f"🛡️ Pure ML Stop-Loss (${sl}): Risk -{risk_pct}%."
             ]
             return {
                 "exch": exch, "raw_sym": raw_sym, "symbol": f"{clean_sym} (+{gain_pct}%)",
-                "gain_pct": gain_pct, "entry_zone_type": zone_label, "atr": curr['atr'],
+                "gain_pct": gain_pct, "entry_zone_type": zone_label, "atr": atr,
+                "ml_exit_minutes": ml_exit_minutes,
                 "signal": "SHORT (SELL)", "side": "SHORT", "ml_prob": round(prob_sell, 1),
                 "entry": exact_entry, "stop_loss": sl, "target": tgt, "rsi": round(curr['rsi'], 1),
                 "profit_pct": profit_pct, "risk_pct": risk_pct,
@@ -636,7 +645,6 @@ def run_full_market_scan():
         mins_to_next = 5 - (now_dt.minute % 5)
         next_candle_dt = (now_dt + timedelta(minutes=mins_to_next)).replace(second=0, microsecond=0)
         entry_candle_str = next_candle_dt.strftime("%I:%M %p IST")
-        exit_window = f"{(next_candle_dt + timedelta(minutes=25)).strftime('%I:%M %p')} – {(next_candle_dt + timedelta(minutes=60)).strftime('%I:%M %p IST')}"
 
         total_strats_count = len(LEARNED_STRATEGIES)
         strat_weight = min(1.0, total_strats_count / 100.0)
@@ -662,10 +670,11 @@ def run_full_market_scan():
 
         bull_count = sum(1 for x in ml_candidates if x['side'] == 'LONG')
         bear_count = sum(1 for x in ml_candidates if x['side'] == 'SHORT')
-        market_breadth = f"3-Model ML Breadth: {bull_count} BUY vs {bear_count} SELL"
+        market_breadth = f"4-Model ML Breadth: {bull_count} BUY vs {bear_count} SELL"
 
-        ml_candidates.sort(key=lambda x: x['ml_prob'], reverse=True)
-        top_picks = ml_candidates[:5]
+        ml_candidates.sort(key=lambda x: (x['ml_prob'] * x['profit_pct']), reverse=True)
+        # Keep top 8 so if 1 reverses on the final 0.1s candle close, backup picks are ready!
+        top_picks = ml_candidates[:8]
 
         charts_this_scan = len(coins) * 12
         candles_this_scan = len(coins) * 450
@@ -678,30 +687,34 @@ def run_full_market_scan():
         experience_summary = f"Videos: {ROBOT_STATS['videos_watched']} | Strategies: {total_strats_count} | Wins: {wins}, Losses: {losses}"
 
         for item in top_picks:
-            item["entry_time"] = f"{entry_candle_str} (00:00 Exact Close)"
-            item["exit_time"] = exit_window
+            exit_mins = item.get("ml_exit_minutes", 30)
+            ml_exit_dt = next_candle_dt + timedelta(minutes=exit_mins)
+            ml_exit_str = f"{ml_exit_dt.strftime('%I:%M %p IST')} (~{exit_mins} min)"
+
+            item["usd_inr"] = usd_inr
+            item["entry_time"] = f"{entry_candle_str} (00:00 Close)"
+            item["exit_time"] = ml_exit_str
             item["entry_inr"] = round(item["entry"] * usd_inr, 2)
             item["sl_inr"] = round(item["stop_loss"] * usd_inr, 2)
             item["tgt_inr"] = round(item["target"] * usd_inr, 2)
 
-            # Pure ML Decision Summary
-            item["ai_reasoning"] = f"• ML Ne Sabko Jod Kar Kya Decision Liya: 3 ML models ne 5m-1Y charts, {total_strats_count} YouTube strategies, dominance aur news ko jod kar {item['signal']} | Entry $${item['entry']} | SL $${item['stop_loss']} | Target $${item['target']} khud decide kiya hai.\n• 🎯 ML Ka Aakhiri Faisla: {item['signal']} at $${item['entry']} (Expected Profit: +{item['profit_pct']}% / ₹{int(item['profit_10k'])} on ₹10k)."
+            item["ai_reasoning"] = f"• ML Exact Entry & Exit Check: 4 ML models ne 5m-1Y charts aur {total_strats_count} strategies ko padh kar Exact Entry $${item['entry']} (₹{item['entry_inr']}) aur Exact Profit Exit $${item['target']} (₹{item['tgt_inr']}) chuna hai.\n• 🎯 ML Ka Aakhiri Faisla: {item['signal']} at $${item['entry']} → Exit $${item['target']} by {ml_exit_str} (+{item['profit_pct']}% / ₹{int(item['profit_10k'])} on ₹10k)."
 
             if ai_client:
                 try:
                     prompt = f"""
-                    You are translating the Master ML Model's autonomous decision into simple Hinglish for the user.
-                    Do NOT override the ML model—the ML models ALREADY decided the Signal ({item['signal']}), Exact Entry ($${item['entry']}), Stop-Loss ($${item['stop_loss']}), and Target ($${item['target']}).
+                    You are translating the 4-Model Master ML's exact Entry & Exit decision into simple Hinglish for the user.
+                    The ML models ALREADY calculated the exact Entry ($${item['entry']}), exact Profit Exit Target ($${item['target']}), Stop-Loss ($${item['stop_loss']}), and exact Exit Time ({ml_exit_str}).
                     1. Experience: {experience_summary} | Lessons: {lessons_text}
                     2. ALL {total_strats_count} Strategies:\n{all_learned_knowledge}
                     3. Breadth & Macro: {market_breadth} | {macro_charts_and_news}
-                    4. ML Decided Setup: {item['symbol']} | {item['entry_zone_type']} | Signal: {item['signal']} | ML Entry: ${item['entry']} (₹{item['entry_inr']}) | ML SL: ${item['stop_loss']} (₹{item['sl_inr']}) | ML Target: ${item['target']} (₹{item['tgt_inr']}) | Profit: +{item['profit_pct']}% (₹{int(item['profit_10k'])} on ₹10k)
+                    4. ML Setup: {item['symbol']} | {item['entry_zone_type']} | Signal: {item['signal']} | Exact Entry: ${item['entry']} (₹{item['entry_inr']}) | Exact Profit Exit: ${item['target']} (₹{item['tgt_inr']}) | SL: ${item['stop_loss']} (₹{item['sl_inr']}) | Profit: +{item['profit_pct']}% (₹{int(item['profit_10k'])} on ₹10k)
                     5. All 12 Timeframes: {item['tf_summary']}
 
-                    Write in this EXACT 3-line Hinglish format explaining the ML's decision:
-                    • ML Ne Sabko Jod Kar Kyun Ye Decision Liya: (explain why ML chose {item['signal']} at Entry $${item['entry']} using 5m-1Y charts, {total_strats_count} YouTube strategies, dominance & news)
-                    • ML Profit & Time Plan: (mention +{item['profit_pct']}% profit [₹{int(item['profit_10k'])} on ₹10k], ML Entry $${item['entry']} at {entry_candle_str}, and Exit {exit_window})
-                    • 🎯 ML Ka Aakhiri Faisla: (bold verdict: "✅ ML DECISION: $${item['entry']} PAR {item['signal']} LEIN (TGT: $${item['target']}, SL: $${item['stop_loss']})")
+                    Write in this EXACT 3-line Hinglish format:
+                    • ML Ne Exact Entry & Exit Point Kyun Chuna: (explain why ML picked Entry $${item['entry']} and Exit $${item['target']} for maximum profit using 5m-1Y charts & {total_strats_count} strategies)
+                    • Profit & Exact Exit Time: (mention +{item['profit_pct']}% profit [₹{int(item['profit_10k'])} on ₹10k], Entry at {entry_candle_str}, and ML Exit Time {ml_exit_str})
+                    • 🎯 ML Ka Aakhiri Faisla: (bold verdict: "✅ ML DECISION: $${item['entry']} PAR {item['signal']} LEIN → $${item['target']} PAR PROFIT EXIT KAREIN")
                     """
                     resp = ai_client.models.generate_content(model=ACTIVE_MODEL, contents=prompt)
                     item["ai_reasoning"] = resp.text.strip()
@@ -717,15 +730,21 @@ def run_full_market_scan():
             "updated_at": now_dt.strftime("%I:%M:%S %p IST"),
             "signals": top_picks
         }
-        gh_write_json(TRADES_FILE, LATEST_SCAN_CACHE, "24/7 3-Model Full ML Decision Scan")
+        gh_write_json(TRADES_FILE, LATEST_SCAN_CACHE, "24/7 4-Model Pure ML Scan")
     finally:
         IS_SCANNING = False
     return LATEST_SCAN_CACHE
 
+# 0.1s LIVE 5m CANDLE CLOSE VERIFIER + REVERSAL GUARD:
+# Agar aakhiri second mein live candle palat kar SL cross kar jaye ya ulta close ho jaye, toh ML usko block karke agla best coin dikhayega!
 def _read_live_5m_candle_for_ml(s):
     try:
         exch = s.get("exch")
         raw_sym = s.get("raw_sym")
+        side = s.get("side")
+        sl = float(s.get("stop_loss"))
+        tgt = float(s.get("target"))
+
         if exch == "okx":
             u = "".join(["https://", "www.", "okx.com", f"/api/v5/market/candles?instId={raw_sym}&bar=5m&limit=1"])
             c = requests.get(u, timeout=0.45).json().get("data", [])
@@ -738,6 +757,12 @@ def _read_live_5m_candle_for_ml(s):
             if not isinstance(c, list) or not c:
                 return s
             o, h, l, cl = float(c[0]["o"]), float(c[0]["h"]), float(c[0]["l"]), float(c[0]["c"])
+
+        # Final 0.1s Live Candle Close Reversal Guard
+        if side == "LONG" and (cl <= sl or cl >= tgt):
+            return None
+        if side == "SHORT" and (cl >= sl or cl <= tgt):
+            return None
 
         s_copy = dict(s)
         candles = list(s_copy.get("chart_candles", []))
@@ -767,9 +792,10 @@ def execute_ml_01s_live_close_check():
             if res:
                 verified_final.append(res)
 
+    verified_final.sort(key=lambda x: (x['ml_prob'] * x['profit_pct']), reverse=True)
     elapsed_ms = round((time.time() - t0) * 1000)
-    ML_SNIPER_STATE["verified_signals"] = verified_final
-    ML_SNIPER_STATE["verified_at"] = f"{datetime.now(IST).strftime('%I:%M:%S %p IST')} ({elapsed_ms}ms Full ML Decision)"
+    ML_SNIPER_STATE["verified_signals"] = verified_final[:5]
+    ML_SNIPER_STATE["verified_at"] = f"{datetime.now(IST).strftime('%I:%M:%S %p IST')} ({elapsed_ms}ms 4-Model Pure ML)"
 
 def worker_ml_master_clock_100ms():
     global ML_SNIPER_STATE
@@ -803,10 +829,10 @@ def worker_ml_master_clock_100ms():
                 if ML_SNIPER_STATE["locked"] and not ML_SNIPER_STATE["verified_signals"]:
                     execute_ml_01s_live_close_check()
                 ML_SNIPER_STATE["locked"] = False
-                ML_SNIPER_STATE["status_msg"] = "👑 ML DECISION UNLOCKED (00:00) — Direction, Entry, SL & Target by ML!"
+                ML_SNIPER_STATE["status_msg"] = "👑 4-MODEL PURE ML UNLOCKED (00:00) — Exact Entry & Profit Exit Taiyar!"
             else:
                 ML_SNIPER_STATE["locked"] = True
-                ML_SNIPER_STATE["status_msg"] = f"👑 Master ML (3 Models Active) — {rem_mins:02d}:{rem_secs:02d} baad 00:00 par ML khud decision unlock karega!"
+                ML_SNIPER_STATE["status_msg"] = f"👑 Master ML (4 Models Active) — {rem_mins:02d}:{rem_secs:02d} baad 00:00 par exact Entry & Exit unlock karega!"
 
         except Exception:
             pass
@@ -820,7 +846,7 @@ def serve_app():
     if os.path.exists("index.html"):
         with open("index.html", "r", encoding="utf-8") as f:
             return f.read()
-    return "<h3>100% ML-Decision Master AI Trading Robot is Live!</h3>"
+    return "<h3>100% Complete 4-Model Autonomous ML Robot is Live!</h3>"
 
 @app.get("/api/auto-status")
 def get_auto_status():
