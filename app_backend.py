@@ -25,7 +25,7 @@ from sklearn.linear_model import LogisticRegression
 from google import genai
 from google.genai import types
 
-app = FastAPI(title="Guaranteed-Fast 25-Linked ML + 24/7 YouTube Robot")
+app = FastAPI(title="Ultra-Fast 25-Linked ML + 24/7 YouTube Auto-Learner Robot")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "")
@@ -38,7 +38,7 @@ STATS_FILE = "robot_stats.json"
 MISTAKES_FILE = "mistakes.json"
 
 ai_client = genai.Client(api_key=GEMINI_KEY) if GEMINI_KEY else None
-ACTIVE_MODEL = "gemini-2.5-flash"
+ACTIVE_MODEL = "gemini-3.5-flash-lite"
 
 IST = timezone(timedelta(hours=5, minutes=30))
 IS_SCANNING = False
@@ -46,7 +46,7 @@ IS_SCANNING = False
 ML_SNIPER_STATE = {
     "locked": False,
     "verified_signals": [],
-    "status_msg": "⚡ Ultra-Fast 25-Linked ML Active — Live Chart Auto-Refresh ON!",
+    "status_msg": "⚡ Ultra-Fast 25-Linked ML Active — Live Market Cards Ready!",
     "verified_at": ""
 }
 
@@ -80,7 +80,7 @@ def gh_read_json(filename, default_val):
         pass
     return default_val
 
-def gh_write_json(filename, data_obj, commit_msg="Guaranteed-Fast 25-Linked ML update"):
+def gh_write_json(filename, data_obj, commit_msg="Ultra-Fast 25-Linked ML update"):
     if not GH_TOKEN:
         return
     try:
@@ -117,7 +117,7 @@ class ChannelInput(BaseModel):
 def get_usd_to_inr():
     try:
         u_fx = "".join(["https://", "api.", "exchangerate-api.com", "/v4/latest/USD"])
-        rate = requests.get(u_fx, timeout=3).json().get("rates", {}).get("INR", 86.5)
+        rate = requests.get(u_fx, timeout=4).json().get("rates", {}).get("INR", 86.5)
         return float(rate)
     except Exception:
         return 86.5
@@ -145,14 +145,14 @@ def evaluate_past_trades_self_learning():
         try:
             if exch == "okx":
                 u = "".join(["https://", "www.", "okx.com", f"/api/v5/market/candles?instId={raw_sym}&bar=5m&limit=10"])
-                c = requests.get(u, timeout=3).json().get("data", [])
+                c = requests.get(u, timeout=4).json().get("data", [])
                 if not c:
                     continue
                 highs = [float(x[2]) for x in c]
                 lows = [float(x[3]) for x in c]
             else:
                 u = "".join(["https://", "api.", "gateio.ws", f"/api/v4/futures/usdt/candlesticks?contract={raw_sym}&interval=5m&limit=10"])
-                c = requests.get(u, timeout=3).json()
+                c = requests.get(u, timeout=4).json()
                 if not isinstance(c, list) or not c:
                     continue
                 highs = [float(x['h']) for x in c]
@@ -197,7 +197,7 @@ def auto_discover_youtube_videos():
     try:
         search_url = "".join(["https://", "www.", "youtube.com", f"/results?search_query={topic}"])
         headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
-        html = requests.get(search_url, headers=headers, timeout=6).text
+        html = requests.get(search_url, headers=headers, timeout=8).text
         video_ids = list(dict.fromkeys(re.findall(r'"videoId":"([a-zA-Z0-9_-]{11})"', html)))
 
         added = 0
@@ -214,7 +214,7 @@ def auto_discover_youtube_videos():
 
 def worker_youtube_24x7():
     global LEARNED_STRATEGIES, QUEUE_DATA, ROBOT_STATS
-    time.sleep(4)
+    time.sleep(3)
     while True:
         pending = [u for u in QUEUE_DATA.get("pending", []) if ("youtube.com" in u or "youtu.be" in u)]
         done = QUEUE_DATA.get("done", [])
@@ -259,7 +259,7 @@ def worker_youtube_24x7():
                 QUEUE_DATA = {"pending": pending, "done": done}
                 ROBOT_STATS["videos_watched"] = max(ROBOT_STATS.get("videos_watched", 0), len(done))
                 gh_write_json(QUEUE_FILE, QUEUE_DATA, "Skipped restricted video")
-            time.sleep(15)
+            time.sleep(20)
         else:
             time.sleep(15)
 
@@ -275,7 +275,7 @@ def read_all_crypto_macro_charts_and_news():
     }
     try:
         u_eb = "".join(["https://", "www.", "okx.com", "/api/v5/market/candles?instId=ETH-BTC&bar=4H&limit=20"])
-        c_eb = requests.get(u_eb, timeout=2.5).json().get("data", [])
+        c_eb = requests.get(u_eb, timeout=3).json().get("data", [])
         if len(c_eb) >= 15:
             closes = [float(x[4]) for x in reversed(c_eb)]
             is_up = closes[-1] > (sum(closes[-14:]) / 14)
@@ -286,7 +286,7 @@ def read_all_crypto_macro_charts_and_news():
 
     try:
         u_cg = "".join(["https://", "api.", "coingecko.com", "/api/v3/global"])
-        g_data = requests.get(u_cg, timeout=2.5).json().get("data", {})
+        g_data = requests.get(u_cg, timeout=3).json().get("data", {})
         mcap_chg = round(g_data.get("market_cap_change_percentage_24h_usd", 0), 2)
         btc_dom = round(g_data.get("market_cap_percentage", {}).get("btc", 55.0), 1)
         usdt_dom = round(g_data.get("market_cap_percentage", {}).get("usdt", 5.0), 1)
@@ -299,7 +299,7 @@ def read_all_crypto_macro_charts_and_news():
 
     try:
         u_fg = "".join(["https://", "api.", "alternative.me", "/fng/?limit=7"])
-        fg_list = requests.get(u_fg, timeout=2.5).json().get("data", [])
+        fg_list = requests.get(u_fg, timeout=3).json().get("data", [])
         if fg_list:
             sentiment_val = float(fg_list[0]['value'])
             macro_nums["sentiment"] = sentiment_val
@@ -309,7 +309,7 @@ def read_all_crypto_macro_charts_and_news():
 
     try:
         u_news = "".join(["https://", "cointelegraph.com", "/rss"])
-        xml = requests.get(u_news, headers={"User-Agent": "Mozilla/5.0"}, timeout=3).text
+        xml = requests.get(u_news, headers={"User-Agent": "Mozilla/5.0"}, timeout=4).text
         titles = re.findall(r'<title><!\[CDATA\[(.*?)\]\]></title>', xml) or re.findall(r'<title>(.*?)</title>', xml)[1:4]
         if titles:
             joined = " | ".join(titles[:3])
@@ -328,7 +328,7 @@ def fetch_coinswitch_gainers():
 
     try:
         u_okx = "".join(["https://", "www.", "okx.com", "/api/v5/market/tickers?instType=SWAP"])
-        data = requests.get(u_okx, timeout=3.5).json().get("data", [])
+        data = requests.get(u_okx, timeout=4).json().get("data", [])
         for d in data:
             if not d['instId'].endswith('-USDT-SWAP'):
                 continue
@@ -340,7 +340,7 @@ def fetch_coinswitch_gainers():
             vol_usdt = float(d.get('volCcy24h', 0))
             if open_24h > 0 and vol_usdt > 500000:
                 pct_chg = ((last_p - open_24h) / open_24h) * 100
-                if pct_chg >= 0.2:
+                if pct_chg >= 0.3:
                     seen.add(base)
                     gainers.append(("okx", d['instId'], base + "/USDT", round(pct_chg, 2)))
     except Exception:
@@ -348,7 +348,7 @@ def fetch_coinswitch_gainers():
 
     try:
         u_gate = "".join(["https://", "api.", "gateio.ws", "/api/v4/futures/usdt/tickers"])
-        g_data = requests.get(u_gate, timeout=3.5).json()
+        g_data = requests.get(u_gate, timeout=4).json()
         for d in g_data:
             if not d['contract'].endswith('_USDT'):
                 continue
@@ -357,14 +357,14 @@ def fetch_coinswitch_gainers():
                 continue
             pct_chg = float(d.get('change_percentage', 0))
             vol_usdt = float(d.get('volume_24h_settle', 0))
-            if pct_chg >= 0.2 and vol_usdt > 500000:
+            if pct_chg >= 0.3 and vol_usdt > 500000:
                 seen.add(base)
                 gainers.append(("gate", d['contract'], base + "/USDT", round(pct_chg, 2)))
     except Exception:
         pass
 
     gainers.sort(key=lambda x: x[3], reverse=True)
-    return gainers[:12]
+    return gainers[:20]
 
 def get_coin_12_timeframes_numeric(exch, raw_sym, price):
     tf_report = []
@@ -377,11 +377,11 @@ def get_coin_12_timeframes_numeric(exch, raw_sym, price):
             try:
                 if exch == "okx":
                     u = "".join(["https://", "www.", "okx.com", f"/api/v5/market/candles?instId={raw_sym}&bar={okx_tf}&limit=20"])
-                    c = requests.get(u, timeout=1.5).json().get("data", [])
+                    c = requests.get(u, timeout=2.0).json().get("data", [])
                     closes = [float(x[4]) for x in reversed(c)]
                 else:
                     u = "".join(["https://", "api.", "gateio.ws", f"/api/v4/futures/usdt/candlesticks?contract={raw_sym}&interval={gate_tf}&limit=20"])
-                    c = requests.get(u, timeout=1.5).json()
+                    c = requests.get(u, timeout=2.0).json()
                     closes = [float(x['c']) for x in c]
                 if len(closes) >= 14:
                     ema = sum(closes[-14:]) / 14
@@ -395,11 +395,11 @@ def get_coin_12_timeframes_numeric(exch, raw_sym, price):
 
         if exch == "okx":
             u_1d = "".join(["https://", "www.", "okx.com", f"/api/v5/market/candles?instId={raw_sym}&bar=1D&limit=365"])
-            c1d = requests.get(u_1d, timeout=2.0).json().get("data", [])
+            c1d = requests.get(u_1d, timeout=2.5).json().get("data", [])
             d_closes = [float(x[4]) for x in reversed(c1d)]
         else:
             u_1d = "".join(["https://", "api.", "gateio.ws", f"/api/v4/futures/usdt/candlesticks?contract={raw_sym}&interval=1d&limit=365"])
-            c1d = requests.get(u_1d, timeout=2.0).json()
+            c1d = requests.get(u_1d, timeout=2.5).json()
             d_closes = [float(x['c']) for x in c1d]
 
         for label, idx in [("1D", -2), ("1W", -7), ("1M", -30), ("2M", -60), ("3M", -90), ("1Y", 0)]:
@@ -415,21 +415,21 @@ def get_coin_12_timeframes_numeric(exch, raw_sym, price):
     htf_bull_ratio = (up_count / total_tfs) if total_tfs > 0 else 0.5
     return " | ".join(tf_report), round(htf_bull_ratio, 3)
 
-# GUARANTEED-FAST 25-LINKED ML ENGINE
+# ULTRA-FAST 25-LINKED ML ENGINE (10 Random Forest + 10 Extra Trees + 5 Price/Time Regressors + Meta-Brain)
 def analyze_fast_25_linked_ml(coin_tuple, macro_nums, strat_weight, win_rate_norm, strat_keywords_score):
     exch, raw_sym, clean_sym, gain_pct = coin_tuple
     try:
         if exch == "okx":
-            u_5m = "".join(["https://", "www.", "okx.com", f"/api/v5/market/candles?instId={raw_sym}&bar=5m&limit=160"])
-            c5 = requests.get(u_5m, timeout=2.5).json().get("data", [])
-            if len(c5) < 110:
+            u_5m = "".join(["https://", "www.", "okx.com", f"/api/v5/market/candles?instId={raw_sym}&bar=5m&limit=180"])
+            c5 = requests.get(u_5m, timeout=3).json().get("data", [])
+            if len(c5) < 120:
                 return None
             c5.reverse()
             df = pd.DataFrame(c5, columns=['time', 'open', 'high', 'low', 'close', 'volume', 'a', 'b', 'c'])
         else:
-            u_5m = "".join(["https://", "api.", "gateio.ws", f"/api/v4/futures/usdt/candlesticks?contract={raw_sym}&interval=5m&limit=160"])
-            c5 = requests.get(u_5m, timeout=2.5).json()
-            if not isinstance(c5, list) or len(c5) < 110:
+            u_5m = "".join(["https://", "api.", "gateio.ws", f"/api/v4/futures/usdt/candlesticks?contract={raw_sym}&interval=5m&limit=180"])
+            c5 = requests.get(u_5m, timeout=3).json()
+            if not isinstance(c5, list) or len(c5) < 120:
                 return None
             df = pd.DataFrame(c5).rename(columns={'o': 'open', 'h': 'high', 'l': 'low', 'c': 'close', 'v': 'volume'})
 
@@ -488,7 +488,7 @@ def analyze_fast_25_linked_ml(coin_tuple, macro_nums, strat_weight, win_rate_nor
         df['bars_to_exit'] = bars_to_peak
 
         df_clean = df.dropna().copy()
-        if len(df_clean) < 75:
+        if len(df_clean) < 90:
             return None
 
         features = [
@@ -505,6 +505,7 @@ def analyze_fast_25_linked_ml(coin_tuple, macro_nums, strat_weight, win_rate_nor
         if len(np.unique(y_dir)) < 2:
             return None
 
+        # 20 Direction ML Models (10 RandomForest + 10 ExtraTrees)
         rf_clf = RandomForestClassifier(n_estimators=10, max_depth=5, random_state=42).fit(X, y_dir)
         et_clf = ExtraTreesClassifier(n_estimators=10, max_depth=5, random_state=42).fit(X, y_dir)
 
@@ -518,6 +519,7 @@ def analyze_fast_25_linked_ml(coin_tuple, macro_nums, strat_weight, win_rate_nor
             else:
                 sell_votes += 1
 
+        # 5 Price & Time Regressor ML Models (Total = 25 Linked ML Models)
         reg_low = RandomForestRegressor(n_estimators=1, max_depth=5, random_state=42).fit(X, df_clean['next_low_pct'].iloc[:-8].values)
         reg_high = RandomForestRegressor(n_estimators=1, max_depth=5, random_state=42).fit(X, df_clean['next_high_pct'].iloc[:-8].values)
         reg_up = ExtraTreesRegressor(n_estimators=1, max_depth=5, random_state=42).fit(X, df_clean['fut_max_up'].iloc[:-8].values)
@@ -531,6 +533,7 @@ def analyze_fast_25_linked_ml(coin_tuple, macro_nums, strat_weight, win_rate_nor
         pred_bars = max(1, round(float(reg_time.predict(latest_X)[0])))
         ml_exit_minutes = int(pred_bars * 5)
 
+        # Link all 25 ML outputs into Meta-Brain
         X_meta_tr = np.hstack([
             rf_clf.predict_proba(X), et_clf.predict_proba(X),
             np.column_stack([reg_low.predict(X), reg_high.predict(X), reg_up.predict(X), reg_dn.predict(X), reg_time.predict(X)])
@@ -615,7 +618,6 @@ def analyze_fast_25_linked_ml(coin_tuple, macro_nums, strat_weight, win_rate_nor
                 "gain_pct": gain_pct, "entry_zone_type": zone_label, "atr": atr,
                 "ml_exit_minutes": ml_exit_minutes, "ml_votes": total_ml_agreed,
                 "signal": "LONG (BUY)", "side": "LONG", "ml_prob": round(prob_buy, 1),
-                "live_price": round(price, 6),
                 "entry": exact_entry, "stop_loss": sl, "target": tgt, "rsi": round(curr['rsi'], 1),
                 "profit_pct": profit_pct, "risk_pct": risk_pct,
                 "profit_10k": round(10000 * (profit_pct / 100), 0),
@@ -648,7 +650,6 @@ def analyze_fast_25_linked_ml(coin_tuple, macro_nums, strat_weight, win_rate_nor
                 "gain_pct": gain_pct, "entry_zone_type": zone_label, "atr": atr,
                 "ml_exit_minutes": ml_exit_minutes, "ml_votes": total_ml_agreed,
                 "signal": "SHORT (SELL)", "side": "SHORT", "ml_prob": round(prob_sell, 1),
-                "live_price": round(price, 6),
                 "entry": exact_entry, "stop_loss": sl, "target": tgt, "rsi": round(curr['rsi'], 1),
                 "profit_pct": profit_pct, "risk_pct": risk_pct,
                 "profit_10k": round(10000 * (profit_pct / 100), 0),
@@ -691,7 +692,7 @@ def run_full_market_scan():
         win_rate_norm = (wins / (wins + losses)) if (wins + losses) > 0 else 0.65
 
         ml_candidates = []
-        with ThreadPoolExecutor(max_workers=4) as executor:
+        with ThreadPoolExecutor(max_workers=12) as executor:
             tasks = {
                 executor.submit(
                     analyze_fast_25_linked_ml, c, macro_nums, strat_weight, win_rate_norm, strat_keywords_score
@@ -765,52 +766,13 @@ def run_full_market_scan():
             "signals": top_picks
         }
         ML_SNIPER_STATE["verified_signals"] = top_picks
-        ML_SNIPER_STATE["verified_at"] = f"{stamp} (Live Chart Sync)"
-        gh_write_json(TRADES_FILE, LATEST_SCAN_CACHE, "24/7 Live-Candle 25-Linked ML Scan")
+        ML_SNIPER_STATE["verified_at"] = f"{stamp} (Fast 25-Linked ML)"
+        gh_write_json(TRADES_FILE, LATEST_SCAN_CACHE, "24/7 Ultra-Fast 25-Linked ML Scan")
     finally:
         IS_SCANNING = False
     return LATEST_SCAN_CACHE
 
-def _refresh_single_live_candle(s):
-    try:
-        exch = s.get("exch")
-        raw_sym = s.get("raw_sym")
-        if exch == "okx":
-            u = "".join(["https://", "www.", "okx.com", f"/api/v5/market/candles?instId={raw_sym}&bar=5m&limit=2"])
-            c = requests.get(u, timeout=1.2).json().get("data", [])
-            if not c:
-                return s
-            o, h, l, cl = float(c[0][1]), float(c[0][2]), float(c[0][3]), float(c[0][4])
-            prev_c = c[1] if len(c) > 1 else None
-        else:
-            u = "".join(["https://", "api.", "gateio.ws", f"/api/v4/futures/usdt/candlesticks?contract={raw_sym}&interval=5m&limit=2"])
-            c = requests.get(u, timeout=1.2).json()
-            if not isinstance(c, list) or not c:
-                return s
-            o, h, l, cl = float(c[-1]["o"]), float(c[-1]["h"]), float(c[-1]["l"]), float(c[-1]["c"])
-            prev_c = c[-2] if len(c) > 1 else None
-
-        s_copy = dict(s)
-        s_copy["live_price"] = round(cl, 6)
-        candles = list(s_copy.get("chart_candles", []))
-        if len(candles) >= 2:
-            if prev_c:
-                p_item = dict(candles[-2])
-                if exch == "okx":
-                    p_item["o"], p_item["h"], p_item["l"], p_item["c"] = round(float(prev_c[1]), 6), round(float(prev_c[2]), 6), round(float(prev_c[3]), 6), round(float(prev_c[4]), 6)
-                else:
-                    p_item["o"], p_item["h"], p_item["l"], p_item["c"] = round(float(prev_c["o"]), 6), round(float(prev_c["h"]), 6), round(float(prev_c["l"]), 6), round(float(prev_c["c"]), 6)
-                candles[-2] = p_item
-
-            last_c = dict(candles[-1])
-            last_c["o"], last_c["h"], last_c["l"], last_c["c"] = round(o, 6), round(h, 6), round(l, 6), round(cl, 6)
-            candles[-1] = last_c
-            s_copy["chart_candles"] = candles
-        return s_copy
-    except Exception:
-        return s
-
-def worker_live_candle_and_ml_clock():
+def worker_ml_auto_refresher():
     global ML_SNIPER_STATE
     time.sleep(1)
     if not IS_SCANNING:
@@ -826,33 +788,27 @@ def worker_live_candle_and_ml_clock():
             rem_secs = 59 - secs
             candle_bucket = f"{now_dt.hour}:{mins // 5}"
 
-            if secs <= 4 and last_candle_id != candle_bucket:
+            # Automatically run fresh fast scan at the start of every 5m candle
+            if secs <= 5 and last_candle_id != candle_bucket:
                 last_candle_id = candle_bucket
                 if not IS_SCANNING:
                     threading.Thread(target=run_full_market_scan, daemon=True).start()
 
-            current_sigs = ML_SNIPER_STATE.get("verified_signals") or []
-            if current_sigs:
-                with ThreadPoolExecutor(max_workers=3) as ex:
-                    updated_sigs = list(ex.map(_refresh_single_live_candle, current_sigs))
-                ML_SNIPER_STATE["verified_signals"] = updated_sigs
-                ML_SNIPER_STATE["verified_at"] = f"{now_dt.strftime('%I:%M:%S %p IST')} (Live Chart)"
-
             ML_SNIPER_STATE["locked"] = False
-            ML_SNIPER_STATE["status_msg"] = f"⚡ Live Chart & 25-ML Active — Next 5m Candle: {rem_mins:02d}:{rem_secs:02d}"
+            ML_SNIPER_STATE["status_msg"] = f"⚡ Ultra-Fast 25-Linked ML Active — Agla Auto-Refresh: {rem_mins:02d}:{rem_secs:02d}"
         except Exception:
             pass
-        time.sleep(2)
+        time.sleep(1)
 
 threading.Thread(target=worker_youtube_24x7, daemon=True).start()
-threading.Thread(target=worker_live_candle_and_ml_clock, daemon=True).start()
+threading.Thread(target=worker_ml_auto_refresher, daemon=True).start()
 
 @app.get("/", response_class=HTMLResponse)
 def serve_app():
     if os.path.exists("index.html"):
         with open("index.html", "r", encoding="utf-8") as f:
             return f.read()
-    return "<h3>Guaranteed-Fast 25-Linked ML + 24/7 YouTube Robot is Live!</h3>"
+    return "<h3>Ultra-Fast 25-Linked ML + 24/7 YouTube Auto-Learner Robot is Live!</h3>"
 
 @app.get("/api/auto-status")
 def get_auto_status():
