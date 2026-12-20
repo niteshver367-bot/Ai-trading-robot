@@ -1,5 +1,4 @@
 [
-  "**Pre-Breakout Rule:** Strong support par market ho, resistance ke pass hold kare aur volume badhe tab entry kare. Stop-loss previous swing low.",
   "Support zone ke paas holding aur volume badhne par breakout se pehle entry plan karein, last swing ke niche SL rakhein.",
   "Breakout par entry tabhi lein jab candle strong ho, SL breakout candle ke low/high par, aur target next liquidity zone ho.",
   "Support/Resistance par Doji/Engulfing pattern dekhkar Entry lo, SL level ke thoda upar/neeche rakho, Target recent High/Low par set karo.",
@@ -78,5 +77,6 @@
   "BTC dominance fall pe Altcoin mein entry lein, support ke niche SL, aur next resistance pe Target rakhein.",
   "TradeConfidential.io se seekhein: Alt season me bear formation todte hi entry lein, SL support ke niche rakhein, aur target resistance pe book karein.",
   "**Crypto Strategy:** \nBearish breakout on BTC.D (below 54%) = Altcoin bullishness. Hold alts only till early 2026, then expect a bear market.",
-  "BTC.D UP aur BTC UP ho, toh Alts DUMP honge. BTC.D DOWN aur BTC UP ho, toh Alts PUMP honge."
+  "BTC.D UP aur BTC UP ho, toh Alts DUMP honge. BTC.D DOWN aur BTC UP ho, toh Alts PUMP honge.",
+  "Williams %R upper/lower band exit ke baad Follow Line Indicator signal aur bearish/bullish candle par trade lo. SL swing high/low, RR 1:1.5."
 ]
