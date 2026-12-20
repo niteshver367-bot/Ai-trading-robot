@@ -1,5 +1,4 @@
 [
-  "POI aur order block area me liquidity sweep aur false breakout ke baad entry le. SL us POI ke just upar/neeche rakhe. Target next liquidity ya structure break tak.",
   "Entry: HTF Order Block ke pullback par LTF mein Choch milne par OB zone ke start par Limit Order lagayein. Stop Loss OB ke upar/neeche rakhein aur Target next HTF zone ya 1:2 R:R tak manage karein.",
   "- 15m chart pe 9 & 15 EMA crossover + 30\u00b0 angle. \n- Entry: Candle confirmation\n- SL: High/Low of entry candle \n- Target: 1:2",
   "Order Block (OB) pe market aane par reversal candle dekhe, entry karein, OB ke niche SL lagayein, aur agle support/resistance par target rakhein.",
@@ -78,5 +77,6 @@
   "No trading rule provided.",
   "[Crypto News Rule] Safe DeFi par focus karo, quantum security rakho, aur wallet hacks se bachne ke liye strong self-custody use karo.",
   "Resistance ke paas market consolidate hone ke baad, breakout candle ke high break hone par buy entry le, aur SL breakout candle ke low par rakhe.",
-  "Altcoin season tab start hota hai jab Bitcoin dominance girne lagta hai aur altcoins BTC se zyada outperform karne lagte hain."
+  "Altcoin season tab start hota hai jab Bitcoin dominance girne lagta hai aur altcoins BTC se zyada outperform karne lagte hain.",
+  "Sell at retest of resistance zone. SL above swing high, Target near next support level."
 ]
