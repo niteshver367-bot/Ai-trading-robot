@@ -3,90 +3,85 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Manual-Refresh 25-Linked ML Robot</title>
+  <title>Full-Transparency 25-Linked ML Robot</title>
   <style>
-    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #0b0e14; color: #f1f5f9; padding: 14px; }
-    .header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid #1e293b; }
-    .title { font-size: 18px; font-weight: 700; color: #38bdf8; }
-    .scan-btn { background: #2563eb; color: #fff; border: none; padding: 10px 14px; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer; }
-    .scan-btn:active { background: #1d4ed8; }
-    .stats-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
-    .stat-card { background: #131822; border: 1px solid #1e293b; border-radius: 10px; padding: 10px 6px; text-align: center; }
-    .stat-num { font-size: 16px; font-weight: 700; color: #34d399; }
-    .stat-lbl { font-size: 11px; color: #94a3b8; margin-top: 3px; }
-    .learn-box { background: #131822; border: 1px solid #1e293b; border-radius: 10px; padding: 12px; margin: 12px 0; }
-    .learn-title { font-size: 13px; font-weight: 600; color: #fbbf24; margin-bottom: 8px; }
-    .input-row { display: flex; gap: 8px; }
-    input { flex: 1; background: #0b0e14; border: 1px solid #334155; color: #fff; padding: 8px 10px; border-radius: 6px; font-size: 13px; }
-    .learn-btn { background: #059669; color: #fff; border: none; padding: 8px 12px; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer; }
-    .live-banner { background: #052e16; border: 1px solid #22c55e; border-radius: 10px; padding: 10px 12px; margin: 12px 0; text-align: center; font-size: 13px; font-weight: 600; color: #4ade80; }
-    .status { font-size: 12px; color: #94a3b8; margin: 8px 0; }
-    .card { background: #131822; border: 1px solid #1e293b; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
-    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .symbol { font-size: 16px; font-weight: 700; }
-    .live-pill { font-size: 11px; background: #0f172a; color: #38bdf8; border: 1px solid #0284c7; padding: 2px 7px; border-radius: 5px; margin-left: 6px; font-weight: 700; }
-    .badge-long { background: #064e3b; color: #34d399; padding: 4px 10px; border-radius: 6px; font-weight: 700; font-size: 12px; }
-    .badge-short { background: #7f1d1d; color: #f87171; padding: 4px 10px; border-radius: 6px; font-weight: 700; font-size: 12px; }
-    .tags-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
-    .strat-tag { background: #1e293b; color: #fbbf24; border: 1px solid #334155; padding: 3px 8px; border-radius: 5px; font-size: 11px; font-weight: 600; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #0b0e14; color: #f1f5f9; padding: 12px; }
+    .header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid #1e293b; }
+    .title { font-size: 17px; font-weight: 800; color: #38bdf8; }
+    .scan-btn { background: #2563eb; color: #fff; border: none; padding: 9px 13px; border-radius: 8px; font-weight: 700; font-size: 12.5px; cursor: pointer; }
+    .stats-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; }
+    .stat-card { background: #131822; border: 1px solid #1e293b; border-radius: 8px; padding: 7px 4px; text-align: center; }
+    .stat-num { font-size: 14px; font-weight: 800; color: #34d399; }
+    .stat-lbl { font-size: 10px; color: #94a3b8; margin-top: 2px; }
+    .status { font-size: 11.5px; color: #94a3b8; margin: 6px 0 10px 0; display: flex; justify-content: space-between; }
+
+    .card { background: #131822; border: 1.5px solid #263348; border-radius: 12px; padding: 12px; margin-bottom: 14px; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .symbol { font-size: 16px; font-weight: 800; color: #fff; }
+    .badge-long { background: #059669; color: #fff; padding: 4px 10px; border-radius: 6px; font-weight: 800; font-size: 12px; }
+    .badge-short { background: #dc2626; color: #fff; padding: 4px 10px; border-radius: 6px; font-weight: 800; font-size: 12px; }
+
+    .tags-row { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+    .strat-tag { background: #1e293b; color: #fbbf24; border: 1px solid #334155; padding: 2px 7px; border-radius: 5px; font-size: 10.5px; font-weight: 700; }
+
     .chart-box { background: #090d16; border: 1px solid #1e293b; border-radius: 8px; padding: 6px; margin-bottom: 8px; }
-    .chart-legend { display: flex; justify-content: space-between; font-size: 10px; color: #94a3b8; margin-top: 4px; padding: 0 4px; }
-    .mark-details { font-size: 11px; color: #cbd5e1; background: #0b1120; padding: 8px; border-radius: 6px; border-left: 3px solid #eab308; margin-bottom: 8px; line-height: 1.45; }
-    .profit-bar { display: flex; justify-content: space-between; font-size: 11.5px; background: #052e16; color: #4ade80; padding: 7px 9px; border-radius: 6px; margin-bottom: 6px; border: 1px solid #166534; font-weight: 600; }
-    .time-bar { display: flex; justify-content: space-between; font-size: 11px; color: #38bdf8; background: #0f172a; padding: 6px 8px; border-radius: 6px; margin-bottom: 6px; border: 1px solid #1e293b; }
-    .tf-strip { font-size: 11px; color: #cbd5e1; background: #0f172a; padding: 6px 8px; border-radius: 6px; margin-bottom: 8px; line-height: 1.4; }
-    .verdict { font-size: 12px; color: #e2e8f0; margin-bottom: 10px; background: #0f172a; padding: 9px; border-radius: 6px; border-left: 3px solid #38bdf8; white-space: pre-line; line-height: 1.45; }
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; font-size: 13px; }
-    .box { background: #0f131c; padding: 8px; border-radius: 8px; }
-    .label { color: #64748b; font-size: 11px; }
-    .val { font-weight: 600; margin-top: 2px; }
-    .inr { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+    .chart-legend { display: flex; justify-content: space-between; font-size: 10px; color: #94a3b8; margin-top: 3px; padding: 0 4px; }
+
+    .quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+    .q-box { background: #0b0f17; border: 1px solid #1e293b; padding: 7px 5px; border-radius: 8px; text-align: center; }
+    .q-lbl { font-size: 10px; color: #94a3b8; font-weight: 700; text-transform: uppercase; }
+    .q-val { font-size: 13.5px; font-weight: 800; margin-top: 2px; }
+    .q-inr { font-size: 10px; color: #cbd5e1; margin-top: 1px; }
+
+    .time-bar { display: flex; justify-content: space-between; font-size: 11px; color: #38bdf8; background: #0f172a; padding: 6px 8px; border-radius: 6px; margin-bottom: 6px; font-weight: 700; }
+    .pts-strip { font-size: 10.5px; color: #a7f3d0; background: #06281e; border: 1px solid #065f46; padding: 5px 8px; border-radius: 6px; margin-bottom: 6px; font-weight: 600; }
+    .verdict { font-size: 11.5px; color: #e2e8f0; background: #0f172a; padding: 8px; border-radius: 6px; border-left: 3px solid #38bdf8; white-space: pre-line; line-height: 1.4; }
+
+    .learn-box { background: #131822; border: 1px solid #1e293b; border-radius: 10px; padding: 10px; margin-top: 12px; }
+    .input-row { display: flex; gap: 6px; margin-top: 6px; }
+    input { flex: 1; background: #0b0e14; border: 1px solid #334155; color: #fff; padding: 7px 9px; border-radius: 6px; font-size: 12px; }
+    .learn-btn { background: #059669; color: #fff; border: none; padding: 7px 10px; border-radius: 6px; font-weight: 700; font-size: 12px; cursor: pointer; }
   </style>
 </head>
 <body>
   <div class="header">
     <div class="title">👑 Full-Decision ML Robot</div>
-    <button id="scanBtn" class="scan-btn" onclick="manualRefreshScan()">🔄 Refresh / Live Scan</button>
+    <button id="scanBtn" class="scan-btn" onclick="manualRefreshScan()">🔄 Live Scan</button>
   </div>
 
   <div class="stats-bar">
     <div class="stat-card">
       <div id="vidWatched" class="stat-num">0</div>
-      <div class="stat-lbl">📺 Videos Dekhi</div>
+      <div class="stat-lbl">📺 Videos</div>
     </div>
     <div class="stat-card">
       <div id="chartsRead" class="stat-num">0</div>
-      <div class="stat-lbl">📊 Purane Charts Padhe</div>
+      <div class="stat-lbl">📊 Charts</div>
     </div>
     <div class="stat-card">
       <div id="stratCount" class="stat-num">0</div>
-      <div class="stat-lbl">🧠 Saved Strategies</div>
+      <div class="stat-lbl">🧠 Strategies</div>
     </div>
   </div>
+
+  <div id="status" class="status">
+    <span id="lastTime">🟢 Ready</span>
+    <span id="learnMini" style="color:#34d399">24/7 Learner ON</span>
+  </div>
+
+  <div id="signalsList"></div>
 
   <div class="learn-box">
-    <div class="learn-title">🤖 24/7 YouTube Auto-Learner (Khud + Manual Link)</div>
+    <div style="font-size:12px; font-weight:700; color:#fbbf24;">🤖 YouTube Strategy Link Add Karein</div>
     <div class="input-row">
-      <input id="ytUrl" type="text" placeholder="YouTube Channel ya Video link dalein..." />
-      <button id="learnBtn" class="learn-btn" onclick="startAutoLearn()">Auto Seekho</button>
+      <input id="ytUrl" type="text" placeholder="YouTube Video ya Channel link..." />
+      <button class="learn-btn" onclick="startAutoLearn()">Seekho</button>
     </div>
-    <div id="learnStatus" style="font-size:12px; color:#34d399; margin-top:8px;"></div>
+    <div id="learnStatus" style="font-size:11px; color:#34d399; margin-top:6px;"></div>
   </div>
-
-  <div class="live-banner" id="mlStatusMsg">⚡ Manual Refresh Mode — "Refresh / Live Scan" dabakar naya chart dekhein!</div>
-  <div id="status" class="status"></div>
-  <div id="signalsList"></div>
 
   <script>
     const BASE_URL = ["https://", "ai-trading-robot-3dsx.", "onrender.com"].join("");
-    const urlInput = document.getElementById("ytUrl");
-
-    const savedLink = localStorage.getItem("active_channel_link") || "";
-    if (savedLink && (savedLink.includes("youtube.com") || savedLink.includes("youtu.be"))) {
-      urlInput.value = savedLink;
-    } else {
-      localStorage.removeItem("active_channel_link");
-    }
 
     function renderMarkedChart(s) {
       const candles = s.chart_candles || [];
@@ -106,7 +101,7 @@
       const liveP = s.live_price || candles[candles.length - 1].c;
       const yLive = getY(liveP);
 
-      const chartRight = W - 54;
+      const chartRight = W - 52;
       const step = (chartRight - 8) / candles.length;
       let candleSvg = "";
       let emaPoints = [];
@@ -117,20 +112,15 @@
         const x = 8 + i * step;
         const cx = x + step * 0.35;
         const isGreen = c.c >= c.o;
-        const isLastLive = (i === candles.length - 1);
-        const col = isLastLive ? (isGreen ? "#4ade80" : "#fb7185") : (isGreen ? "#22c55e" : "#ef4444");
+        const col = isGreen ? "#22c55e" : "#ef4444";
         const yHigh = getY(c.h);
         const yLow = getY(c.l);
         const yTop = getY(Math.max(c.o, c.c));
         const yBot = getY(Math.min(c.o, c.c));
-        const bodyH = Math.max(2, yBot - yTop);
+        candleSvg += `<line x1="${cx}" y1="${yHigh}" x2="${cx}" y2="${yLow}" stroke="${col}" stroke-width="1"/>`;
+        candleSvg += `<rect x="${x}" y="${yTop}" width="${Math.max(3, step*0.72)}" height="${Math.max(2, yBot - yTop)}" fill="${col}"/>`;
 
-        candleSvg += `<line x1="${cx}" y1="${yHigh}" x2="${cx}" y2="${yLow}" stroke="${col}" stroke-width="${isLastLive ? '1.6' : '1'}"/>`;
-        candleSvg += `<rect x="${x}" y="${yTop}" width="${Math.max(3, step*0.72)}" height="${bodyH}" fill="${col}" ${isLastLive ? 'stroke="#ffffff" stroke-width="0.6"' : ''}/>`;
-
-        if (c.e) {
-          emaPoints.push(`${cx},${getY(c.e)}`);
-        }
+        if (c.e) emaPoints.push(`${cx},${getY(c.e)}`);
         if (s.sweep_idx === i) {
           const markY = s.side === "LONG" ? yLow + 6 : yHigh - 6;
           sweepMarker = `<circle cx="${cx}" cy="${markY}" r="5" fill="none" stroke="#fbbf24" stroke-width="1.5"/>
@@ -157,7 +147,6 @@
       const profH = Math.abs(yTgt - yEntry);
       const lossTop = Math.min(yEntry, ySL);
       const lossH = Math.abs(ySL - yEntry);
-
       const emaLine = emaPoints.length > 1 ? `<polyline fill="none" stroke="#a855f7" stroke-width="1.2" points="${emaPoints.join(' ')}"/>` : "";
 
       return `
@@ -172,7 +161,7 @@
             <rect x="${rrX}" y="${profTop}" width="${rrW}" height="${profH}" fill="#22c55e" opacity="0.22"/>
             <rect x="${rrX}" y="${lossTop}" width="${rrW}" height="${lossH}" fill="#ef4444" opacity="0.22"/>
 
-            ${candles.length > 0 ? candleSvg : ""}
+            ${candleSvg}
             ${emaLine}
             ${trendlineSvg}
             ${sweepMarker}
@@ -191,8 +180,8 @@
             <text x="${chartRight + 3}" y="${ySL + 3}" fill="#f87171" font-size="8" font-weight="bold">SL</text>
           </svg>
           <div class="chart-legend">
-            <span><span style="color:#facc15">--- Live Tick</span> | <span style="color:#06b6d4">--- Trend</span> | <span style="color:#a855f7">~ EMA21</span></span>
-            <span style="color:#38bdf8">● Manual Refresh Ready</span>
+            <span><span style="color:#facc15">--- Live</span> | <span style="color:#06b6d4">--- Trend</span> | <span style="color:#a855f7">~ EMA21</span></span>
+            <span style="color:#38bdf8">● Manual Refresh</span>
           </div>
         </div>`;
     }
@@ -204,93 +193,78 @@
       try {
         await fetch(BASE_URL + "/api/signals?force=true");
         setTimeout(async () => {
-          await loadMLCards(false);
+          await loadMLCards();
           await checkAutoStatus();
-          btn.innerText = "🔄 Refresh / Live Scan";
+          btn.innerText = "🔄 Live Scan";
           btn.disabled = false;
         }, 3500);
       } catch (e) {
-        btn.innerText = "🔄 Refresh / Live Scan";
+        btn.innerText = "🔄 Live Scan";
         btn.disabled = false;
       }
     }
 
-    async function loadMLCards(forceScan = false) {
+    async function loadMLCards() {
       try {
-        const endpoint = forceScan ? "/api/signals?force=true" : "/api/signals";
-        const res = await fetch(BASE_URL + endpoint);
+        const res = await fetch(BASE_URL + "/api/signals");
         const data = await res.json();
 
         if (data.videos_watched !== undefined) document.getElementById("vidWatched").innerText = data.videos_watched;
         if (data.historical_charts !== undefined) document.getElementById("chartsRead").innerText = data.historical_charts.toLocaleString();
         if (data.learned_total !== undefined) document.getElementById("stratCount").innerText = data.learned_total;
-
-        document.getElementById("mlStatusMsg").innerText = "✅ Manual Refresh Active — Naya chart dekhne ke liye upar 'Refresh / Live Scan' dabayein!";
-        document.getElementById("status").innerText = `🟢 Last Refreshed: ${data.updated_at}`;
+        document.getElementById("lastTime").innerText = `🟢 Updated: ${data.updated_at}`;
 
         const list = document.getElementById("signalsList");
         if (!data.signals || data.signals.length === 0) {
-          list.innerHTML = `<div class="card">🔄 Server scan chal raha hai — 5 second baad upar <b>Refresh / Live Scan</b> button dabayein.</div>`;
+          list.innerHTML = `<div class="card">🔄 Scan chal raha hai — 4 second baad upar <b>🔄 Live Scan</b> dabayein.</div>`;
           return;
         }
 
         let htmlBuffer = "";
-        data.signals.forEach((s, idx) => {
+        data.signals.forEach((s) => {
           const isLong = s.signal.includes("LONG");
-          const tagsHtml = (s.strategies_used || []).map(t => `<span class="strat-tag">⚡ ${t}</span>`).join("");
-          const chartHtml = renderMarkedChart(s);
-          const markDetailsHtml = (s.marking_details || []).map(m => `<div>${m}</div>`).join("");
-          const livePriceTag = s.live_price ? `<span class="live-pill">LIVE: $${s.live_price}</span>` : "";
+          const tagsHtml = (s.strategies_used || []).map(t => `<span class="strat-tag">${t}</span>`).join("");
 
           htmlBuffer += `
-            <div class="card" id="card-${idx}">
+            <div class="card">
               <div class="card-top">
                 <div>
                   <span class="symbol">${s.symbol}</span>
-                  ${livePriceTag}
-                  <span style="font-size:12px;color:#fbbf24"> (ML: ${s.ml_prob}%)</span>
+                  <span style="font-size:11.5px;color:#fbbf24;font-weight:700;"> • ML ${s.ml_prob}%</span>
                 </div>
                 <span class="${isLong ? 'badge-long' : 'badge-short'}">${s.signal}</span>
               </div>
 
               <div class="tags-row">${tagsHtml}</div>
 
-              <div id="chart-wrap-${idx}">${chartHtml}</div>
+              ${renderMarkedChart(s)}
 
-              ${markDetailsHtml ? `<div class="mark-details"><b>📌 ML Decision & Chart Marking:</b>${markDetailsHtml}</div>` : ''}
-
-              ${s.profit_pct ? `
-              <div class="profit-bar">
-                <span>💰 ML Profit: +${s.profit_pct}% (₹${s.profit_10k} on ₹10k)</span>
-                <span style="color:#f87171">SL Risk: -${s.risk_pct}%</span>
-              </div>` : ''}
+              <div class="quick-grid">
+                <div class="q-box">
+                  <div class="q-lbl">1. ENTRY</div>
+                  <div class="q-val" style="color:#38bdf8">$${s.entry}</div>
+                  <div class="q-inr">₹${s.entry_inr || ''}</div>
+                </div>
+                <div class="q-box">
+                  <div class="q-lbl">2. STOP LOSS</div>
+                  <div class="q-val" style="color:#f87171">$${s.stop_loss}</div>
+                  <div class="q-inr">-${s.risk_pct || ''}%</div>
+                </div>
+                <div class="q-box">
+                  <div class="q-lbl">3. TARGET</div>
+                  <div class="q-val" style="color:#34d399">$${s.target}</div>
+                  <div class="q-inr">+${s.profit_pct || ''}% (₹${s.profit_10k || ''})</div>
+                </div>
+              </div>
 
               <div class="time-bar">
-                <span>🟢 <b>Entry:</b> ${s.entry_time || ''}</span>
-                <span>🏁 <b>Exit Window:</b> ${s.exit_time || ''}</span>
+                <span>🟢 Entry: ${s.entry_time || ''}</span>
+                <span>🏁 Exit: ${s.exit_time || ''}</span>
               </div>
 
-              <div class="tf-strip">📊 <b>5m–1Y (12-TF):</b> ${s.tf_summary || ''}</div>
+              ${s.points_18_summary ? `<div class="pts-strip">📊 <b>18-Point ML Base:</b> ${s.points_18_summary}</div>` : ''}
 
-              <div class="verdict">👑 <b>Master ML Decision & Soch:</b><br/>${s.ai_reasoning || ''}</div>
-
-              <div class="grid">
-                <div class="box">
-                  <div class="label">ML ENTRY</div>
-                  <div class="val" style="color:#38bdf8">$${s.entry}</div>
-                  <div class="inr">₹${s.entry_inr || ''}</div>
-                </div>
-                <div class="box">
-                  <div class="label">ML STOP LOSS</div>
-                  <div class="val" style="color:#f87171">$${s.stop_loss}</div>
-                  <div class="inr">₹${s.sl_inr || ''}</div>
-                </div>
-                <div class="box">
-                  <div class="label">ML TARGET</div>
-                  <div class="val" style="color:#34d399">$${s.target}</div>
-                  <div class="inr">₹${s.tgt_inr || ''}</div>
-                </div>
-              </div>
+              <div class="verdict">${s.ai_reasoning || ''}</div>
             </div>`;
         });
         list.innerHTML = htmlBuffer;
@@ -298,14 +272,10 @@
     }
 
     async function startAutoLearn() {
-      const url = urlInput.value.trim();
+      const url = document.getElementById("ytUrl").value.trim();
       const lStatus = document.getElementById("learnStatus");
       if (!url) return;
-
-      localStorage.setItem("active_channel_link", url);
-      lStatus.style.color = "#fbbf24";
-      lStatus.innerText = "YouTube videos dhundh kar queue mein daal raha hai...";
-
+      lStatus.innerText = "Queue mein jod raha hai...";
       try {
         const res = await fetch(BASE_URL + "/api/start-channel-learning", {
           method: "POST",
@@ -313,16 +283,9 @@
           body: JSON.stringify({ channel_url: url })
         });
         const data = await res.json();
-        if (data.error) {
-          lStatus.style.color = "#f87171";
-          lStatus.innerText = data.error;
-        } else {
-          lStatus.style.color = "#34d399";
-          lStatus.innerText = "✅ " + data.message;
-        }
+        lStatus.innerText = data.error ? data.error : "✅ " + data.message;
       } catch (e) {
-        lStatus.style.color = "#f87171";
-        lStatus.innerText = "Server start ho raha hai, 20 sec baad try karein.";
+        lStatus.innerText = "Error — thodi der baad try karein.";
       }
     }
 
@@ -333,20 +296,11 @@
         document.getElementById("vidWatched").innerText = st.videos_watched || 0;
         document.getElementById("chartsRead").innerText = (st.historical_charts || 0).toLocaleString();
         document.getElementById("stratCount").innerText = st.learned_count || 0;
-
-        const lStatus = document.getElementById("learnStatus");
-        if (st.running || st.remaining_videos > 0) {
-          lStatus.style.color = "#38bdf8";
-          lStatus.innerText = `🔄 24/7 YouTube Auto-Learner Active... Bachi videos: ${st.remaining_videos}`;
-        } else {
-          localStorage.removeItem("active_channel_link");
-          lStatus.style.color = "#34d399";
-          lStatus.innerText = `✅ 24/7 YouTube Auto-Learner Active — Nayi videos khud dhundh raha hai.`;
-        }
+        document.getElementById("learnMini").innerText = `📺 Queue: ${st.remaining_videos || 0}`;
       } catch (e) {}
     }
 
-    loadMLCards(false);
+    loadMLCards();
     checkAutoStatus();
   </script>
 </body>
