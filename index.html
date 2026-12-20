@@ -3,27 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Instant ML Trade Robot</title>
+  <title>00s–1Y Live Chart + Live Crypto News + 20-ML Robot</title>
   <style>
     body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #0b0e14; color: #f1f5f9; padding: 12px; }
     .header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid #1e293b; }
-    .title { font-size: 17px; font-weight: 800; color: #38bdf8; }
+    .title { font-size: 16.5px; font-weight: 800; color: #38bdf8; }
     .scan-btn { background: #2563eb; color: #fff; border: none; padding: 9px 14px; border-radius: 8px; font-weight: 700; font-size: 12.5px; cursor: pointer; }
-    .scan-btn:active { background: #1d4ed8; }
     .stats-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; }
     .stat-card { background: #131822; border: 1px solid #1e293b; border-radius: 8px; padding: 7px 4px; text-align: center; }
     .stat-num { font-size: 14px; font-weight: 800; color: #34d399; }
     .stat-lbl { font-size: 10px; color: #94a3b8; margin-top: 2px; }
-    .status { font-size: 11.5px; color: #94a3b8; margin: 6px 0 10px 0; display: flex; justify-content: space-between; }
+    .status { font-size: 11.5px; color: #94a3b8; margin: 6px 0 8px 0; display: flex; justify-content: space-between; }
+
+    /* LIVE CRYPTO NEWS BOX */
+    .news-box { background: #0f172a; border: 1px solid #1e3a8a; border-radius: 10px; padding: 9px 11px; margin-bottom: 12px; }
+    .news-title { font-size: 11.5px; font-weight: 800; color: #60a5fa; margin-bottom: 4px; }
+    .news-item { font-size: 11px; color: #cbd5e1; line-height: 1.35; margin-bottom: 3px; }
 
     .card { background: #131822; border: 1.5px solid #263348; border-radius: 12px; padding: 12px; margin-bottom: 14px; }
+    .pin-strip { font-size: 10.5px; font-weight: 800; color: #fbbf24; background: #1e1b10; border: 1px solid #854d0e; padding: 3px 8px; border-radius: 5px; display: inline-block; margin-bottom: 6px; }
     .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
     .symbol { font-size: 16px; font-weight: 800; color: #fff; }
     .badge-long { background: #059669; color: #fff; padding: 4px 10px; border-radius: 6px; font-weight: 800; font-size: 12px; }
     .badge-short { background: #dc2626; color: #fff; padding: 4px 10px; border-radius: 6px; font-weight: 800; font-size: 12px; }
 
-    .tags-row { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
-    .strat-tag { background: #1e293b; color: #fbbf24; border: 1px solid #334155; padding: 2px 7px; border-radius: 5px; font-size: 10.5px; font-weight: 700; }
+    .tf-tabs { display: flex; gap: 4px; overflow-x: auto; margin-bottom: 6px; padding-bottom: 2px; }
+    .tf-tab { background: #0f172a; color: #94a3b8; border: 1px solid #1e293b; padding: 4px 7px; border-radius: 5px; font-size: 10.5px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+    .tf-tab.active { background: #2563eb; color: #fff; border-color: #3b82f6; }
 
     .chart-box { background: #090d16; border: 1px solid #1e293b; border-radius: 8px; padding: 6px; margin-bottom: 8px; }
     .chart-legend { display: flex; justify-content: space-between; font-size: 10px; color: #94a3b8; margin-top: 3px; padding: 0 4px; }
@@ -46,7 +52,7 @@
 </head>
 <body>
   <div class="header">
-    <div class="title">👑 Full-Decision ML Robot</div>
+    <div class="title">👑 00s–1Y Live 20-ML Robot</div>
     <button id="scanBtn" class="scan-btn" onclick="manualRefresh()">🔄 Refresh</button>
   </div>
 
@@ -66,8 +72,13 @@
   </div>
 
   <div id="status" class="status">
-    <span id="lastTime">🟢 Live ML Active</span>
+    <span id="lastTime">🟢 00s–1Y Live Chart + News Active</span>
     <span id="learnMini" style="color:#34d399">24/7 Learner ON</span>
+  </div>
+
+  <div id="newsBox" class="news-box" style="display:none;">
+    <div class="news-title">📰 Net Live Crypto Currency News (20-ML Clue Feed)</div>
+    <div id="newsList"></div>
   </div>
 
   <div id="signalsList"></div>
@@ -83,9 +94,24 @@
 
   <script>
     const BASE_URL = ["https://", "ai-trading-robot-3dsx.", "onrender.com"].join("");
+    let GLOBAL_SIGNALS = [];
+    let ACTIVE_TFS = {};
 
-    function renderMarkedChart(s) {
-      const candles = s.chart_candles || [];
+    function switchCardTF(cardIdx, tfName) {
+      ACTIVE_TFS[cardIdx] = tfName;
+      const s = GLOBAL_SIGNALS[cardIdx];
+      if (!s) return;
+      document.getElementById(`chart-area-${cardIdx}`).innerHTML = renderMarkedChart(s, tfName);
+      const btns = document.querySelectorAll(`.tf-btn-${cardIdx}`);
+      btns.forEach(b => {
+        if (b.dataset.tf === tfName) b.classList.add("active");
+        else b.classList.remove("active");
+      });
+    }
+
+    function renderMarkedChart(s, tfName = "5m") {
+      const tfMap = s.tf_charts || {};
+      const candles = (tfMap[tfName] && tfMap[tfName].length > 0) ? tfMap[tfName] : (s.chart_candles || []);
       if (candles.length === 0) return "";
       const W = 320, H = 165;
       const allVals = candles.flatMap(c => [c.h, c.l]).concat([s.entry, s.stop_loss, s.target]);
@@ -97,8 +123,8 @@
       const yEntry = getY(s.entry);
       const ySL = getY(s.stop_loss);
       const yTgt = getY(s.target);
-      const ySup = getY(s.support || minP);
-      const yRes = getY(s.resistance || maxP);
+      const ySup = getY(Math.min(...candles.map(c => c.l)));
+      const yRes = getY(Math.max(...candles.map(c => c.h)));
       const liveP = s.live_price || candles[candles.length - 1].c;
       const yLive = getY(liveP);
 
@@ -106,8 +132,6 @@
       const step = (chartRight - 8) / candles.length;
       let candleSvg = "";
       let emaPoints = [];
-      let sweepMarker = "";
-      let bosTag = "";
 
       candles.forEach((c, i) => {
         const x = 8 + i * step;
@@ -120,27 +144,8 @@
         const yBot = getY(Math.min(c.o, c.c));
         candleSvg += `<line x1="${cx}" y1="${yHigh}" x2="${cx}" y2="${yLow}" stroke="${col}" stroke-width="1"/>`;
         candleSvg += `<rect x="${x}" y="${yTop}" width="${Math.max(3, step*0.72)}" height="${Math.max(2, yBot - yTop)}" fill="${col}"/>`;
-
         if (c.e) emaPoints.push(`${cx},${getY(c.e)}`);
-        if (s.sweep_idx === i) {
-          const markY = s.side === "LONG" ? yLow + 6 : yHigh - 6;
-          sweepMarker = `<circle cx="${cx}" cy="${markY}" r="5" fill="none" stroke="#fbbf24" stroke-width="1.5"/>
-                         <text x="${cx - 12}" y="${markY + (s.side === 'LONG' ? 10 : -7)}" fill="#fbbf24" font-size="7" font-weight="bold">SWEEP</text>`;
-        }
-        if (i === candles.length - 3 && s.has_bos) {
-          const bosY = s.side === "LONG" ? yHigh - 6 : yLow + 10;
-          bosTag = `<text x="${cx - 10}" y="${bosY}" fill="#38bdf8" font-size="7.5" font-weight="bold">BOS ⚡</text>`;
-        }
       });
-
-      let trendlineSvg = "";
-      if (s.trendline) {
-        const tx1 = 8 + s.trendline.i1 * step + step * 0.35;
-        const ty1 = getY(s.trendline.v1);
-        const tx2 = 8 + s.trendline.i2 * step + step * 0.35;
-        const ty2 = getY(s.trendline.v2);
-        trendlineSvg = `<line x1="${tx1}" y1="${ty1}" x2="${tx2}" y2="${ty2}" stroke="#06b6d4" stroke-width="1.5" stroke-dasharray="3,2"/>`;
-      }
 
       const rrX = chartRight - 36;
       const rrW = 36;
@@ -154,19 +159,16 @@
         <div class="chart-box">
           <svg viewBox="0 0 ${W} ${H}" width="100%" height="165">
             <rect x="6" y="${yRes - 4}" width="${chartRight - 6}" height="8" fill="#ef4444" opacity="0.18"/>
-            <text x="10" y="${yRes + 2}" fill="#fca5a5" font-size="7" font-weight="bold">SUPPLY OB</text>
+            <text x="10" y="${yRes + 2}" fill="#fca5a5" font-size="7" font-weight="bold">SUPPLY BMP (${tfName})</text>
 
             <rect x="6" y="${ySup - 4}" width="${chartRight - 6}" height="8" fill="#22c55e" opacity="0.18"/>
-            <text x="10" y="${ySup + 2}" fill="#86efac" font-size="7" font-weight="bold">DEMAND OB</text>
+            <text x="10" y="${ySup + 2}" fill="#86efac" font-size="7" font-weight="bold">DEMAND BMP (${tfName})</text>
 
             <rect x="${rrX}" y="${profTop}" width="${rrW}" height="${profH}" fill="#22c55e" opacity="0.22"/>
             <rect x="${rrX}" y="${lossTop}" width="${rrW}" height="${lossH}" fill="#ef4444" opacity="0.22"/>
 
             ${candleSvg}
             ${emaLine}
-            ${trendlineSvg}
-            ${sweepMarker}
-            ${bosTag}
 
             <line x1="6" y1="${yLive}" x2="${chartRight}" y2="${yLive}" stroke="#facc15" stroke-width="1" stroke-dasharray="2,2"/>
             <text x="${chartRight + 3}" y="${yLive + 3}" fill="#facc15" font-size="7.5" font-weight="bold">LIVE</text>
@@ -181,8 +183,8 @@
             <text x="${chartRight + 3}" y="${ySL + 3}" fill="#f87171" font-size="8" font-weight="bold">SL</text>
           </svg>
           <div class="chart-legend">
-            <span><span style="color:#facc15">--- Live</span> | <span style="color:#06b6d4">--- Trend</span> | <span style="color:#a855f7">~ EMA21</span></span>
-            <span style="color:#38bdf8">● Manual Refresh</span>
+            <span><span style="color:#facc15">--- Live $${liveP}</span> | <span style="color:#a855f7">~ EMA9</span></span>
+            <span style="color:#38bdf8">● ${tfName} Live Chart</span>
           </div>
         </div>`;
     }
@@ -203,16 +205,28 @@
         if (data.learned_total !== undefined) document.getElementById("stratCount").innerText = data.learned_total;
         if (data.updated_at) document.getElementById("lastTime").innerText = `🟢 Updated: ${data.updated_at}`;
 
+        if (data.live_news && data.live_news.length > 0) {
+          document.getElementById("newsBox").style.display = "block";
+          document.getElementById("newsList").innerHTML = data.live_news.slice(0, 3).map(n => `<div class="news-item">• ${n}</div>`).join("");
+        }
+
         const list = document.getElementById("signalsList");
         if (!data.signals || data.signals.length === 0) return;
 
+        GLOBAL_SIGNALS = data.signals;
+        const tfList = ["00s", "5m", "15m", "1H", "4H", "1D", "1W", "1M", "1Y"];
+
         let htmlBuffer = "";
-        data.signals.forEach((s) => {
+        data.signals.forEach((s, idx) => {
           const isLong = s.signal.includes("LONG");
-          const tagsHtml = (s.strategies_used || []).map(t => `<span class="strat-tag">${t}</span>`).join("");
+          const selTf = ACTIVE_TFS[idx] || "5m";
+          const tfButtonsHtml = tfList.map(tf =>
+            `<button class="tf-tab tf-btn-${idx} ${tf === selTf ? 'active' : ''}" data-tf="${tf}" onclick="switchCardTF(${idx}, '${tf}')">${tf}</button>`
+          ).join("");
 
           htmlBuffer += `
             <div class="card">
+              ${s.pin_badge ? `<div class="pin-strip">${s.pin_badge}</div>` : ''}
               <div class="card-top">
                 <div>
                   <span class="symbol">${s.symbol}</span>
@@ -221,13 +235,12 @@
                 <span class="${isLong ? 'badge-long' : 'badge-short'}">${s.signal}</span>
               </div>
 
-              <div class="tags-row">${tagsHtml}</div>
-
-              ${renderMarkedChart(s)}
+              <div class="tf-tabs">${tfButtonsHtml}</div>
+              <div id="chart-area-${idx}">${renderMarkedChart(s, selTf)}</div>
 
               <div class="quick-grid">
                 <div class="q-box">
-                  <div class="q-lbl">1. ENTRY</div>
+                  <div class="q-lbl">1. ENTRY (FIXED)</div>
                   <div class="q-val" style="color:#38bdf8">$${s.entry}</div>
                   <div class="q-inr">₹${s.entry_inr || ''}</div>
                 </div>
@@ -237,7 +250,7 @@
                   <div class="q-inr">-${s.risk_pct || ''}%</div>
                 </div>
                 <div class="q-box">
-                  <div class="q-lbl">3. TARGET</div>
+                  <div class="q-lbl">3. TARGET (FIXED)</div>
                   <div class="q-val" style="color:#34d399">$${s.target}</div>
                   <div class="q-inr">+${s.profit_pct || ''}% (₹${s.profit_10k || ''})</div>
                 </div>
@@ -248,7 +261,7 @@
                 <span>🏁 Exit: ${s.exit_time || ''}</span>
               </div>
 
-              ${s.points_18_summary ? `<div class="pts-strip">📊 <b>18-Point ML Base:</b> ${s.points_18_summary}</div>` : ''}
+              ${s.debate_summary ? `<div class="pts-strip">${s.debate_summary}</div>` : ''}
 
               <div class="verdict">${s.ai_reasoning || ''}</div>
             </div>`;
