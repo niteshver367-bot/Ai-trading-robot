@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Full-Transparency 25-Linked ML Robot</title>
+  <title>Instant ML Trade Robot</title>
   <style>
     body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #0b0e14; color: #f1f5f9; padding: 12px; }
     .header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid #1e293b; }
     .title { font-size: 17px; font-weight: 800; color: #38bdf8; }
-    .scan-btn { background: #2563eb; color: #fff; border: none; padding: 9px 13px; border-radius: 8px; font-weight: 700; font-size: 12.5px; cursor: pointer; }
+    .scan-btn { background: #2563eb; color: #fff; border: none; padding: 9px 14px; border-radius: 8px; font-weight: 700; font-size: 12.5px; cursor: pointer; }
+    .scan-btn:active { background: #1d4ed8; }
     .stats-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; }
     .stat-card { background: #131822; border: 1px solid #1e293b; border-radius: 8px; padding: 7px 4px; text-align: center; }
     .stat-num { font-size: 14px; font-weight: 800; color: #34d399; }
@@ -46,7 +47,7 @@
 <body>
   <div class="header">
     <div class="title">👑 Full-Decision ML Robot</div>
-    <button id="scanBtn" class="scan-btn" onclick="manualRefreshScan()">🔄 Live Scan</button>
+    <button id="scanBtn" class="scan-btn" onclick="manualRefresh()">🔄 Refresh</button>
   </div>
 
   <div class="stats-bar">
@@ -65,7 +66,7 @@
   </div>
 
   <div id="status" class="status">
-    <span id="lastTime">🟢 Ready</span>
+    <span id="lastTime">🟢 Live ML Active</span>
     <span id="learnMini" style="color:#34d399">24/7 Learner ON</span>
   </div>
 
@@ -186,39 +187,24 @@
         </div>`;
     }
 
-    async function manualRefreshScan() {
-      const btn = document.getElementById("scanBtn");
-      btn.innerText = "⏳ Scanning...";
-      btn.disabled = true;
-      try {
-        await fetch(BASE_URL + "/api/signals?force=true");
-        setTimeout(async () => {
-          await loadMLCards();
-          await checkAutoStatus();
-          btn.innerText = "🔄 Live Scan";
-          btn.disabled = false;
-        }, 3500);
-      } catch (e) {
-        btn.innerText = "🔄 Live Scan";
-        btn.disabled = false;
-      }
+    async function manualRefresh() {
+      await loadMLCards(true);
+      await checkAutoStatus();
     }
 
-    async function loadMLCards() {
+    async function loadMLCards(forceRefresh = false) {
       try {
-        const res = await fetch(BASE_URL + "/api/signals");
+        const endpoint = forceRefresh ? "/api/signals?force=true" : "/api/signals";
+        const res = await fetch(BASE_URL + endpoint);
         const data = await res.json();
 
         if (data.videos_watched !== undefined) document.getElementById("vidWatched").innerText = data.videos_watched;
         if (data.historical_charts !== undefined) document.getElementById("chartsRead").innerText = data.historical_charts.toLocaleString();
         if (data.learned_total !== undefined) document.getElementById("stratCount").innerText = data.learned_total;
-        document.getElementById("lastTime").innerText = `🟢 Updated: ${data.updated_at}`;
+        if (data.updated_at) document.getElementById("lastTime").innerText = `🟢 Updated: ${data.updated_at}`;
 
         const list = document.getElementById("signalsList");
-        if (!data.signals || data.signals.length === 0) {
-          list.innerHTML = `<div class="card">🔄 Scan chal raha hai — 4 second baad upar <b>🔄 Live Scan</b> dabayein.</div>`;
-          return;
-        }
+        if (!data.signals || data.signals.length === 0) return;
 
         let htmlBuffer = "";
         data.signals.forEach((s) => {
@@ -300,7 +286,7 @@
       } catch (e) {}
     }
 
-    loadMLCards();
+    loadMLCards(false);
     checkAutoStatus();
   </script>
 </body>
