@@ -1,5 +1,4 @@
 [
-  "Sure, here are the strategy rules explained in simple Hindi-English:\n\n*   **Entry Rule**:\n    *   **Higher Timeframe (HTF)**: Look for a liquidity sweep followed by a break of structure (BOS) and an Order Block (OB).\n    *   **Lower Timeframe (LTF)**: Wait for price to enter the HTF OB, and look for an inverted Fair Value Gap (iFVG) or market structure shift (MSS). Enter a Limit order at the 50% midpoint of the iFVG (Buy Limit for bullish, Sell Limit for bearish).\n\n*   **Stop-Loss & Take-Profit (SL & TP)**:\n    *   **Stop-Loss (SL)**: Place the stop-loss just beyond the opposite edge of the iFVG or OB zone.\n    *   **Take-Profit (TP)**: Target the nearest higher timeframe (HTF) buy-side liquidity (for longs) or sell-side liquidity (for shorts).",
   "Here are the trading rules shown in the video:\n\n- **Entry Strategy:** Look for a liquidity sweep (break below previous swing low), followed by a market structure shift (CHoCH) and a Fair Value Gap (FVG). Enter a long position when price retests the Point of Interest (POI) near the FVG.\n- **Stop-Loss and Target:** Place the Stop-Loss just below the liquidity sweep level, and set the Target at the recent higher high (HH) liquidity level.",
   "Sure! Here are the simple strategy rules shown in the video:\n\n* **Entry:** Price makes a CHoCH (Change of Character), reaches the POI (Point of Interest) zone, and forms a bullish candle.\n* **Stop Loss / Target:** Stop-loss is set below the POI zone and target is set near the recent Higher High (HH).",
   "Ye rha aapka SMC entry strategy ka short summary:\n\n* **Entry Rule:** Wait for a CHoCH (Change of Character) following a downtrend, and then enter a long trade once the price pulls back to the Point of Interest (POI) near the recent low.\n* **Exit Rule:** Set your Stop-Loss just below the POI/support zone, and target the previous high (HH).",
@@ -78,5 +77,6 @@
   "- Entry: Breakout of flag pattern.\n- SL: Swing low.\n- Target: 1.618 Fib extension.",
   "Resistance ke upar candle close hone par breakout maanein, volume dekhein aur retest ke baad confirmation lekar entry karein.",
   "**Entry:** Inside Bar ke High/Low ka body se breakout hone par.  \n**SL:** Fake breakout se bachne ke liye wick breakout par entry na lein.  \n**Target:** 1:2.",
-  "Resist/Support ke break hone parcandle close hone ka wait karein, phir retest par entry karein. SL support/resistance ke opposite side rakhein."
+  "Resist/Support ke break hone parcandle close hone ka wait karein, phir retest par entry karein. SL support/resistance ke opposite side rakhein.",
+  "Breakout ke baad price range mein wapas aane par short trade lo. SL fake breakout ke high par, Target support level par."
 ]
