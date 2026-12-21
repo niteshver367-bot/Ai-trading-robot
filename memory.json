@@ -1,5 +1,4 @@
 [
-  "Delta.Exchange par 100x leverage se Bitcoin Perpetual trade karein. Loss profit me set-off hoga, no 30% flat tax!",
   "EMA 10 crosses EMA 20 upwards = Long, Exit on reverse cross. SL: Small reverse cross. Target: No limit.",
   "[Crypto News Rule] Aptos ne post-quantum signatures pass kiye. 100% support mila, long term bullish hai, Aptos par nazar rakho!",
   "**Resistance breakout** par entry lo. SL **breakout candle ke low** par rakhho, aur **resistance level se upar target** set karo.",
@@ -78,5 +77,6 @@
   "**ORB Trading Rule:**\nORB High/Low breakout pe candle close hone do. Retest aur confirmation candle ke baad Trade enter karo, SL retest candle ke opposite aur target 2x SL rakho.",
   "**Order Block + Liquidity Sweep Strategy:**\n* **Entry:** Liquidity sweep ke baad CISD ho aur price Order Block ko tap kare. \n* **SL:** OB/Sweep level ke niche.\n* **Target:** 1:2 ya Swing High.",
   "[Crypto News Rule] Bridge hacks aur exploit news par alert raho; vulnerable tokens me entry mat lo, dump hote hi short karo ya exit karo.",
-  "**Buy Rule:** Mark the swing low, wait for a break of the swing high, then buy at the last red candle (+OB) and FVG confluence, with SL below the OB."
+  "**Buy Rule:** Mark the swing low, wait for a break of the swing high, then buy at the last red candle (+OB) and FVG confluence, with SL below the OB.",
+  "Bullish OB par entry lo, stop-loss OB ke neeche rakho, aur target buy-side liquidity par set karo."
 ]
