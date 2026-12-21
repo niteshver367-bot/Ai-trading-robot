@@ -1,5 +1,4 @@
 [
-  "Resistance/Support zone pe price reaction aur candlestick pattern dekhkar trend direction me entry lo. Stop loss zone aur target ke liye support/resistance level use karo.",
   "- Price 200 EMA ke upar/neeche ho.\n- Hull Suite color change confirm kare.\n- Donchian Trend Ribbon opposite color ho.\n- SL: Last Swing.\n- Target: 1:2.",
   "Yeh raha trading rule: \n\n**Entry:** Sell-side liquidity break ke baad blue box (order block) par bounce dekh kar enter karein.\n**SL:** Red box ke neeche.\n**Target:** Buy-side liquidity ya upside order block par profit bo",
   "- **Entry:** Bullish CHoCH aur BOS ke baad order block se.\n- **SL:** Swing low ke niche.\n- **Target:** Bearish order block tak.",
@@ -78,5 +77,6 @@
   "- Futures avoid karo jab tak Spot na aata ho.\n- Agar 10x leverage lo, 10% SL rakho. Spot seekho pehle.",
   "[Crypto News Rule] Aptos passed post-quantum upgrades with 100% support. Long APT on strong tech catalysts.",
   "**Entry:** EMA ke trend ke hisab se support/resistance break hone par recent retest candle (Engulfing) par.  \n**SL:** Retest candle ke thoda upar/neeche.  \n**Target:** Min 1:2.",
-  "BTCUSD Buy 47,480-47,550 (SL: 47,150, TP: 48,718), Sell 46,500-46,550 (SL: 46,960, TP: 46,036), or Sell 47,250-47,380 (SL: 47,650, TP: 46,036)."
+  "BTCUSD Buy 47,480-47,550 (SL: 47,150, TP: 48,718), Sell 46,500-46,550 (SL: 46,960, TP: 46,036), or Sell 47,250-47,380 (SL: 47,650, TP: 46,036).",
+  "Manipulation candle ke baad 5-min chart pe reversal candle ka wait karo, high pe buy limit, low pe SL, aur range ka top target!"
 ]
