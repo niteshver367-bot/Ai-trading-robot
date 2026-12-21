@@ -1,5 +1,4 @@
 [
-  "**Order Block + Liquidity Sweep Strategy:**\n* **Entry:** Liquidity sweep ke baad CISD ho aur price Order Block ko tap kare. \n* **SL:** OB/Sweep level ke niche.\n* **Target:** 1:2 ya Swing High.",
   "[Crypto News Rule] Bridge hacks aur exploit news par alert raho; vulnerable tokens me entry mat lo, dump hote hi short karo ya exit karo.",
   "**Buy Rule:** Mark the swing low, wait for a break of the swing high, then buy at the last red candle (+OB) and FVG confluence, with SL below the OB.",
   "Bullish OB par entry lo, stop-loss OB ke neeche rakho, aur target buy-side liquidity par set karo.",
@@ -78,5 +77,6 @@
   "1. **Entry:** Support breakdown ke baad pullback par. \n2. **SL:** Flag pattern ka upper end. \n3. **Target:** Next support level.",
   "**Buy/Sell:** Sell  \n**Entry:** FVG midpoint  \n**SL:** Above swing high / candle  \n**Target:** Next support / FVG level",
   "[Crypto News Rule] Geopolitical tension se market crash hone par panic me long na karein, support zones par strict stop-loss ke sath trade karein.",
-  "Sell at resistance block with SL above it and target at support zone."
+  "Sell at resistance block with SL above it and target at support zone.",
+  "Bullish trend mein BOS ke baad CHoCH bane, aur Price IFVG ke 50% zone par aaye toh Short Entry lein, SL IFVG ke upar."
 ]
