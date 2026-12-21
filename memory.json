@@ -1,5 +1,4 @@
 [
-  "Ichimoku Strategy (Buy): Conversion line crosses base line above, cloud is green, lagging span above candles. SL: Below crossover candle. Target: Conversion line crosses base line downwards.",
   "Ichimoku Buy: Price > Lagging Indicator, Blue Line > Red Line, and Green Cloud below. Stop Loss: Below the Cloud.",
   "[Crypto News Rule] ETH DeFi risk sabse kam hai, exploit wash karne me time lagta hai, aur L2s quantum-proof ho rahe hain. Safe trade karo!",
   "London session open pe liquidity sweep hone ke baad candle reversal pe entry karein, SL sweep ke thoda upar/neeche, aur Target 2:1 R:R par rakhein.",
@@ -78,5 +77,6 @@
   "BTC 15m Up target (59,560.88) par trade len, jab momentum strong ho aur 50 ke upar break kare, tab entry karein. SL aur Target market volatility ke anusar set karein.",
   "**Rule:** Supply/Demand zone pe rejection aur 1H/4H Choch dekh kar trade karo. Stop Loss zone ke thoda upar/neeche. Target next key level!",
   "[Crypto News Rule] Ethereum ko DeFi ke liye safe maano, par exchange security tight rakho aur 2027 ke quantum upgrade par nazar rakho.",
-  "- **Entry:** Liquidity sweep + Order Block / FVG mitigation ke baad.\n- **SL:** Setup area ya recent swing ke niche.\n- **Target:** Min 1:2 R:R."
+  "- **Entry:** Liquidity sweep + Order Block / FVG mitigation ke baad.\n- **SL:** Setup area ya recent swing ke niche.\n- **Target:** Min 1:2 R:R.",
+  "Resistance breakout par entry tabhi lein jab candle resistance level ke upar close ho (not just high touch kare). SL just below breakout level rakhein, aur Target next resistance zone rakhein."
 ]
