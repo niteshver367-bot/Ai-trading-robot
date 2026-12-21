@@ -1,6 +1,4 @@
 [
-  "[Crypto News Rule] Avoid bridge tokens after repeated hacks; exploit news means instant exit and heavy dump risk.",
-  "**ORB Trading Rule:**\nORB High/Low breakout pe candle close hone do. Retest aur confirmation candle ke baad Trade enter karo, SL retest candle ke opposite aur target 2x SL rakho.",
   "**Order Block + Liquidity Sweep Strategy:**\n* **Entry:** Liquidity sweep ke baad CISD ho aur price Order Block ko tap kare. \n* **SL:** OB/Sweep level ke niche.\n* **Target:** 1:2 ya Swing High.",
   "[Crypto News Rule] Bridge hacks aur exploit news par alert raho; vulnerable tokens me entry mat lo, dump hote hi short karo ya exit karo.",
   "**Buy Rule:** Mark the swing low, wait for a break of the swing high, then buy at the last red candle (+OB) and FVG confluence, with SL below the OB.",
@@ -78,5 +76,7 @@
   "Trap trading rule: Breakout level ke baad candle strong bullish/bearish ho tab entry lein. SL premium ka 10% aur target 1:2 rakhein.",
   "[Crypto News Rule] Geopolitical tension aur whale accumulation bearish hai. Market drop par cautious raho, panic selling avoid karo aur dip buy karo.",
   "1. **Entry:** Support breakdown ke baad pullback par. \n2. **SL:** Flag pattern ka upper end. \n3. **Target:** Next support level.",
-  "**Buy/Sell:** Sell  \n**Entry:** FVG midpoint  \n**SL:** Above swing high / candle  \n**Target:** Next support / FVG level"
+  "**Buy/Sell:** Sell  \n**Entry:** FVG midpoint  \n**SL:** Above swing high / candle  \n**Target:** Next support / FVG level",
+  "[Crypto News Rule] Geopolitical tension se market crash hone par panic me long na karein, support zones par strict stop-loss ke sath trade karein.",
+  "Sell at resistance block with SL above it and target at support zone."
 ]
