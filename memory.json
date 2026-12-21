@@ -1,6 +1,4 @@
 [
-  "**Entry:** Support/Resistance per market direction & confirmation candle.\n**SL:** Thoda upar/neeche.\n**Target:** Next Support/Resistance.",
-  "1. Entry: POI (Point of Interest) touch pe, $S$ liquidity grab hone ke baad.\n2. SL (Stop Loss): POI ke neeche.\n3. Target: Recent high/resistance.",
   "Sure! Here's the trading rule: \n\n**Buy Rule:** Sell side liquidity break ke baad order block bounce par enter karein, aur buy side liquidity ya upside order block par profit book karein.",
   "Support zone pe price reaction aur reversal candle dekh kar futures me trade le, proper stop loss ke sath.",
   "[Crypto News Rule] ETH safe hai, par L2 wallets quantum-proof ho rahe hain. Exchange hacks se bacho, long-term fund security ko priority do!",
@@ -78,5 +76,7 @@
   "1. **Entry:** EMA slope \u2265 30\u00b0, 4+ candles away from EMA, wait for EMA pullback & strong continuation candle.\n2. **SL:** Above swing high.\n3. **Target:** Previous lows.",
   "3 free indicators (TradingView) use karo. Risk/Reward ratio 7.38 ke sath perfect entry, stop loss, aur target set karo.",
   "Futures risky hain! Leverage use mat karo jab tak spot ki mastery na ho. Risk manage karo warna liquidation tay hai!",
-  "**Entry:** Resistance breakout ke baad retest par ya range/buildup zone ke upar breakout par entry lein. \n**SL:** Breakout candle ke low ke niche."
+  "**Entry:** Resistance breakout ke baad retest par ya range/buildup zone ke upar breakout par entry lein. \n**SL:** Breakout candle ke low ke niche.",
+  "[Crypto News Rule] ETH DeFi safe hai, L2s quantum upgrade kar rahe hain, par hack risk se bacho\u2014long term hold karo, cash-out slow rakhna.",
+  "EQ Highs/Lows ke sweep hone par Major S/R touch hote hi 1-min TF par entry lo. SL tight rakho, Target 1:2/1:3 RR."
 ]
