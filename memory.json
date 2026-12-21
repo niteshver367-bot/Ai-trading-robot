@@ -1,6 +1,4 @@
 [
-  "Stoch(5,5,5) < 30 & EMA 50 > EMA 150 par Buy kre. SL 2 pips support k neeche.",
-  "**EMA Ribbon (20/50/100)** + **CCI Strategy:**\n* **Entry:** MA trend + CCI bounce.\n* **SL:** Swing high/low.\n* **Target:** 1:1.5.",
   "**Short Trading Rule:**\nWilliams %R line overbought/oversold area se exit ho aur Follow Line indicator color change + bearish/bullish candle banne par trade lein.",
   "**BTC Short Rule:**\n* **Entry:** Breakdown in BTC below psychological support (45k).\n* **SL:** Just above resistance.\n* **Target:** 14k+ profit.",
   "- **Ichimoku Buy Entry:** Jab Lagging Indicator Price ke upar ho, Blue line Red line ko upar se kaate, aur Green Cloud ho.",
@@ -78,5 +76,7 @@
   "Resistance ko real breakout hone ke baad re-test pe entry karein, fake breakout mein trade avoid karein.",
   "[Crypto News Rule] Solana ke top funds low risk hain, aur Ethereum supply mein buying ho rahi hai. Dip par accumulation karo!",
   "Double top pattern ki neckline break hone par entry le, SL pattern ke upar, aur Target neckline aur double top ka difference.",
-  "HTF trend ke sath LTF break & retest fail hone par reversal signal par entry lein."
+  "HTF trend ke sath LTF break & retest fail hone par reversal signal par entry lein.",
+  "[Crypto News Rule] Solana top funds safer hain. Ether supply growth strong hai despite losses. Quality assets pick karo, risk manage karke long-term trade karo.",
+  "Bitcoin Future long karo aur sath me Call Option (CE) sell karo, har din option decay se profit earn karne ke liye."
 ]
