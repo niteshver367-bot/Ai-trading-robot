@@ -2,304 +2,642 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Full-Day Intraday (6H–12H) 20-ML Robot</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Crypto Futures 20-ML AI Terminal</title>
   <style>
-    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #0b0e14; color: #f1f5f9; padding: 12px; }
-    .header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid #1e293b; }
-    .title { font-size: 16px; font-weight: 800; color: #38bdf8; }
-    .scan-btn { background: #2563eb; color: #fff; border: none; padding: 9px 14px; border-radius: 8px; font-weight: 700; font-size: 12.5px; cursor: pointer; }
-    .stats-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; }
-    .stat-card { background: #131822; border: 1px solid #1e293b; border-radius: 8px; padding: 7px 4px; text-align: center; }
-    .stat-num { font-size: 14px; font-weight: 800; color: #34d399; }
-    .stat-lbl { font-size: 10px; color: #94a3b8; margin-top: 2px; }
-    .status { font-size: 11.5px; color: #94a3b8; margin: 6px 0 8px 0; display: flex; justify-content: space-between; }
+    :root {
+      --bg: #070b14;
+      --card: #0e1525;
+      --card-2: #121c30;
+      --border: #1e293b;
+      --text: #e2e8f0;
+      --muted: #8b9bb4;
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.14);
+      --blue: #3b82f6;
+      --cyan: #06b6d4;
+      --amber: #f59e0b;
+      --purple: #8b5cf6;
+    }
 
-    .news-box { background: #0f172a; border: 1px solid #1e3a8a; border-radius: 10px; padding: 9px 11px; margin-bottom: 12px; }
-    .news-title { font-size: 11.5px; font-weight: 800; color: #60a5fa; margin-bottom: 4px; }
-    .news-item { font-size: 11px; color: #cbd5e1; line-height: 1.35; margin-bottom: 3px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top, #0d162a 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 48px;
+    }
 
-    .card { background: #131822; border: 1.5px solid #263348; border-radius: 12px; padding: 12px; margin-bottom: 14px; }
-    .pin-strip { font-size: 10.5px; font-weight: 800; color: #fbbf24; background: #1e1b10; border: 1px solid #854d0e; padding: 3px 8px; border-radius: 5px; display: inline-block; margin-bottom: 6px; }
-    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-    .symbol { font-size: 16px; font-weight: 800; color: #fff; }
-    .badge-long { background: #059669; color: #fff; padding: 4px 10px; border-radius: 6px; font-weight: 800; font-size: 12px; }
-    .badge-short { background: #dc2626; color: #fff; padding: 4px 10px; border-radius: 6px; font-weight: 800; font-size: 12px; }
+    .container { max-width: 1280px; margin: 0 auto; padding: 12px; }
 
-    .tf-tabs { display: flex; gap: 4px; overflow-x: auto; margin-bottom: 6px; padding-bottom: 2px; }
-    .tf-tab { background: #0f172a; color: #94a3b8; border: 1px solid #1e293b; padding: 4px 7px; border-radius: 5px; font-size: 10.5px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
-    .tf-tab.active { background: #2563eb; color: #fff; border-color: #3b82f6; }
+    /* Top Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(7, 11, 20, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .pulse-dot {
+      width: 10px; height: 10px; border-radius: 50%; background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.85); } }
+    .brand h1 { font-size: 1rem; font-weight: 700; letter-spacing: 0.2px; }
+    .brand small { display: block; font-size: 0.72rem; color: var(--muted); }
 
-    .chart-box { background: #090d16; border: 1px solid #1e293b; border-radius: 8px; padding: 6px; margin-bottom: 8px; }
-    .chart-legend { display: flex; justify-content: space-between; font-size: 10px; color: #94a3b8; margin-top: 3px; padding: 0 4px; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pill {
+      background: var(--card-2); border: 1px solid var(--border);
+      padding: 5px 10px; border-radius: 999px; font-size: 0.75rem; color: var(--text);
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .pill strong { color: var(--cyan); }
+    .btn {
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      color: #fff; border: none; border-radius: 8px; padding: 7px 12px;
+      font-size: 0.76rem; font-weight: 600; cursor: pointer; transition: opacity 0.15s;
+    }
+    .btn.secondary { background: var(--card-2); border: 1px solid var(--border); color: var(--text); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    .quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
-    .q-box { background: #0b0f17; border: 1px solid #1e293b; padding: 7px 5px; border-radius: 8px; text-align: center; }
-    .q-lbl { font-size: 10px; color: #94a3b8; font-weight: 700; text-transform: uppercase; }
-    .q-val { font-size: 13.5px; font-weight: 800; margin-top: 2px; }
-    .q-inr { font-size: 10px; color: #cbd5e1; margin-top: 1px; }
+    /* Macro Strip */
+    .macro-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 8px; margin: 12px 0;
+    }
+    .macro-box {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 11px;
+    }
+    .macro-box .lbl { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .macro-box .val { font-size: 0.92rem; font-weight: 700; margin-top: 2px; }
 
-    .time-bar { display: flex; justify-content: space-between; font-size: 11px; color: #38bdf8; background: #0f172a; padding: 6px 8px; border-radius: 6px; margin-bottom: 6px; font-weight: 700; }
-    .pts-strip { font-size: 10.5px; color: #a7f3d0; background: #06281e; border: 1px solid #065f46; padding: 5px 8px; border-radius: 6px; margin-bottom: 6px; font-weight: 600; }
-    .verdict { font-size: 11.5px; color: #e2e8f0; background: #0f172a; padding: 8px; border-radius: 6px; border-left: 3px solid #38bdf8; white-space: pre-line; line-height: 1.4; }
+    /* Signals Grid */
+    .section-title {
+      display: flex; align-items: center; justify-content: space-between;
+      margin: 14px 0 10px; font-size: 0.92rem; font-weight: 700; color: #f8fafc;
+    }
+    .signals-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px;
+    }
+    @media (max-width: 480px) {
+      .signals-grid { grid-template-columns: 1fr; }
+    }
 
-    .learn-box { background: #131822; border: 1px solid #1e293b; border-radius: 10px; padding: 10px; margin-top: 12px; }
-    .input-row { display: flex; gap: 6px; margin-top: 6px; }
-    input { flex: 1; background: #0b0e14; border: 1px solid #334155; color: #fff; padding: 7px 9px; border-radius: 6px; font-size: 12px; }
-    .learn-btn { background: #059669; color: #fff; border: none; padding: 7px 10px; border-radius: 6px; font-weight: 700; font-size: 12px; cursor: pointer; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 13px; display: flex; flex-direction: column; gap: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .sym-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .sym-name { font-size: 1.08rem; font-weight: 800; }
+    .badge {
+      font-size: 0.68rem; font-weight: 700; padding: 3px 7px; border-radius: 6px;
+      text-transform: uppercase; letter-spacing: 0.4px;
+    }
+    .badge-long { background: var(--green-soft); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+    .badge-short { background: var(--red-soft); color: var(--red); border: 1px solid rgba(239,68,68,0.35); }
+    .badge-ex { background: rgba(59,130,246,0.14); color: #93c5fd; border: 1px solid rgba(59,130,246,0.3); }
+    .badge-lock { background: rgba(245,158,11,0.14); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); }
+    .badge-ml { background: rgba(139,92,246,0.18); color: #c4b5fd; border: 1px solid rgba(139,92,246,0.35); }
+
+    .live-box { text-align: right; }
+    .live-px { font-size: 1.02rem; font-weight: 800; color: #fff; }
+    .live-inr { font-size: 0.72rem; color: var(--muted); }
+    .pnl-tag { font-size: 0.74rem; font-weight: 700; margin-top: 2px; }
+
+    /* Levels Grid */
+    .levels-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px;
+    }
+    .lvl-cell {
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 9px; padding: 7px 8px;
+    }
+    .lvl-cell .k { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; }
+    .lvl-cell .v { font-size: 0.86rem; font-weight: 700; margin-top: 2px; }
+    .lvl-cell .sub { font-size: 0.66rem; color: var(--muted); }
+
+    .times-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px;
+      background: rgba(15, 23, 42, 0.7); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 9px; font-size: 0.71rem; color: var(--muted);
+    }
+    .times-bar strong { color: var(--text); }
+
+    /* Interactive Chart */
+    .chart-wrap {
+      background: #060a12; border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px; position: relative;
+    }
+    .tf-tabs {
+      display: flex; gap: 4px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .tf-tabs::-webkit-scrollbar { display: none; }
+    .tf-btn {
+      background: var(--card-2); color: var(--muted); border: 1px solid var(--border);
+      border-radius: 6px; padding: 3px 8px; font-size: 0.7rem; font-weight: 600;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .tf-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .chart-svg { width: 100%; height: 220px; display: block; touch-action: pan-y; }
+    .chart-hover {
+      font-size: 0.67rem; color: var(--muted); min-height: 16px;
+      display: flex; justify-content: space-between; margin-top: 3px;
+    }
+
+    /* Peer Debate & Reasoning */
+    details.debate {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 9px;
+      padding: 8px 10px; font-size: 0.76rem;
+    }
+    details.debate summary { cursor: pointer; font-weight: 700; color: #c4b5fd; list-style: none; }
+    details.debate summary::after { content: " ▾"; }
+    details.debate[open] summary::after { content: " ▴"; }
+    .debate-body { margin-top: 8px; color: #cbd5e1; display: flex; flex-direction: column; gap: 5px; }
+    .debate-item { background: rgba(7,11,20,0.6); padding: 6px 8px; border-radius: 6px; border-left: 2px solid var(--purple); }
+
+    /* Bottom Feeds */
+    .bottom-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 14px; margin-top: 18px;
+    }
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 13px;
+    }
+    .feed-list { display: flex; flex-direction: column; gap: 8px; max-height: 330px; overflow-y: auto; margin-top: 8px; }
+    .feed-item {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 10px; font-size: 0.76rem;
+    }
+    .feed-item a { color: #93c5fd; text-decoration: none; font-weight: 600; }
+    .feed-meta { font-size: 0.67rem; color: var(--muted); margin-top: 3px; display: flex; justify-content: space-between; }
+
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+    .neu { color: var(--amber); }
+
+    .empty-inline {
+      background: var(--card); border: 1px dashed var(--border); border-radius: 12px;
+      padding: 18px; text-align: center; color: var(--muted); font-size: 0.84rem;
+    }
   </style>
 </head>
 <body>
-  <div class="header">
-    <div class="title">👑 Full-Day (6H–12H) 20-ML Robot</div>
-    <button id="scanBtn" class="scan-btn" onclick="manualRefresh()">🔄 Refresh</button>
-  </div>
-
-  <div class="stats-bar">
-    <div class="stat-card">
-      <div id="vidWatched" class="stat-num">0</div>
-      <div class="stat-lbl">📺 Videos</div>
+  <header class="topbar">
+    <div class="brand">
+      <div class="pulse-dot"></div>
+      <div>
+        <h1>20-ML Crypto Futures AI</h1>
+        <small id="serverIst">Live Intraday Terminal • 12H Lock Active</small>
+      </div>
     </div>
-    <div class="stat-card">
-      <div id="chartsRead" class="stat-num">0</div>
-      <div class="stat-lbl">📊 Charts</div>
+    <div class="actions">
+      <span class="pill">Strategies Learned: <strong id="stratCount">232</strong></span>
+      <span class="pill">Locked Signals: <strong id="sigCount">0</strong></span>
+      <button class="btn" id="scanBtn" onclick="triggerScan()">Scan Top 50</button>
+      <button class="btn secondary" id="learnBtn" onclick="triggerLearn()">Learn Now</button>
     </div>
-    <div class="stat-card">
-      <div id="stratCount" class="stat-num">0</div>
-      <div class="stat-lbl">🧠 Strategies</div>
+  </header>
+
+  <main class="container">
+    <!-- Macro Bar -->
+    <section class="macro-grid">
+      <div class="macro-box"><div class="lbl">BTC / USDT</div><div class="val" id="mBtc">--</div></div>
+      <div class="macro-box"><div class="lbl">BTC.D</div><div class="val" id="mBtcD">--</div></div>
+      <div class="macro-box"><div class="lbl">USDT.D</div><div class="val" id="mUsdtD">--</div></div>
+      <div class="macro-box"><div class="lbl">ETH / BTC</div><div class="val" id="mEthBtc">--</div></div>
+      <div class="macro-box"><div class="lbl">Fear &amp; Greed</div><div class="val" id="mFng">--</div></div>
+      <div class="macro-box"><div class="lbl">USD / INR</div><div class="val" id="mInr">--</div></div>
+      <div class="macro-box"><div class="lbl">RSS Sentiment</div><div class="val" id="mNews">--</div></div>
+    </section>
+
+    <div class="section-title">
+      <span>Active 12H-Locked Intraday Signals (6H–12H Full-Day Targets)</span>
+      <span id="statusText" style="font-size:0.74rem; color:var(--muted);">Auto-syncing live prices</span>
     </div>
-  </div>
 
-  <div id="status" class="status">
-    <span id="lastTime">🟢 Full-Day 00s–1Y + News Active</span>
-    <span id="learnMini" style="color:#34d399">24/7 Learner ON</span>
-  </div>
+    <section class="signals-grid" id="signalsGrid"></section>
 
-  <div id="newsBox" class="news-box" style="display:none;">
-    <div class="news-title">📰 Net Live Crypto Currency News (20-ML Clue Feed)</div>
-    <div id="newsList"></div>
-  </div>
+    <!-- News & 24/7 YouTube Learner -->
+    <section class="bottom-grid">
+      <div class="panel">
+        <div class="section-title" style="margin:0;">
+          <span>24/7 YouTube &amp; News Strategy Memory</span>
+          <span id="geminiStatus" style="font-size:0.7rem; color:var(--cyan);">--</span>
+        </div>
+        <div class="feed-list" id="strategyFeed"></div>
+      </div>
 
-  <div id="signalsList"></div>
-
-  <div class="learn-box">
-    <div style="font-size:12px; font-weight:700; color:#fbbf24;">🤖 YouTube Strategy Link Add Karein</div>
-    <div class="input-row">
-      <input id="ytUrl" type="text" placeholder="YouTube Video ya Channel link..." />
-      <button class="learn-btn" onclick="startAutoLearn()">Seekho</button>
-    </div>
-    <div id="learnStatus" style="font-size:11px; color:#34d399; margin-top:6px;"></div>
-  </div>
+      <div class="panel">
+        <div class="section-title" style="margin:0;">
+          <span>Live Crypto News RSS (Cointelegraph, CoinDesk, Decrypt)</span>
+        </div>
+        <div class="feed-list" id="newsFeed"></div>
+      </div>
+    </section>
+  </main>
 
   <script>
-    const BASE_URL = ["https://", "ai-trading-robot-3dsx.", "onrender.com"].join("");
-    let GLOBAL_SIGNALS = [];
-    let ACTIVE_TFS = {};
+    const TIMEFRAMES = ["00s", "5m", "15m", "1H", "4H", "1D", "1W", "1M", "1Y"];
+    const cardState = {}; // symbol -> { tf, chartData }
 
-    function switchCardTF(cardIdx, tfName) {
-      ACTIVE_TFS[cardIdx] = tfName;
-      const s = GLOBAL_SIGNALS[cardIdx];
-      if (!s) return;
-      document.getElementById(`chart-area-${cardIdx}`).innerHTML = renderMarkedChart(s, tfName);
-      const btns = document.querySelectorAll(`.tf-btn-${cardIdx}`);
-      btns.forEach(b => {
-        if (b.dataset.tf === tfName) b.classList.add("active");
-        else b.classList.remove("active");
-      });
+    function fmtPx(v) {
+      const n = Number(v || 0);
+      if (n >= 1000) return n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (n >= 10) return n.toFixed(3);
+      if (n >= 1) return n.toFixed(4);
+      if (n >= 0.01) return n.toFixed(5);
+      return n.toFixed(7);
     }
 
-    function renderMarkedChart(s, tfName = "1H") {
-      const tfMap = s.tf_charts || {};
-      const candles = (tfMap[tfName] && tfMap[tfName].length > 0) ? tfMap[tfName] : (s.chart_candles || []);
-      if (candles.length === 0) return "";
-      const W = 320, H = 165;
-      const allVals = candles.flatMap(c => [c.h, c.l]).concat([s.entry, s.stop_loss, s.target]);
-      const minP = Math.min(...allVals);
-      const maxP = Math.max(...allVals);
-      const range = (maxP - minP) || 0.0001;
-      const getY = (p) => H - 16 - ((p - minP) / range) * (H - 32);
-
-      const yEntry = getY(s.entry);
-      const ySL = getY(s.stop_loss);
-      const yTgt = getY(s.target);
-      const ySup = getY(Math.min(...candles.map(c => c.l)));
-      const yRes = getY(Math.max(...candles.map(c => c.h)));
-      const liveP = s.live_price || candles[candles.length - 1].c;
-      const yLive = getY(liveP);
-
-      const chartRight = W - 52;
-      const step = (chartRight - 8) / candles.length;
-      let candleSvg = "";
-      let emaPoints = [];
-
-      candles.forEach((c, i) => {
-        const x = 8 + i * step;
-        const cx = x + step * 0.35;
-        const isGreen = c.c >= c.o;
-        const col = isGreen ? "#22c55e" : "#ef4444";
-        const yHigh = getY(c.h);
-        const yLow = getY(c.l);
-        const yTop = getY(Math.max(c.o, c.c));
-        const yBot = getY(Math.min(c.o, c.c));
-        candleSvg += `<line x1="${cx}" y1="${yHigh}" x2="${cx}" y2="${yLow}" stroke="${col}" stroke-width="1"/>`;
-        candleSvg += `<rect x="${x}" y="${yTop}" width="${Math.max(3, step*0.72)}" height="${Math.max(2, yBot - yTop)}" fill="${col}"/>`;
-        if (c.e) emaPoints.push(`${cx},${getY(c.e)}`);
-      });
-
-      const rrX = chartRight - 36;
-      const rrW = 36;
-      const profTop = Math.min(yEntry, yTgt);
-      const profH = Math.abs(yTgt - yEntry);
-      const lossTop = Math.min(yEntry, ySL);
-      const lossH = Math.abs(ySL - yEntry);
-      const emaLine = emaPoints.length > 1 ? `<polyline fill="none" stroke="#a855f7" stroke-width="1.2" points="${emaPoints.join(' ')}"/>` : "";
-
-      return `
-        <div class="chart-box">
-          <svg viewBox="0 0 ${W} ${H}" width="100%" height="165">
-            <rect x="6" y="${yRes - 4}" width="${chartRight - 6}" height="8" fill="#ef4444" opacity="0.18"/>
-            <text x="10" y="${yRes + 2}" fill="#fca5a5" font-size="7" font-weight="bold">SUPPLY BMP (${tfName})</text>
-
-            <rect x="6" y="${ySup - 4}" width="${chartRight - 6}" height="8" fill="#22c55e" opacity="0.18"/>
-            <text x="10" y="${ySup + 2}" fill="#86efac" font-size="7" font-weight="bold">DEMAND BMP (${tfName})</text>
-
-            <rect x="${rrX}" y="${profTop}" width="${rrW}" height="${profH}" fill="#22c55e" opacity="0.22"/>
-            <rect x="${rrX}" y="${lossTop}" width="${rrW}" height="${lossH}" fill="#ef4444" opacity="0.22"/>
-
-            ${candleSvg}
-            ${emaLine}
-
-            <line x1="6" y1="${yLive}" x2="${chartRight}" y2="${yLive}" stroke="#facc15" stroke-width="1" stroke-dasharray="2,2"/>
-            <text x="${chartRight + 3}" y="${yLive + 3}" fill="#facc15" font-size="7.5" font-weight="bold">LIVE</text>
-
-            <line x1="6" y1="${yTgt}" x2="${chartRight}" y2="${yTgt}" stroke="#34d399" stroke-width="1.3" stroke-dasharray="4,2"/>
-            <text x="${chartRight + 3}" y="${yTgt + 3}" fill="#34d399" font-size="8" font-weight="bold">TGT</text>
-
-            <line x1="6" y1="${yEntry}" x2="${chartRight}" y2="${yEntry}" stroke="#38bdf8" stroke-width="1.5"/>
-            <text x="${chartRight + 3}" y="${yEntry + 3}" fill="#38bdf8" font-size="8" font-weight="bold">ENT</text>
-
-            <line x1="6" y1="${ySL}" x2="${chartRight}" y2="${ySL}" stroke="#f87171" stroke-width="1.3" stroke-dasharray="4,2"/>
-            <text x="${chartRight + 3}" y="${ySL + 3}" fill="#f87171" font-size="8" font-weight="bold">SL</text>
-          </svg>
-          <div class="chart-legend">
-            <span><span style="color:#facc15">--- Live $${liveP}</span> | <span style="color:#a855f7">~ EMA9</span></span>
-            <span style="color:#38bdf8">● ${tfName} Live Chart</span>
-          </div>
-        </div>`;
+    function fmtInr(v) {
+      return "₹" + Number(v || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
-    async function manualRefresh() {
-      await loadMLCards(true);
-      await checkAutoStatus();
+    function fmtCountdown(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      return `${h}h ${m}m lock`;
     }
 
-    async function loadMLCards(forceRefresh = false) {
+    async function fetchDashboard() {
       try {
-        const endpoint = forceRefresh ? "/api/signals?force=true" : "/api/signals";
-        const res = await fetch(BASE_URL + endpoint);
+        const res = await fetch("/api/dashboard");
+        if (!res.ok) return;
         const data = await res.json();
-
-        if (data.videos_watched !== undefined) document.getElementById("vidWatched").innerText = data.videos_watched;
-        if (data.historical_charts !== undefined) document.getElementById("chartsRead").innerText = data.historical_charts.toLocaleString();
-        if (data.learned_total !== undefined) document.getElementById("stratCount").innerText = data.learned_total;
-        if (data.updated_at) document.getElementById("lastTime").innerText = `🟢 Updated: ${data.updated_at}`;
-
-        if (data.live_news && data.live_news.length > 0) {
-          document.getElementById("newsBox").style.display = "block";
-          document.getElementById("newsList").innerHTML = data.live_news.slice(0, 3).map(n => `<div class="news-item">• ${n}</div>`).join("");
-        }
-
-        const list = document.getElementById("signalsList");
-        if (!data.signals || data.signals.length === 0) return;
-
-        GLOBAL_SIGNALS = data.signals;
-        const tfList = ["00s", "5m", "15m", "1H", "4H", "1D", "1W", "1M", "1Y"];
-
-        let htmlBuffer = "";
-        data.signals.forEach((s, idx) => {
-          const isLong = s.signal.includes("LONG");
-          const selTf = ACTIVE_TFS[idx] || "1H";
-          const tfButtonsHtml = tfList.map(tf =>
-            `<button class="tf-tab tf-btn-${idx} ${tf === selTf ? 'active' : ''}" data-tf="${tf}" onclick="switchCardTF(${idx}, '${tf}')">${tf}</button>`
-          ).join("");
-
-          htmlBuffer += `
-            <div class="card">
-              ${s.pin_badge ? `<div class="pin-strip">${s.pin_badge}</div>` : ''}
-              <div class="card-top">
-                <div>
-                  <span class="symbol">${s.symbol}</span>
-                  <span style="font-size:11.5px;color:#fbbf24;font-weight:700;"> • ML ${s.ml_prob}%</span>
-                </div>
-                <span class="${isLong ? 'badge-long' : 'badge-short'}">${s.signal}</span>
-              </div>
-
-              <div class="tf-tabs">${tfButtonsHtml}</div>
-              <div id="chart-area-${idx}">${renderMarkedChart(s, selTf)}</div>
-
-              <div class="quick-grid">
-                <div class="q-box">
-                  <div class="q-lbl">1. ENTRY (FIXED)</div>
-                  <div class="q-val" style="color:#38bdf8">$${s.entry}</div>
-                  <div class="q-inr">₹${s.entry_inr || ''}</div>
-                </div>
-                <div class="q-box">
-                  <div class="q-lbl">2. STOP LOSS</div>
-                  <div class="q-val" style="color:#f87171">$${s.stop_loss}</div>
-                  <div class="q-inr">-${s.risk_pct || ''}%</div>
-                </div>
-                <div class="q-box">
-                  <div class="q-lbl">3. TARGET (FIXED)</div>
-                  <div class="q-val" style="color:#34d399">$${s.target}</div>
-                  <div class="q-inr">+${s.profit_pct || ''}% (₹${s.profit_10k || ''})</div>
-                </div>
-              </div>
-
-              <div class="time-bar">
-                <span>🟢 Entry: ${s.entry_time || ''}</span>
-                <span>🏁 Exit: ${s.exit_time || ''}</span>
-              </div>
-
-              ${s.debate_summary ? `<div class="pts-strip">${s.debate_summary}</div>` : ''}
-
-              <div class="verdict">${s.ai_reasoning || ''}</div>
-            </div>`;
-        });
-        list.innerHTML = htmlBuffer;
-      } catch (e) {}
-    }
-
-    async function startAutoLearn() {
-      const url = document.getElementById("ytUrl").value.trim();
-      const lStatus = document.getElementById("learnStatus");
-      if (!url) return;
-      lStatus.innerText = "Queue mein jod raha hai...";
-      try {
-        const res = await fetch(BASE_URL + "/api/start-channel-learning", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ channel_url: url })
-        });
-        const data = await res.json();
-        lStatus.innerText = data.error ? data.error : "✅ " + data.message;
+        renderDashboard(data);
       } catch (e) {
-        lStatus.innerText = "Error — thodi der baad try karein.";
+        console.error(e);
       }
     }
 
-    async function checkAutoStatus() {
-      try {
-        const res = await fetch(BASE_URL + "/api/auto-status");
-        const st = await res.json();
-        document.getElementById("vidWatched").innerText = st.videos_watched || 0;
-        document.getElementById("chartsRead").innerText = (st.historical_charts || 0).toLocaleString();
-        document.getElementById("stratCount").innerText = st.learned_count || 0;
-        document.getElementById("learnMini").innerText = `📺 Queue: ${st.remaining_videos || 0}`;
-      } catch (e) {}
+    function renderDashboard(data) {
+      document.getElementById("serverIst").textContent = `IST: ${data.server_ist} • 12H Immutable Lock`;
+      document.getElementById("stratCount").textContent = data.robot_stats.total_strategies_learned ?? 232;
+      document.getElementById("sigCount").textContent = (data.signals || []).length;
+      document.getElementById("geminiStatus").textContent = data.robot_stats.gemini_status || "standby";
+
+      const stEl = document.getElementById("statusText");
+      if (data.is_scanning) {
+        stEl.textContent = "Background 20-ML scan checking Top 50...";
+      } else if (data.is_learning) {
+        stEl.textContent = "Background YouTube/News learner running...";
+      } else {
+        stEl.textContent = "Live prices & 00s candles syncing";
+      }
+
+      // Macro
+      const m = data.macro || {};
+      const btcChg = Number(m.btc_change_24h || 0);
+      document.getElementById("mBtc").innerHTML = `$${fmtPx(m.btc_price)} <span class="${btcChg >= 0 ? 'pos' : 'neg'}" style="font-size:0.74rem;">(${btcChg >= 0 ? '+' : ''}${btcChg.toFixed(2)}%)</span>`;
+      document.getElementById("mBtcD").textContent = `${m.btc_d}%`;
+      document.getElementById("mUsdtD").textContent = `${m.usdt_d}%`;
+      document.getElementById("mEthBtc").textContent = m.eth_btc;
+      document.getElementById("mFng").innerHTML = `${m.fear_greed_value} <span style="font-size:0.72rem;color:var(--muted);">(${m.fear_greed_label})</span>`;
+      document.getElementById("mInr").textContent = `₹${m.usd_inr}`;
+      const ns = m.news_sentiment_label || "Neutral";
+      document.getElementById("mNews").innerHTML = `<span class="${ns === 'Bullish' ? 'pos' : (ns === 'Bearish' ? 'neg' : 'neu')}">${ns}</span>`;
+
+      renderSignals(data.signals || []);
+      renderStrategies(data.recent_strategies || [], data.learning_log || []);
+      renderNews(data.news || []);
     }
 
-    loadMLCards(false);
-    checkAutoStatus();
+    function renderSignals(signals) {
+      const grid = document.getElementById("signalsGrid");
+      if (!signals.length) {
+        grid.innerHTML = `<div class="empty-inline">No active 12H-locked coins yet. The 20-ML background scanner is evaluating Top 50 OKX &amp; Gate.io gainers for ≥65% probability setups — cards appear automatically as soon as qualified coins are found.</div>`;
+        return;
+      }
+
+      // Keep existing cards DOM smooth if same symbols, or rebuild cleanly
+      const existingSyms = Array.from(grid.querySelectorAll(".card")).map(el => el.dataset.symbol);
+      const newSyms = signals.map(s => s.symbol);
+      const needRebuild = existingSyms.join(",") !== newSyms.join(",");
+
+      if (needRebuild) {
+        grid.innerHTML = signals.map(sig => buildCardHtml(sig)).join("");
+        signals.forEach(sig => {
+          if (!cardState[sig.symbol]) cardState[sig.symbol] = { tf: "1H", chartData: null };
+          loadChart(sig, cardState[sig.symbol].tf);
+        });
+      } else {
+        // Update ONLY live price, live PnL, lock timer, and 00s live candle without touching locked Entry/SL/TGT/Reasoning
+        signals.forEach(sig => {
+          const card = grid.querySelector(`.card[data-symbol="${sig.symbol}"]`);
+          if (!card) return;
+          card.querySelector(".live-px").textContent = `$${fmtPx(sig.live_price)}`;
+          card.querySelector(".live-inr").textContent = fmtInr(sig.live_price_inr);
+          const pnlEl = card.querySelector(".pnl-tag");
+          const pnl = Number(sig.live_pnl_pct || 0);
+          pnlEl.className = `pnl-tag ${pnl >= 0 ? "pos" : "neg"}`;
+          pnlEl.textContent = `Live vs Entry: ${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)}%`;
+          card.querySelector(".badge-lock").textContent = `🔒 ${fmtCountdown(sig.lock_remaining_sec)}`;
+
+          const st = cardState[sig.symbol];
+          if (st && st.tf === "00s") {
+            loadChart(sig, "00s");
+          } else if (st && st.chartData) {
+            drawSvgChart(sig, st.chartData);
+          }
+        });
+      }
+    }
+
+    function buildCardHtml(sig) {
+      const isLong = sig.direction === "LONG";
+      const pnl = Number(sig.live_pnl_pct || 0);
+      const tf = (cardState[sig.symbol] && cardState[sig.symbol].tf) || "1H";
+      const debate = sig.peer_debate || {};
+      const memList = (debate.memory_matched || []).map(r => `<div>• ${escapeHtml(r)}</div>`).join("");
+
+      return `
+        <article class="card" data-symbol="${sig.symbol}">
+          <div class="card-head">
+            <div>
+              <div class="sym-wrap">
+                <span class="sym-name">${sig.symbol}</span>
+                <span class="badge ${isLong ? 'badge-long' : 'badge-short'}">${sig.direction}</span>
+                <span class="badge badge-ex">${sig.exchange}</span>
+                <span class="badge badge-ml">${sig.ml_score}% ML</span>
+                <span class="badge badge-lock">🔒 ${fmtCountdown(sig.lock_remaining_sec)}</span>
+              </div>
+              <div style="font-size:0.72rem; color:var(--muted); margin-top:4px;">
+                24h Move: <strong class="${sig.change_24h >= 0 ? 'pos' : 'neg'}">${sig.change_24h >= 0 ? '+' : ''}${sig.change_24h}%</strong>
+                • R:R <strong>${sig.rr_ratio}:1</strong> • Hold ~<strong>${sig.hold_hours}h</strong>
+              </div>
+            </div>
+            <div class="live-box">
+              <div class="live-px">$${fmtPx(sig.live_price)}</div>
+              <div class="live-inr">${fmtInr(sig.live_price_inr)}</div>
+              <div class="pnl-tag ${pnl >= 0 ? 'pos' : 'neg'}">Live vs Entry: ${pnl >= 0 ? '+' : ''}${pnl.toFixed(2)}%</div>
+            </div>
+          </div>
+
+          <div class="levels-grid">
+            <div class="lvl-cell">
+              <div class="k">Entry (OB / EMA9)</div>
+              <div class="v" style="color:#93c5fd;">$${fmtPx(sig.entry_price)}</div>
+              <div class="sub">${fmtInr(sig.entry_price_inr)}</div>
+            </div>
+            <div class="lvl-cell">
+              <div class="k">Stop-Loss (-${sig.sl_pct}%)</div>
+              <div class="v neg">$${fmtPx(sig.stop_loss)}</div>
+              <div class="sub">${fmtInr(sig.stop_loss_inr)}</div>
+            </div>
+            <div class="lvl-cell">
+              <div class="k">Target (+${sig.target_pct}%)</div>
+              <div class="v pos">$${fmtPx(sig.target_price)}</div>
+              <div class="sub">${fmtInr(sig.target_price_inr)}</div>
+            </div>
+          </div>
+
+          <div class="times-bar">
+            <span>Entry IST: <strong>${sig.entry_time_ist}</strong></span>
+            <span>Exit IST: <strong>${sig.exit_time_ist}</strong></span>
+          </div>
+
+          <div class="chart-wrap">
+            <div class="tf-tabs">
+              ${TIMEFRAMES.map(t => `
+                <button class="tf-btn ${t === tf ? 'active' : ''}" onclick="switchTf('${sig.symbol}', '${t}', this)">
+                  ${t === '00s' ? '00s LIVE' : t}
+                </button>
+              `).join("")}
+            </div>
+            <svg class="chart-svg" id="svg-${sig.symbol}" viewBox="0 0 600 220" preserveAspectRatio="none"></svg>
+            <div class="chart-hover" id="hover-${sig.symbol}">
+              <span>BMP Zones • EMA9 • Risk/Reward • LIVE/ENT/SL/TGT</span>
+              <span>Tap/Hover candle</span>
+            </div>
+          </div>
+
+          <details class="debate">
+            <summary>20-ML Peer Debate &amp; Strategy Reasoning (${sig.rf_votes || 0}/10 RF • ${sig.et_votes || 0}/10 ET)</summary>
+            <div class="debate-body">
+              <div class="debate-item">${escapeHtml(sig.reasoning || "")}</div>
+              <div class="debate-item"><strong>Risk Judge:</strong> ${escapeHtml(debate.risk_judge || "")}</div>
+              <div class="debate-item"><strong>Macro &amp; News:</strong> ${escapeHtml(debate.macro_news_judge || "")}</div>
+              <div class="debate-item"><strong>Memory.json Rules Applied:</strong>${memList}</div>
+            </div>
+          </details>
+        </article>
+      `;
+    }
+
+    async function switchTf(symbol, tf, btnEl) {
+      const card = btnEl.closest(".card");
+      card.querySelectorAll(".tf-btn").forEach(b => b.classList.remove("active"));
+      btnEl.classList.add("active");
+      if (!cardState[symbol]) cardState[symbol] = {};
+      cardState[symbol].tf = tf;
+
+      // Get signal from latest dashboard cache or card attributes
+      const res = await fetch("/api/dashboard");
+      const dash = await res.json();
+      const sig = (dash.signals || []).find(s => s.symbol === symbol);
+      if (sig) loadChart(sig, tf);
+    }
+
+    async function loadChart(sig, tf) {
+      try {
+        const url = `/api/candles?symbol=${encodeURIComponent(sig.symbol)}&exchange=${encodeURIComponent(sig.exchange)}&raw_symbol=${encodeURIComponent(sig.raw_symbol || "")}&tf=${encodeURIComponent(tf)}`;
+        const r = await fetch(url);
+        if (!r.ok) return;
+        const chartData = await r.json();
+        if (!cardState[sig.symbol]) cardState[sig.symbol] = {};
+        cardState[sig.symbol].chartData = chartData;
+        drawSvgChart(sig, chartData);
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function drawSvgChart(sig, chartData) {
+      const svg = document.getElementById(`svg-${sig.symbol}`);
+      if (!svg) return;
+      const candles = (chartData.candles || []).slice(-65);
+      const emaAll = (chartData.ema9 || []).slice(-65);
+      if (!candles.length) {
+        svg.innerHTML = `<text x="300" y="110" text-anchor="middle" fill="#64748b" font-size="13">Loading exchange candles...</text>`;
+        return;
+      }
+
+      const W = 600, H = 220;
+      const padL = 8, padR = 76, padT = 12, padB = 14;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      let minP = Math.min(...candles.map(c => c.l));
+      let maxP = Math.max(...candles.map(c => c.h));
+
+      // Include ENT/SL/TGT in scale on intraday timeframes so R:R box fits cleanly
+      const intraday = ["00s", "5m", "15m", "1H", "4H"].includes(chartData.tf);
+      if (intraday) {
+        minP = Math.min(minP, sig.stop_loss, sig.entry_price, sig.target_price, sig.live_price);
+        maxP = Math.max(maxP, sig.stop_loss, sig.entry_price, sig.target_price, sig.live_price);
+      } else {
+        minP = Math.min(minP, sig.live_price);
+        maxP = Math.max(maxP, sig.live_price);
+      }
+      const span = Math.max(maxP - minP, maxP * 0.004);
+      minP -= span * 0.06;
+      maxP += span * 0.06;
+
+      const yOf = (p) => padT + ((maxP - p) / (maxP - minP)) * plotH;
+      const step = plotW / candles.length;
+      const cw = Math.max(2.2, step * 0.62);
+
+      let parts = [];
+
+      // 1. Risk & Reward Shaded Boxes (between ENT, SL, TGT)
+      const yEnt = clampY(yOf(sig.entry_price), padT, H - padB);
+      const ySl = clampY(yOf(sig.stop_loss), padT, H - padB);
+      const yTgt = clampY(yOf(sig.target_price), padT, H - padB);
+
+      if (intraday || (sig.target_price >= minP && sig.target_price <= maxP)) {
+        const rewTop = Math.min(yEnt, yTgt), rewH = Math.abs(yTgt - yEnt);
+        parts.push(`<rect x="${padL}" y="${rewTop}" width="${plotW}" height="${rewH}" fill="rgba(16,185,129,0.08)"/>`);
+        const riskTop = Math.min(yEnt, ySl), riskH = Math.abs(ySl - yEnt);
+        parts.push(`<rect x="${padL}" y="${riskTop}" width="${plotW}" height="${riskH}" fill="rgba(239,68,68,0.10)"/>`);
+      }
+
+      // 2. Demand & Supply BMP Zones
+      (chartData.demand_zones || []).forEach(z => {
+        if (z.high < minP || z.low > maxP) return;
+        const y1 = clampY(yOf(z.high), padT, H - padB);
+        const y2 = clampY(yOf(z.low), padT, H - padB);
+        parts.push(`<rect x="${padL}" y="${y1}" width="${plotW}" height="${Math.max(4, y2 - y1)}" fill="rgba(16,185,129,0.14)" stroke="rgba(16,185,129,0.4)" stroke-width="0.6"/>`);
+        parts.push(`<text x="${padL + 4}" y="${y1 + 9}" fill="#34d399" font-size="8.5" font-weight="700">${z.label}</text>`);
+      });
+
+      (chartData.supply_zones || []).forEach(z => {
+        if (z.high < minP || z.low > maxP) return;
+        const y1 = clampY(yOf(z.high), padT, H - padB);
+        const y2 = clampY(yOf(z.low), padT, H - padB);
+        parts.push(`<rect x="${padL}" y="${y1}" width="${plotW}" height="${Math.max(4, y2 - y1)}" fill="rgba(245,158,11,0.13)" stroke="rgba(245,158,11,0.4)" stroke-width="0.6"/>`);
+        parts.push(`<text x="${padL + 4}" y="${y1 + 9}" fill="#fbbf24" font-size="8.5" font-weight="700">${z.label}</text>`);
+      });
+
+      // 3. Candlesticks
+      candles.forEach((c, idx) => {
+        const cx = padL + idx * step + step * 0.5;
+        const isUp = c.c >= c.o;
+        const col = isUp ? "#10b981" : "#ef4444";
+        const yH = yOf(c.h), yL = yOf(c.l), yO = yOf(c.o), yC = yOf(c.c);
+        const bodyY = Math.min(yO, yC);
+        const bodyH = Math.max(1.4, Math.abs(yC - yO));
+        parts.push(`<line x1="${cx}" y1="${yH}" x2="${cx}" y2="${yL}" stroke="${col}" stroke-width="1"/>`);
+        parts.push(`<rect x="${cx - cw / 2}" y="${bodyY}" width="${cw}" height="${bodyH}" fill="${col}" rx="0.8"/>`);
+      });
+
+      // 4. EMA-9 Line
+      if (emaAll.length === candles.length) {
+        const pts = emaAll.map((val, idx) => `${(padL + idx * step + step * 0.5).toFixed(1)},${yOf(val).toFixed(1)}`).join(" ");
+        parts.push(`<polyline fill="none" stroke="#38bdf8" stroke-width="1.4" points="${pts}"/>`);
+      }
+
+      // 5. Horizontal Price Lines + Right Badges (TGT, ENT, SL, LIVE)
+      const lines = [
+        { lbl: "TGT", px: sig.target_price, col: "#10b981", dash: "4,3" },
+        { lbl: "ENT", px: sig.entry_price, col: "#60a5fa", dash: "3,3" },
+        { lbl: "SL", px: sig.stop_loss, col: "#ef4444", dash: "4,3" },
+        { lbl: "LIVE", px: sig.live_price, col: "#facc15", dash: "" },
+      ];
+      lines.forEach(ln => {
+        if (!intraday && (ln.px < minP || ln.px > maxP) && ln.lbl !== "LIVE") return;
+        const y = clampY(yOf(ln.px), padT + 4, H - padB - 4);
+        parts.push(`<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${ln.col}" stroke-width="1.1" ${ln.dash ? `stroke-dasharray="${ln.dash}"` : ""}/>`);
+        parts.push(`<rect x="${W - padR + 2}" y="${y - 7}" width="${padR - 4}" height="14" rx="3" fill="${ln.col}"/>`);
+        parts.push(`<text x="${W - padR + 5}" y="${y + 3}" fill="#05080f" font-size="8.2" font-weight="800">${ln.lbl} ${fmtPx(ln.px)}</text>`);
+      });
+
+      svg.innerHTML = parts.join("");
+
+      // Hover / Touch inspection
+      svg.onmousemove = svg.ontouchmove = (ev) => {
+        const rect = svg.getBoundingClientRect();
+        const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        const relX = ((clientX - rect.left) / rect.width) * W;
+        const idx = Math.max(0, Math.min(candles.length - 1, Math.floor((relX - padL) / step)));
+        const c = candles[idx];
+        const dt = new Date(c.t * 1000).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+        const hv = document.getElementById(`hover-${sig.symbol}`);
+        if (hv) {
+          hv.innerHTML = `<span>${dt} IST</span><span>O:${fmtPx(c.o)} H:${fmtPx(c.h)} L:${fmtPx(c.l)} C:${fmtPx(c.c)}</span>`;
+        }
+      };
+    }
+
+    function clampY(y, lo, hi) { return Math.max(lo, Math.min(hi, y)); }
+
+    function renderStrategies(rules, logs) {
+      const el = document.getElementById("strategyFeed");
+      const items = (rules && rules.length) ? rules : logs;
+      if (!items.length) {
+        el.innerHTML = `<div class="feed-item">Waiting for 24/7 YouTube &amp; News learner cycle...</div>`;
+        return;
+      }
+      el.innerHTML = items.map(item => `
+        <div class="feed-item">
+          <div>${escapeHtml(item.rule || "")}</div>
+          <div class="feed-meta">
+            <span>Source: ${escapeHtml(item.source || "AI Learner")}</span>
+            <span class="${item.bias === 'LONG' ? 'pos' : (item.bias === 'SHORT' ? 'neg' : 'neu')}">${item.bias || "BOTH"}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderNews(news) {
+      const el = document.getElementById("newsFeed");
+      if (!news.length) {
+        el.innerHTML = `<div class="feed-item">Syncing live RSS feeds from Cointelegraph, CoinDesk &amp; Decrypt...</div>`;
+        return;
+      }
+      el.innerHTML = news.map(n => `
+        <div class="feed-item">
+          <a href="${n.link}" target="_blank" rel="noopener">${escapeHtml(n.title)}</a>
+          <div class="feed-meta">
+            <span>${escapeHtml(n.source)}</span>
+            <span class="${n.sentiment === 'BULLISH' ? 'pos' : (n.sentiment === 'BEARISH' ? 'neg' : 'neu')}">${n.sentiment}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[s]));
+    }
+
+    async function triggerScan() {
+      const btn = document.getElementById("scanBtn");
+      btn.disabled = true; btn.textContent = "Scanning...";
+      try { await fetch("/api/scan", { method: "POST" }); } catch (e) {}
+      setTimeout(() => { btn.disabled = false; btn.textContent = "Scan Top 50"; fetchDashboard(); }, 2500);
+    }
+
+    async function triggerLearn() {
+      const btn = document.getElementById("learnBtn");
+      btn.disabled = true; btn.textContent = "Learning...";
+      try { await fetch("/api/learn", { method: "POST" }); } catch (e) {}
+      setTimeout(() => { btn.disabled = false; btn.textContent = "Learn Now"; fetchDashboard(); }, 2500);
+    }
+
+    // Instant startup load + live 12s price/00s sync
+    fetchDashboard();
+    setInterval(fetchDashboard, 12000);
   </script>
 </body>
 </html>
