@@ -1,5 +1,4 @@
 [
-  "**Buy Entry:** Bullish Order Block + FVG + BoS. \n**SL:** Below OB low. \n**Target:** Previous swing high/reversal point (Min 1:2 RR).",
   "Trading Rule:\nTimeframe: 15m & 1h. Indicator: Moving Average Hamming.\nEntry: Upside entry when green candle breaks above green line.\nStop loss: Low of the 1h candle.\nTarget: Resistance level.",
   "**Rule:** \nEMA 10/20 cross par trade lo. No Stop Loss (cross-to-cross khelo), agla opposite cross aane par position reverse karo.",
   "**Trading Rule:**  \nWait for a breakout candle opposite to the mother candle. Enter at close, place SL at wick, and target Fibonacci levels (1.618/2.618).",
@@ -78,5 +77,6 @@
   "Target 30% gain with tight SL on 15m scalp trade. Exit when momentum shifts or profit goal hits.",
   "**Bitcoin Dominance 61-62% par reach hone par sell karein, target 52-50% rakhein.**",
   "[Crypto News Rule] Hong Kong regulators strict hue toh cautious raho, aur Coinbase-Kakao partnership par KRW stablecoin news me long-term bullish setup dekho.",
-  "Expansion level ke low/high mark karein, liquidity sweep ka wait karein, pure red/green candle par entry, opposite side SL aur next liquidity target."
+  "Expansion level ke low/high mark karein, liquidity sweep ka wait karein, pure red/green candle par entry, opposite side SL aur next liquidity target.",
+  "High resistance liquidity ko defend kiya jata hai. Big players profit booking kare toh liquidity sweep par entry kare. SL swing high par, Target next liquidity zone!"
 ]
