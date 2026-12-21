@@ -1,5 +1,4 @@
 [
-  "Ek hi strategy pakdo (Support/Resistance, Order Flow, ICT, SMC). Multiple strategies follow karne se account blow ho sakta hai.",
   "**Trading Rule:**\nMarket correction ke baad large green/red candle ke pehle wali candle (high/low) ko Order Block maanein. Us zone me price aane par trade karein. SL zone ke thoda upar/neeche rakhein.",
   "Support/Resistance ke breakout par liquidity sweep dekh kar, candle confirmation aur FVG/Order block ke sath reverse trade plan karein.",
   "Order Block touch pe entry lo, Order Block ke thoda neeche Stop Loss, aur 1:2 ka Target rakho!",
@@ -78,5 +77,6 @@
   "[Crypto News Rule] ETH ko DeFi ke liye safe maano, par exchange hacks aur AI hype se bachkar strict risk management ke sath trade karo.",
   "**Buy Entry:** Bullish Order Block + FVG + BoS. \n**SL:** Below OB low. \n**Target:** Previous swing high/reversal point (Min 1:2 RR).",
   "Trading Rule:\nTimeframe: 15m & 1h. Indicator: Moving Average Hamming.\nEntry: Upside entry when green candle breaks above green line.\nStop loss: Low of the 1h candle.\nTarget: Resistance level.",
-  "**Rule:** \nEMA 10/20 cross par trade lo. No Stop Loss (cross-to-cross khelo), agla opposite cross aane par position reverse karo."
+  "**Rule:** \nEMA 10/20 cross par trade lo. No Stop Loss (cross-to-cross khelo), agla opposite cross aane par position reverse karo.",
+  "**Trading Rule:**  \nWait for a breakout candle opposite to the mother candle. Enter at close, place SL at wick, and target Fibonacci levels (1.618/2.618)."
 ]
