@@ -1,5 +1,4 @@
 [
-  "Liquidity area pe price aane par reaction/action dekh ke logical trade plan karein. SL liquidity ke thoda upar/neeche, Target next liquidity zone.",
   "**Rule:** 1st 3 (5m) candles ka range banao. Breakout ke baad retracement par entry lo, resistance ke upar SL, aur recent low target rakho.",
   "Golden Rule: Breakout candle ke low/high ke reverse side entry lo, SL breakout candle ke opposite side rakho, aur retest ka wait karo.",
   "**Entry:** Range breakdown par Candle close hone ke baad retest ka wait karein. \n**SL:** Breakout candle ke upar ki recent high. \n**Target:** Recent swing low.",
@@ -78,5 +77,6 @@
   "Liquidity sweep par resistance/support ke breakout ke baad next candle reverse close ho to entry karein, SL sweep level ke upar/neeche rakhein.",
   "[Crypto News Rule] Avoid bridging protocols with repeated exploit history; bridge hacks trigger massive token dumps (88%), signaling immediate exit or short setups.",
   "1. Price EMA 200 ke upar ho.\n2. MACD mein blue line red line ke upar crossover de. \n3. SL swing low/high, Risk/Reward 1:1.5.",
-  "1. Key level/Liquidity grab/Order block + CHoCH + FVG me entry.\n2. SL: Move/High/Low ke paas.\n3. Target: Last move ka high/low."
+  "1. Key level/Liquidity grab/Order block + CHoCH + FVG me entry.\n2. SL: Move/High/Low ke paas.\n3. Target: Last move ka high/low.",
+  "- **Entry:** 4H Bullish Order Block / Break of structure par.  \n- **SL:** Setup low/support ke niche.  \n- **Target:** Next major resistance level tak."
 ]
