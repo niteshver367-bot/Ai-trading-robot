@@ -1,5 +1,4 @@
 [
-  "Please provide the details or transcript from the YouTube video so I can write the trading rule for you!",
   "Short: TrueAlgo bearish confirmation candle close par.\nSL: Box ke upar.\nTarget: Agla lower box.",
   "Market Structure Shift (MSS) par \"Point of Interest\" (POI) se short position lein. Stop Loss zone ke upar aur Target sell-side liquidity ke neeche rakhein.",
   "ETH Short aur BTC Long ka hedge banao, drawdown manage karo, risk control rakho.",
@@ -78,5 +77,6 @@
   "Support level par Buy karein, thoda niche SL lagayein, Resistance level par Target book karein.",
   "Breakout candle close hone ke baad **Retest** par entry karein, **SL** thoda niche rakhein, aur **Target** next resistance tak rakhein.",
   "[Crypto News Rule] Macro data ke wait me Bitcoin $45K par range bound hai. Breakout ya CPI print ke baad hi trade lo.",
-  "Entry: Bullish reversal signal on unmitigated Order Block with weak retracement.\nSL: Below OB.\nTarget: Recent High."
+  "Entry: Bullish reversal signal on unmitigated Order Block with weak retracement.\nSL: Below OB.\nTarget: Recent High.",
+  "- **Entry**: BTC dominance fall / 200 EMA bounce par.\n- **SL**: Trendline breakdown.\n- **Target**: Altcoins bullish breakout move."
 ]
