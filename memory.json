@@ -1,5 +1,4 @@
 [
-  "HTF OB mark karo, LTF par CHoCH ka wait karo, fir LTF OB se entry lo, stop loss OB ke neeche, target 1:2 ya HTF zone.",
   "[Crypto News Rule] Ondo court win pe founder ki mother layegi naya CEO; news positive hai, par market volatility dekh ke hi trade lo.",
   "**Rule:** \nExpansion lag ke high/low par liquidity sweep wait karein. Pure red/green candle confirmation ke baad low/high par entry, buffer ke sath SL aur next liquidity target set karein.",
   "[Crypto News Rule] Court jeet ke Ondo founder ki mother naya CEO layegi; news positive hai, breakout dekh kar long position lo.",
@@ -78,5 +77,6 @@
   "- Liquidity sweep hone do.\n- MSS (Market Structure Shift) + FVG (Fair Value Gap) dekh kar last candle (Order Block) par limit order lagao.",
   "Liquidity Sweep ke baad CISD dekho, Order Block (OB) tap par Buy karo. Stop Loss OB ke neeche, Target Swing High.",
   "[Crypto News Rule] ETH inflows ke baad long karo, BTC outflows par short rakho. Market divergence dekh kar hi trade execute karo.",
-  "- Bullish Order Block (OB) pe price aane par reversal candle dekhein.\n- Entry: OB se bounce par.\n- SL: OB ke niche.\n- Target: Nearest resistance."
+  "- Bullish Order Block (OB) pe price aane par reversal candle dekhein.\n- Entry: OB se bounce par.\n- SL: OB ke niche.\n- Target: Nearest resistance.",
+  "EMA below: Sell below EMA on retest with a bearish engulfing. SL above retest level. Target 1:2."
 ]
