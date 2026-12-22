@@ -1,6 +1,4 @@
 [
-  "Breakout par momentum candle ke baad buy karein. SL breakout candle ki low, target 1:2 ya 1:3 rakhein.",
-  "- **Sell (Bearish):** Entry on bearish BOS, SL above recent swing high, Target at support.\n- **Buy (Bullish):** Entry on bullish CHoCH, SL below recent low, Target at resistance.",
   "[Crypto News Rule] Circle ka $300M Arc investment bullish news hai. Variational derivatives deal se ecosystem grow hoga, long positions open karo.",
   "**Strategy:** 9 & 20 EMA crossover  \n* **Entry:** Buy on bullish pullback when 9 EMA > 20 EMA; Sell when 9 EMA < 20 EMA.  \n* **SL:** Just above/below swing high/low.  \n* **Target:** 1:3 ratio.",
   "**Spot:** Buy low, sell high. Profit only when price goes up.\n\n**Futures:** Profit in both rising and falling markets via short selling.",
@@ -78,5 +76,7 @@
   "No trading rule provided.",
   "[Crypto News Rule] Macro data ke wait me Bitcoin $45K par range bound hai; inflation numbers aur market volatility par close nazar rakho.",
   "Support/Resistance ya Trendline ke Breakout/Breakdown par closing ka wait karein, phir entry lein. SL Swing High/Low hoga.",
-  "Double Top break pe entry, SL support/resistance ke upar, target neckline se top ka distance."
+  "Double Top break pe entry, SL support/resistance ke upar, target neckline se top ka distance.",
+  "[Crypto News Rule] Macro cautious raho: US inflation data ka wait karo, Bitcoin $45K par range-bound hai, toh breakout ya breakdown ka wait karo.",
+  "- 4H candle high/low mark karo.\n- 5m candle break karke wapas range mein aaye to entry lo.\n- SL high/low par, Target 2R rakho."
 ]
