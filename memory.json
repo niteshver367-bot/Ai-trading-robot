@@ -1,5 +1,4 @@
 [
-  "FVG (Fair Value Gap) ya Order Block zone par price aane par, lower timeframe par double bottom/reversal confirm hone par trade enter karein.",
   "FVG + Liquidity + Discount Zone dekh kar entry lo, SL impulse low ke neeche, aur target 1:2 R:R rakho.",
   "- OB + FVG confluence par entry\n- SL: Swing low ke niche\n- Target: Next high",
   "- **Entry:** Support/Resistance break par.\n- **SL:** Recent swing high/low ke thoda dur.\n- **Target:** 1:2 risk-to-reward ratio.",
@@ -78,5 +77,6 @@
   "Support / Resistance breakout par entry lo, wait for confirmation, aur false breakout se bacho.",
   "- **Entry:** Bullish FVG mid-point ke niche price move hone par (Support/Resistance confluence ke sath).\n- **SL:** FVG/Order block ke theek niche.\n- **Target:** 1:2 ya 1:3 RR.",
   "FVG (Fair Value Gap) + Demand/Supply Zone ke break/retest par entry lo. SL zone ke opposite rakho, target next key level hoga.",
-  "Rubber Band strategy: Bollinger (20, 2.5SD). When price stretches outside band & RSI < 22, wait for next candle to close back inside.\nEntry: Buy on close.\nSL: $357 lower (under wick).\nTP: Half at 1R, rest at VWAP."
+  "Rubber Band strategy: Bollinger (20, 2.5SD). When price stretches outside band & RSI < 22, wait for next candle to close back inside.\nEntry: Buy on close.\nSL: $357 lower (under wick).\nTP: Half at 1R, rest at VWAP.",
+  "Entry: Asian session high/low sweep k baad London open par reversal candle close par. SL: Sweep ke thoda upar/neeche. Target: 2:1 Risk-Reward."
 ]
