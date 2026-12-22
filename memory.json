@@ -1,6 +1,4 @@
 [
-  "15m candle close hone par Fib lagao, ATR se manipulation confirm karo. 1m chart par 38.2%/61.8% level par limit order lagao!",
-  "Entry: Market liquidity sweep & closes back in range on red candle & break below its low. \nSL: Above high of candle. Target: 6R.",
   "[Crypto News Rule] Eclipse wind-down negative hai, par Bitcoin $45K ke upar strong rebound kar raha hai. Dip par buy karo, long raho!",
   "**Entry:** 15m candle ka high cross hone par 5m chart me engulfing candle dekh kar buy kare. \n\n**SL:** Din ke low par.\n\n**Target:** Opening range tak.",
   "Trading Rule: First 5-7 mins me wait karo, jab entry price 28-31% reach kare tab enter karo. Target: 45%. SL: Nahi hai.",
@@ -78,5 +76,7 @@
   "Sure, here's the rule:\n\n**Moving Average Hamming (15M/1H):**\n* **Entry:** Buy when green candle breaks above green line.\n* **SL:** Low of 1H candle.\n* **Target:** Resistance level.",
   "[Crypto News Rule] Circle ka $300M Arc derivatives deal bullish news hai. USDC adoption badhega, toh crypto market ya DeFi tokens mein long position lo.",
   "- **Entry:** Support/Resistance area.\n- **SL:** Just beyond Support/Resistance.\n- **Target:** Next Support/Resistance level.",
-  "**SMC Rule:** \nMarket Structure Break (CHOCH) ke baad FVG aur Liquidity Sweep zone par price test hone par Trade Entry lein. SL recent high/low par."
+  "**SMC Rule:** \nMarket Structure Break (CHOCH) ke baad FVG aur Liquidity Sweep zone par price test hone par Trade Entry lein. SL recent high/low par.",
+  "[Crypto News Rule] Circle ke $300M Arc derivatives deal se liquidity badhegi. USDC adoption positive hai, toh crypto market bullish trend ke liye watch karo.",
+  "**EMA Crossover Strategy:** \n- **Entry:** Jab 10 EMA (green) 20 EMA (red) ko upar cross kare (Long).\n- **SL/Exit:** Jab green line red line ko niche cross kare."
 ]
