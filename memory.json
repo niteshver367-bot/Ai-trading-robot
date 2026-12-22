@@ -1,5 +1,4 @@
 [
-  "[Crypto News Rule] Circle ka $300M Arc deal bullish hai; USDC/crypto adoption badhega. News par long position lo, par market volatility se bacho.",
   "Hinglish trading rule:\n\nEntry: 1M Order Block (OB) pe sell limit lagao.\nSL: OB ke high se kuch pips upar.\nTarget: HTF external liquidity ya swing low.",
   "Entry: Supply/Demand zone pe rejection ya CHOCH par.\nSL: Zone ke just piche/Swing high-low par.\nTarget: Nearest Liquidity Pool/Support-Resistance tak.",
   "[Crypto News Rule] Circle ka $300M Arc deal bullish hai; USDC/DeFi ecosystem tokens me buying opportunity dekho.",
@@ -78,5 +77,6 @@
   "Entry: Demand zone pe Buy Limit. SL: Zone ke neeche. Target: Swing High.",
   "Market Structure / CHoCH ke baad pullback par Order Block entry karein, SL block ke upar aur Target next liquidity zone par rakhein.",
   "[Crypto News Rule] Chip stocks girne aur inflation data ka wait karte waqt, BTC $45K par hold hai. Market cautious hai, strict stop-loss rakhein.",
-  "Since the YouTube link and details were not provided, please share the strategy details, and I will create the rule for you!"
+  "Since the YouTube link and details were not provided, please share the strategy details, and I will create the rule for you!",
+  "**Rule:** 15m candle close hone par box banayein. 5m chart par John Wick/Tower pattern banne aur high break hone par entry lein, SL wick ke niche aur target high par rakhein."
 ]
