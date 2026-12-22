@@ -1,5 +1,4 @@
 [
-  "**Trading Rule:**  \nEMA 10 & 20 cross hone par trade lein (Green up = Buy, Red down = Sell). Stop-loss ki zaroorat nahi, next cross par exit karein.",
   "**Entry:** Sell side liquidity break + Blue order block bounce pe.  \n**SL:** Order block ke niche.  \n**Target:** Buy side liquidity / upside order block.",
   "Uptrend me **Bullish Order Block + FVG** zone pe price aane par **Engulfing candle** par **Buy** karein, recent low ke niche **SL**, aur next major supply zone par **Target** rakhein.",
   "[Crypto News Rule] Circle ka $300M Arc deal bullish hai; USDC/crypto adoption badhega. News par long position lo, par market volatility se bacho.",
@@ -78,5 +77,6 @@
   "Use 5x Isolated, Limit order at 2% below market, with Take Profit and Stop Loss set for safety.",
   "Uptrend me major low break pe short entry lo, SL us high ke upar, target previous support.",
   "[Crypto News Rule] Macro data cautious rahein. Inflation release aur stock market trends par nazar rakhein, consolidation ke dauran strict stop-loss use karein.",
-  "Entry: Demand zone pe Buy Limit. SL: Zone ke neeche. Target: Swing High."
+  "Entry: Demand zone pe Buy Limit. SL: Zone ke neeche. Target: Swing High.",
+  "Market Structure / CHoCH ke baad pullback par Order Block entry karein, SL block ke upar aur Target next liquidity zone par rakhein."
 ]
