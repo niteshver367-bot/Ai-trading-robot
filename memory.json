@@ -1,6 +1,4 @@
 [
-  "Entry: FVG & OB. \nSL: OB ke upar. \nTarget: Nearest liquidity.",
-  "[Crypto News Rule] ETH inflow hai aur BTC outflow, toh ETH/BTC long karo. Ondo news par focus mat karo.",
   "**Rule:**  \nBade timeframe ka OB/Breaker block mark karo. Price ke wahan aane par smaller timeframe (jaise 5m) par CISD confirmation milne par Entry lo, SL block ke upar/neeche, aur Target 1:2 rakho.",
   "[Crypto News Rule] ETH inflows aur BTC outflows ko dekho; altcoins me momentum shift ho sakta hai, toh uss hisaab se trade karo.",
   "Resistance breakout par turant entry na karein, breakout candle ka behavior check karke hi trade lein. SL hit ho sakta hai.",
@@ -78,5 +76,7 @@
   "Entry: 20/50MA pullback + Green Fractal arrow.\nSL: Below 50MA.\nTarget: 1.5 Reward ratio.",
   "1. **Entry:** HTF ke Bullish OB ya FVG zone par pullback par.\n2. **SL:** Zone ke just niche.\n3. **Target:** Next liquidity sweep level.",
   "[Crypto News Rule] Eclipse bandh, BTC rebound $45K par! Asian stocks weakness ignore karke, dip buy karo aur long trend ride karo.",
-  "- EMA 30/50/100 ko order mein lagayein.\n- Price ke EMA ke paas aakar High/Low break karne par Entry karein.\n- SL 100 EMA ke niche/upar rakhein."
+  "- EMA 30/50/100 ko order mein lagayein.\n- Price ke EMA ke paas aakar High/Low break karne par Entry karein.\n- SL 100 EMA ke niche/upar rakhein.",
+  "[Crypto News Rule] South Korea sell-off aur Eclipse shutdown bearish news hain. Market sentiment negative hai, toh long positions avoid karo aur cautious raho!",
+  "Entry: Order Block zone me price aane par.\nSL: Order Block ke thoda niche/upar.\nTarget: Agla support/resistance level."
 ]
