@@ -1,6 +1,4 @@
 [
-  "Golden Rule for Breakout: Range ke andar price na jaye, Breakout candle strong ho, aur retest ke baad entry karein!",
-  "Buy: Candle engulfs previous, FVG formed, BOS happens. Enter at Order Block low, SL below OB low, Target at last swing high.",
   "1. Range breakdown/breakout ke baad candle close hone ka wait karein. Re-test par entry lein, swing high/low par SL rakhein, aur target swing points ke hisab se set karein.",
   "Sure, here is the trading rule: \n\n9:30 AM ke first 3 candles ka range banayein. Breakout ke baad retracement par entry karein, SL resistance ke upar aur target support/recent lows par rakhein.",
   "**Rule:** 50DMA + Volume + Long Wicks breakout pe entry lo, SL breakout candle ke high/low pe, Target next support/resistance.",
@@ -78,5 +76,7 @@
   "Wait for price to retrace into Order Block / FVG zone, look for confirmation on lower TF, and enter trade!",
   "[Crypto News Rule] ETH ETF inflows mein hain, BTC outflows hain. Market ke trend ko dekho, RSI aur volume ke hisaab se hi trade lo!",
   "Entry: Bullish/Bearish order block retrace hone par.\nSL: Order block ke upar/neeche.\nTarget: 1:2 RR ya next order block.",
-  "Entry: FVG & OB. \nSL: OB ke upar. \nTarget: Nearest liquidity."
+  "Entry: FVG & OB. \nSL: OB ke upar. \nTarget: Nearest liquidity.",
+  "[Crypto News Rule] ETH inflow hai aur BTC outflow, toh ETH/BTC long karo. Ondo news par focus mat karo.",
+  "**Rule:**  \nBade timeframe ka OB/Breaker block mark karo. Price ke wahan aane par smaller timeframe (jaise 5m) par CISD confirmation milne par Entry lo, SL block ke upar/neeche, aur Target 1:2 rakho."
 ]
