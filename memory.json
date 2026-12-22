@@ -1,6 +1,4 @@
 [
-  "Provide the YouTube video details, and I will write the trading rule within the 25-word limit!",
-  "**Buy** on breakout above resistance, **SL** below the breakout candle low, **Target** at 1:2 risk-reward ratio.",
   "- BTC.D ke breakout fail hone aur retest par downtrend confirm hone par **Altcoins mein long entry** lein. \n- SL: Resistance ke upar. \n- Target: Next support level.",
   "[Crypto News Rule] Eclipse bandh, BTC rebound $45K! Chip bill se Asia stock gire. Dip buy karo, par Eclipse ecosystem se dur raho.",
   "BTC dominance drop pe Altcoins buy karo, Stop Loss support ke neeche, Target next resistance!",
@@ -78,5 +76,7 @@
   "**Buy Entry:** Stoch oversold (lines below lower band), RSI above 50, MACD bullish crossover (blue line crosses above orange), Green Volume > Moving Average.\n**SL:** Recent Swing Low.\n**Target:** 1.5x Risk.",
   "[Crypto News Rule] Circle ka $300M Arc deal bullish hai; USDC/DeFi ecosystem tokens par long position lein.",
   "ZLSMA ke neeche aur Sell signal par Short, ZLSMA ke upar aur Buy signal par Long. SL Chandelier exit par!",
-  "1st Hour Candle ka High-Low mark karo. 5-min chart par range breakout ke baad retracement par entry lo, Swing Low SL, aur 1:2 target rakho."
+  "1st Hour Candle ka High-Low mark karo. 5-min chart par range breakout ke baad retracement par entry lo, Swing Low SL, aur 1:2 target rakho.",
+  "[Crypto News Rule] Circle ka Variational ke sath $300M Arc deal positive hai. USDC adoption badhega, toh crypto market mein bullish momentum play karo.",
+  "Sure, here's the rule:\n\n**Moving Average Hamming (15M/1H):**\n* **Entry:** Buy when green candle breaks above green line.\n* **SL:** Low of 1H candle.\n* **Target:** Resistance level."
 ]
