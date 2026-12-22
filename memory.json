@@ -1,6 +1,4 @@
 [
-  "Liquidity Sweep + Order Block + FVG ke baad, Order Block ke low/high pe entry, Order Block ke peeche SL, next swing point target.",
-  "CHoCH aur FVG zone detect karein, FVG retracement par sell entry lein, SL above high aur target 2:1 R/R rakhein.",
   "Sell from Order Block after ChoCH, BOS and IDM, set SL above the OB, and target Fibonacci extension levels (1.272\u20131.414).",
   "[Crypto News Rule] Institutional adoption (JPMorgan) bullish hai, par SOL token risk high hai. Safe blue-chips buy karo, high-risk altcoins avoid karo.",
   "- **Entry:** Polymarket par BTC 15m me \"Down\" market me high probability (>85%) dekh ke entry lo.\n- **SL:** No fixed SL, risk manage by position sizing.\n- **Target:** Scalp karo (e.g., Buy at 60\u00a2, Sell at 70\u00a2-95\u00a2) before",
@@ -78,5 +76,7 @@
   "[Crypto News Rule] Court jeet ke Ondo founder ki mother nayi CEO layegi; news positive hai, dip pe long position lo!",
   "Supply zone mein candle size, freshness, BOS aur 1:3 risk-to-reward check karke sell entry karein; SL zone ke upar rahe.",
   "HTF Liq Sweep + OB & LTF MSS + IFVG ke 50% par Limit Order lagao. SL recent swing par & TP HTF liquidity par!",
-  "HTF OB mark karo, LTF par CHoCH ka wait karo, fir LTF OB se entry lo, stop loss OB ke neeche, target 1:2 ya HTF zone."
+  "HTF OB mark karo, LTF par CHoCH ka wait karo, fir LTF OB se entry lo, stop loss OB ke neeche, target 1:2 ya HTF zone.",
+  "[Crypto News Rule] Ondo court win pe founder ki mother layegi naya CEO; news positive hai, par market volatility dekh ke hi trade lo.",
+  "**Rule:** \nExpansion lag ke high/low par liquidity sweep wait karein. Pure red/green candle confirmation ke baad low/high par entry, buffer ke sath SL aur next liquidity target set karein."
 ]
