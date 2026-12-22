@@ -1,6 +1,4 @@
 [
-  "EXPANSION lag ke low/high ko liquidity mark karo. Liquidity sweep ke baad pure red/green candle pe entry, SL buffer ke sath, next liquidity target.",
-  "[Crypto News Rule] Circle ka $300M Arc deal bullish hai; USDC/DeFi ecosystem me liquidity badhegi, isliye long positions plan karein.",
   "**Entry:** 30m Order Block ke 5m IFVG (Inverted Fair Value Gap) ke 50% par Limit Order lagayein. \n**SL:** Zone ke bahar. \n**Target:** Nearest liquidity.",
   "[Crypto News Rule] Circle ke $300M Arc derivatives deal se market bullish sentiment dikhata hai; long positions lo. (14 words)",
   "Bullish OB ki opening price par price tap hone par long entry lo. SL OB ke neeche, Target swing high.",
@@ -78,5 +76,7 @@
   "[Crypto News Rule] Macro data ka wait karo aur $45K level break hone par strict stop-loss ke sath trade lo.",
   "1 hr timeframe par trade karein. Stoploss 30% tak ho sakta hai, capital ka sirf 10-20% use karein aur 1:4 ya 1:5 ka risk reward ratio rakhein.",
   "Spot me buy karke high price par sell karein, aur leverage/derivatives use karte waqt risk manage karein.",
-  "50% BTC, 30% Serious Altcoins, 15% Risk Alts, 5% Meme/Random. Keep Portfolios balanced, avoid overeating, and maintain strict risk management."
+  "50% BTC, 30% Serious Altcoins, 15% Risk Alts, 5% Meme/Random. Keep Portfolios balanced, avoid overeating, and maintain strict risk management.",
+  "[Crypto News Rule] Macro data cautious, chip stocks weak toh Bitcoin $45K pe hold hai. Range-bound play karo, breakout ka wait karo.",
+  "Weekly breakout ke baad retest confirm ho toh altcoins/BTC mein entry karein; SL recent swing low, Target previous high/resistance."
 ]
