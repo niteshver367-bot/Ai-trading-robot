@@ -1,5 +1,4 @@
 [
-  "ETH Short aur BTC Long ka hedge banao, drawdown manage karo, risk control rakho.",
   "Support pe low higher bante hi buy karein. Resistance break hone se pehle entry plan karein. SL last swing ke niche rakhein.",
   "Fair Value Gap / Order Block 50% ko mark karo. Us zone pe price touch kare to pullback / break-out par entry lo.",
   "- **Entry**: Sell side liquidity sweep ke baad CHoCH ho, to OB ya FVG se Buy karein.\n- **SL**: OB ke neeche.\n- **Target**: BSL (Buy Side Liquidity).",
@@ -78,5 +77,6 @@
   "Entry: Bullish reversal signal on unmitigated Order Block with weak retracement.\nSL: Below OB.\nTarget: Recent High.",
   "- **Entry**: BTC dominance fall / 200 EMA bounce par.\n- **SL**: Trendline breakdown.\n- **Target**: Altcoins bullish breakout move.",
   "BTCUSD Buy Zone 47,480-47,550 SL 47,150 Target 48,718",
-  "1. **Entry:** Price order block/breaker block par touch kare + CISD (Change in State of Delivery) confirm ho.\n2. **SL:** Block ke thoda upar/neeche.\n3. **Target:** 1:2 Risk-Reward."
+  "1. **Entry:** Price order block/breaker block par touch kare + CISD (Change in State of Delivery) confirm ho.\n2. **SL:** Block ke thoda upar/neeche.\n3. **Target:** 1:2 Risk-Reward.",
+  "Liquidity Sweep + CHoCH hone par FVG (POI) par entry lein, SL FVG ke niche aur Target previous high par rakhein."
 ]
