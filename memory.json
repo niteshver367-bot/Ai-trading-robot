@@ -1,5 +1,4 @@
 [
-  "Demand/Supply zone touch hone par candlestick confirmation dekhkar entry karein. SL zone ke bahar aur target next support/resistance par rakhein.",
   "SMC/ICT mein Order Block ya Fair Value Gap (FVG) par entry lo, previous swing high/low ke bahar SL rakho, aur next liquidity target target karo.",
   "Resistance break pe candle close ho, volume high ho aur next candle high break kare toh Buy, SL candle low, Target next resistance.",
   "**Trading Rule:**  \nAltcoins me big move ke liye, monthly/weekly zero line cross hone par altcoins me pump hone par trade lein.",
@@ -78,5 +77,6 @@
   "Kalshi Bitcoin 15-min market me: Price line cross hone par 55 seconds me last-minute average dekh kar 'NO' buy karein, SL and Target ke sath.",
   "Range Detector ke saath Volume aur Re-test confirm karke trade lein. SL recent high/low pe, Target swing points tak rakhein.",
   "[Crypto News Rule] China ban rig production pe attack kar raha hai. Market drop par short karo, panic sell mat karo, risk manage rakho!",
-  "Breakout candle ke retest par entry lein. SL breakout candle ka low/high hoga."
+  "Breakout candle ke retest par entry lein. SL breakout candle ka low/high hoga.",
+  "**Entry:** Green candle breakout above the green line (15m/1h timeframe).\n**SL:** Low of the 1h candle.\n**Target:** Resistance level."
 ]
