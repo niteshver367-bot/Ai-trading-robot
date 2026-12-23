@@ -1,5 +1,4 @@
 [
-  "- **Entry:** Support/Resistance break par.\n- **SL:** Recent swing high/low ke thoda dur.\n- **Target:** 1:2 risk-to-reward ratio.",
   "[Crypto News Rule] Bullish CoinDesk sale aur VanEck stablecoin race se market bullish hai; news par nazar rakho, breakout par long trade lo.",
   "1. **FVG Entry:** Enter pullback in the FVG gap.  \n2. **SL:** Below the FVG zone.  \n3. **Target:** Next liquidity high.",
   "[Crypto News Rule] Bullish ka CoinDesk sale aur VanEck ke stablecoin move par nazar rakho; crypto regulation aur M&A news par strictly trade karo.",
@@ -78,5 +77,6 @@
   "Rubber Band strategy: Bollinger (20, 2.5SD). When price stretches outside band & RSI < 22, wait for next candle to close back inside.\nEntry: Buy on close.\nSL: $357 lower (under wick).\nTP: Half at 1R, rest at VWAP.",
   "Entry: Asian session high/low sweep k baad London open par reversal candle close par. SL: Sweep ke thoda upar/neeche. Target: 2:1 Risk-Reward.",
   "Short entry at Imbalance, SL above high, Target Sell-side liquidity.",
-  "Demand/Supply zone touch hone par candlestick confirmation dekhkar entry karein. SL zone ke bahar aur target next support/resistance par rakhein."
+  "Demand/Supply zone touch hone par candlestick confirmation dekhkar entry karein. SL zone ke bahar aur target next support/resistance par rakhein.",
+  "SMC/ICT mein Order Block ya Fair Value Gap (FVG) par entry lo, previous swing high/low ke bahar SL rakho, aur next liquidity target target karo."
 ]
