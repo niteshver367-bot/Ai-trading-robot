@@ -1,5 +1,4 @@
 [
-  "Liquidity sweep ke baad Market Structure Shift (MSS) aur displacement hone par Order Block par entry lein, SL block ke upar aur target opposite liquidity par rakhein.",
   "- Liquidity sweep ke baad MSS aur FVG bane, toh last selling candle ko **Order Block (OB)** mark karo.  \n- **Entry:** OB test hone par.  \n- **SL:** OB ke niche.",
   "[Crypto News Rule] UAE exit par sell karo, post-quantum upgrade par Ethereum buy karo. Risk manage karke trade lo!",
   "Rule: Liquidity Sweep, FVG, unmitigated OB, MSS & discount/premium zone dekho. OB pe price tap aur reversal candle par entry, SL swing ke peeche, target 1:2/1:3.",
@@ -78,5 +77,6 @@
   "Entry: Liquidity void fill hone par SL: Void ke upar/neeche Target: Agla key level.",
   "[Crypto News Rule] WLFI stake sale aur Ethereum quantum upgrade par nazar rakho; badhte regulatory risks aur tech shifts ke beech cautious trading karo.",
   "Fair Value Gap (FVG) ke beech ke gap me, price wapas aakar fill hone par, next move ke liye entry le sakte hain.",
-  "**SMC Entry Rule:**  \nChoCh hone ke baad POI se Buy karo, Stop Loss POI ke neeche aur Target liquidity ($$$) par set karo."
+  "**SMC Entry Rule:**  \nChoCh hone ke baad POI se Buy karo, Stop Loss POI ke neeche aur Target liquidity ($$$) par set karo.",
+  "**9:30 AM 1st 15m candle high/low mark karo, 5m breakout par pullback ke baad trade entry karo.**"
 ]
