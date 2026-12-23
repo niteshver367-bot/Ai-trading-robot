@@ -1,6 +1,4 @@
 [
-  "[Crypto News Rule] Regulatory scrutiny aur quantum upgrades risk laate hain; long-term uncertainty mein over-leverage mat karo, strict stop-loss use karo.",
-  "EMA 20 > EMA 50 > EMA 100 aur price retest pe Buy. SL: Swing Low pe, Target: 1:1.5 RR.",
   "**Rule:** Sell-side sweep \u092a\u0930 \u0924\u0947\u091c\u0940 \u091a\u093e\u0932, FVG/BOS \u0914\u0930 Order Block retest \u092a\u0930 Buy Entry \u0932\u0947\u0902\u0964 Stop Loss \u044d\u043a\u0441\u0442\u0440\u0435\u092e wick \u0915\u0947 \u092a\u093e\u0930 \u0930\u0916\u0947\u0902\u0964 Target \u0935\u093f\u092a\u0930\u0940\u0924 Liquidity Pool \u0939\u094b\u0917\u093e\u0964",
   "Liquidity sweep ke baad Market Structure Shift (MSS) aur displacement hone par Order Block par entry lein, SL block ke upar aur target opposite liquidity par rakhein.",
   "- Liquidity sweep ke baad MSS aur FVG bane, toh last selling candle ko **Order Block (OB)** mark karo.  \n- **Entry:** OB test hone par.  \n- **SL:** OB ke niche.",
@@ -78,5 +76,7 @@
   "**Short Trade Rule:** \nLiquidity Sweep ke baad FVG ya Order Block se sell karein. SL high ke upar, target support zone/Liquidity Sweep tak.",
   "Entry: Retest aur confirmation candle ke baad. \nSL: Candlestick low ke niche. \nTarget: Next resistance/support level.",
   "- Higher timeframe demand zone par Liquidity Grab + CHoCH (Break of Structure) spot karo. \n- Fair Value Gap (FVG) ke retest par entry lo.\n- SL Zone/FVG ke neeche, Target next Resistance/Key Level par.",
-  "Entry: Liquidity void fill hone par SL: Void ke upar/neeche Target: Agla key level."
+  "Entry: Liquidity void fill hone par SL: Void ke upar/neeche Target: Agla key level.",
+  "[Crypto News Rule] WLFI stake sale aur Ethereum quantum upgrade par nazar rakho; badhte regulatory risks aur tech shifts ke beech cautious trading karo.",
+  "Fair Value Gap (FVG) ke beech ke gap me, price wapas aakar fill hone par, next move ke liye entry le sakte hain."
 ]
