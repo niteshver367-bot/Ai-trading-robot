@@ -1,5 +1,4 @@
 [
-  "Buy Side: Bullish candle engulfs bearish candle, FVG forms, break of structure. Enter at order block low, SL at entry, TP at reversal point.",
   "**Rule:**\n15m chart ke first 2 candles ka high/low mark karo. \n- Breakout par buy/sell. \n- Stoploss opposite end. \n- Target 1:1.",
   "[Crypto News Rule] Regulatory ease lao, stablecoin pump pe \u0928\u091c\u093c\u0930 \u0930\u0916\u094b; US probe se WLFI dump ho sakta hai, short karo.",
   "**Support/Resistance par Doji ya Engulfing candle dekhkar entry lein, SL pichle level ke thoda bahar rakhein, Target agla major level rakhein.**",
@@ -78,5 +77,6 @@
   "EMA 50 trend break par 1-2-3 move dekho. Liquidity sweep pattern par entry lo, candle high ke neeche SL, next structure target.",
   "[Crypto News Rule] Cielo bot band, Ukraine legalizes crypto. Market mixed: cautious on infrastructure, bullish on adoption. Trade carefully, watch regulatory news closely. (21 words)",
   "SMC indicator mein Market Structure, Order Blocks aur FVG dekhkar Premium/Discount zone mein trend ke sath entry lo. Stop Loss structure ke bahar!",
-  "Entry: 5m/1m IFVG (Inversed FVG) midpoint pe sell limit. \nSL: High ke upar. \nTarget: Nearest buy-side/sell-side liquidity."
+  "Entry: 5m/1m IFVG (Inversed FVG) midpoint pe sell limit. \nSL: High ke upar. \nTarget: Nearest buy-side/sell-side liquidity.",
+  "**Entry:** Fair Value Gap (FVG) ke mitigation par.\n**SL:** FVG ke niche/swing low.\n**Target:** Minimum 2R."
 ]
