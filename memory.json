@@ -1,6 +1,4 @@
 [
-  "**Trading Rule:** \nBreakout fail hone par swing low/high break hone par strong candle par entry karein, SL 10% premium aur target 1:2 rakhein.",
-  "Candle 3 sweep Candle 2 high/low and close below/above Candle 1 high/low. Entry: Candle 3 close, SL: Candle 3 high/low, Target: 1:2.",
   "Since no video details were provided, here is a standard, high-probability momentum trading rule:\n\n**Entry:** Breakout above resistance; **SL:** Below the breakout candle low; **Target:** 1.5x Risk (Risk-to-Reward 1:1.5)",
   "Entry: MACD & SuperTrend buy signal + RSI <70.\nSL: Recent swing low/high.\nTarget: 1:2 risk-reward ratio.",
   "Ethereum $3000 support level hold karne par, altcoins aur ETH mein long-term upside target ke liye buy karein. Stop loss $3000 ke niche.",
@@ -78,5 +76,7 @@
   "HTF me Liquidity sweep aur BOS ke baad OB/FVG identify karein. LTF par confirmation (MSS) dekhkar trade execute karein.",
   "Expansion mark karo, liquidity sweep ke baad green candle high par buy, low par SL lagao!",
   "[Crypto News Rule] China crackdown on mining rig production means short-term bearish pressure. Sell the panic, wait for a dip to buy.",
-  "Ichimoku Cloud Strategy:\nEntry: Blue line (Conversion) crosses above Red line (Base) inside a Green cloud. \nSL: Below cloud. \nTarget: 1.5x to 2x SL."
+  "Ichimoku Cloud Strategy:\nEntry: Blue line (Conversion) crosses above Red line (Base) inside a Green cloud. \nSL: Below cloud. \nTarget: 1.5x to 2x SL.",
+  "[Crypto News Rule] China rig ban bearish hai; crypto sell karo ya short positions open rakho.",
+  "Entry: Level ke upar 2nd candle close hone par. SL: Previous candle ka low. Target: Next resistance level."
 ]
