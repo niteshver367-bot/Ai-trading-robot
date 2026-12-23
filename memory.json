@@ -1,5 +1,4 @@
 [
-  "Kalshi prediction market par 15m me BTC \"Down\" jaye to trade karein.",
   "**Sell:** Price < ZLSMA + Sell Signal, **Buy:** Price > ZLSMA + Buy Signal. Stop Loss: Recent swing. Target: 1.5-2x Risk.",
   "**Entry:** 3 free indicators on TradingView  \n**SL:** Previous swing high/low  \n**Target:** 7:30+ Risk/Reward ratio",
   "Market structure & Equal H/L (SMC) dekho. FVG/Order Blocks par pullback wait karo, Equilibrium & Liquidity sweep ke baad Entry lo.",
@@ -78,5 +77,6 @@
   "[Crypto News Rule] Regulatory scrutiny aur quantum upgrades risk laate hain; long-term uncertainty mein over-leverage mat karo, strict stop-loss use karo.",
   "EMA 20 > EMA 50 > EMA 100 aur price retest pe Buy. SL: Swing Low pe, Target: 1:1.5 RR.",
   "**Rule:** Sell-side sweep \u092a\u0930 \u0924\u0947\u091c\u0940 \u091a\u093e\u0932, FVG/BOS \u0914\u0930 Order Block retest \u092a\u0930 Buy Entry \u0932\u0947\u0902\u0964 Stop Loss \u044d\u043a\u0441\u0442\u0440\u0435\u092e wick \u0915\u0947 \u092a\u093e\u0930 \u0930\u0916\u0947\u0902\u0964 Target \u0935\u093f\u092a\u0930\u0940\u0924 Liquidity Pool \u0939\u094b\u0917\u093e\u0964",
-  "Liquidity sweep ke baad Market Structure Shift (MSS) aur displacement hone par Order Block par entry lein, SL block ke upar aur target opposite liquidity par rakhein."
+  "Liquidity sweep ke baad Market Structure Shift (MSS) aur displacement hone par Order Block par entry lein, SL block ke upar aur target opposite liquidity par rakhein.",
+  "- Liquidity sweep ke baad MSS aur FVG bane, toh last selling candle ko **Order Block (OB)** mark karo.  \n- **Entry:** OB test hone par.  \n- **SL:** OB ke niche."
 ]
