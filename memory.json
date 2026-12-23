@@ -1,5 +1,4 @@
 [
-  "Daily Trend pe support/resistance mark karo. 1-minute chart pe CHoCH aur Order Block (OB) dekh ke Trade lo. SL OB ke thoda peeche, Target previous high/low.",
   "- **Entry:** Wait for Order Block (OB) retest after a BOS/CHoCH.\n- **SL:** Below/Above OB.\n- **Target:** Next liquidity pool/FVG.",
   "Sell/Short altcoins if BTC dominance stays below 64% trendline. Target 59.5%.",
   "Double Top break (Neckline break) -> Entry: Short at breakout, SL: Above neckline, Target: Distance between double top and neckline.",
@@ -78,5 +77,6 @@
   "**Entry:** 15-min FVG/Order Block pe pullback hone par.  \n**SL:** Swing high/low ke thoda bahar.  \n**Target:** Agla support/resistance zone.",
   "Support \u092a\u0930 Long, Support \u0915\u0947 \u0928\u0940\u091a\u0947 SL \u0914\u0930 Resistance \u092a\u0930 Target set \u0915\u0930\u0947\u0902\u0964",
   "Fake breakout se bache: Volume spikes & RSI divergence check karo, 2-3 candles confirmation ke baad hi trade lo.",
-  "HVF pattern banne par entry karein, tight Stop Loss set karein, aur target ke liye market trend follow karein."
+  "HVF pattern banne par entry karein, tight Stop Loss set karein, aur target ke liye market trend follow karein.",
+  "Liquidity sweep + CHOCH + FVG confirmation ke baad hi trade enter karein. Stop loss recent swing ke bahar aur target next liquidity level rakhein."
 ]
