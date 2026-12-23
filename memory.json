@@ -1,5 +1,4 @@
 [
-  "**Rule:** Resistance level ke upar liquidity sweep hone ke baad, CISD confirmation par short position lein. SL level ke thoda upar, Target 1:2 RR.",
   "Stochastic line 30 se upar cross kare + EMA 50, EMA 150 se upar ho toh BUY. SL 2 pips support ke niche.",
   "Entry: EMA trend par 3rd candle close par (ITM options).\nSL: Usi candle ka low/high.\nTarget: 1:2.",
   "[Crypto News Rule] Inflation high & rate hike fear hit BTC near $47K. Watch short-term dips; stablecoin rules bullish long-term. Buy support cautiously.",
@@ -78,5 +77,6 @@
   "Discount zone par order block par buy karo, aur premium zone par order block par sell karo.",
   "Breakout ke baad price retest karke wapas resistance ke neeche aaye, tab short trade karein. SL resistance ke upar aur Target next support hoga.",
   "Entry: Breakout ke baad. SL: FVG ke lowest point par. Target: SL ka 2x ya 3x.",
-  "HTF trend ke direction me lower timeframe break & retest fail hone par, reversal signal milne par trade karein."
+  "HTF trend ke direction me lower timeframe break & retest fail hone par, reversal signal milne par trade karein.",
+  "Entry: 4H Demand zone + CHoCH on 1H. \nSL: Zone ke neeche. \nTarget: Next resistance/liquidity zone."
 ]
