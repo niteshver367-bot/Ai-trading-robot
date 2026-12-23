@@ -1,5 +1,4 @@
 [
-  "Resistance level pe market time spend (buildup) kare aur breakout ke baad candle ka high break hone par buy karen. Stoploss resistance line ke niche.",
   "Entry: 5m BOS & CHoCH after 1h imbalance mitigation.\nSL: Above high.\nTarget: 3R / below low.",
   "Liquidity Sweep hone ke baad 15min chart pe MSS & FVG find karo. FVG pe entry lo, SL FVG ke opposite, target next liquidity level.",
   "**Trade Room Strategy:**\n15m chart par EMA 9 & EMA 15 ka crossover 30\u00b0 angle pe ho. Candle confirm kare, toh entry candle ke high/low pe SL aur 1:2 Target!",
@@ -78,5 +77,6 @@
   "Double Top break (Neckline break) -> Entry: Short at breakout, SL: Above neckline, Target: Distance between double top and neckline.",
   "[Crypto News Rule] UAE exit aur post-quantum upgrade mix: WLFI short karo, Ethereum long karo jab volatility high ho.",
   "Buy on 3 star rating Japanese candlestick pattern near support zone, place stop loss below low, target next resistance.",
-  "Please provide the details or transcript from the YouTube video, as they were not included in your prompt."
+  "Please provide the details or transcript from the YouTube video, as they were not included in your prompt.",
+  "Support par Buy (SL: Support ke neeche, Target: Resistance) ya Resistance par Short (SL: Resistance ke upar, Target: Support)."
 ]
