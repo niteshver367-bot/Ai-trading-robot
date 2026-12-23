@@ -1,5 +1,4 @@
 [
-  "- Buy/Sell after CHoCH and liquidity sweep in the FVG/Imbalance zone.\n- SL: Below/Above sweep zone. \n- Target: Opposite liquidity.",
   "FVG aur unmitigated supply zone par sell entry lein, swing high ke upar SL rakhein, aur equal lows par target set karein.",
   "**Rule:** 5min timeframe me jab 1st candle ka range daily ATR ka >=25% ho, toh breakout k baad opposite direction me 1st 5min candle engulf hone par entry lein. Stop loss low/high par aur target opening range par rakhein",
   "[Crypto News Rule] Regulatory scrutiny aur quantum upgrades risk laate hain; long-term uncertainty mein over-leverage mat karo, strict stop-loss use karo.",
@@ -78,5 +77,6 @@
   "[Crypto News Rule] Regulatory scrutiny (WLFI) risk pe exit karo, aur long-term tech growth (Ethereum PQ Orbit) ke liye hold karo.",
   "**Breakout Rule:**\n* **Entry:** Trend me 3 resistances ke baad breakout hone par. \n* **SL:** Swing low/resistance. \n* **Target:** Next support/resistance zone.",
   "Wait for Bitcoin dominance to dump before entering altcoins. No specific entry, SL, or target mentioned.",
-  "**Short Trade Rule:** \nLiquidity Sweep ke baad FVG ya Order Block se sell karein. SL high ke upar, target support zone/Liquidity Sweep tak."
+  "**Short Trade Rule:** \nLiquidity Sweep ke baad FVG ya Order Block se sell karein. SL high ke upar, target support zone/Liquidity Sweep tak.",
+  "Entry: Retest aur confirmation candle ke baad. \nSL: Candlestick low ke niche. \nTarget: Next resistance/support level."
 ]
