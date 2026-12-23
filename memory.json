@@ -1,6 +1,4 @@
 [
-  "SMC/ICT mein Order Block ya Fair Value Gap (FVG) par entry lo, previous swing high/low ke bahar SL rakho, aur next liquidity target target karo.",
-  "Resistance break pe candle close ho, volume high ho aur next candle high break kare toh Buy, SL candle low, Target next resistance.",
   "**Trading Rule:**  \nAltcoins me big move ke liye, monthly/weekly zero line cross hone par altcoins me pump hone par trade lein.",
   "RSI <30 par Buy karo aur RSI 50 par Sell karo! (High Risk)",
   "**Entry:** Bearish divergence & CHoCH on 15m at HTF unmitigated supply/OB.  \n**SL:** Above OB/flip zone.  \n**Target:** Recent sell-side liquidity low.",
@@ -78,5 +76,7 @@
   "Range Detector ke saath Volume aur Re-test confirm karke trade lein. SL recent high/low pe, Target swing points tak rakhein.",
   "[Crypto News Rule] China ban rig production pe attack kar raha hai. Market drop par short karo, panic sell mat karo, risk manage rakho!",
   "Breakout candle ke retest par entry lein. SL breakout candle ka low/high hoga.",
-  "**Entry:** Green candle breakout above the green line (15m/1h timeframe).\n**SL:** Low of the 1h candle.\n**Target:** Resistance level."
+  "**Entry:** Green candle breakout above the green line (15m/1h timeframe).\n**SL:** Low of the 1h candle.\n**Target:** Resistance level.",
+  "[Crypto News Rule] China ban mining rig production = bearish news. \n\n**Trading rule:**\nChina rig ban se market me panic hai, short-term bearish raho, long positions se door raho.",
+  "**Rule:**\n9:30 AM ke first 3 five-minute candles ka range mark karein. Breakout ke baad retracement par entry karein, resistance ke upar SL, aur recent lows par target rakhein."
 ]
