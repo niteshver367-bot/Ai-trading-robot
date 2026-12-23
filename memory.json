@@ -1,5 +1,4 @@
 [
-  "Isolated leverage use karo, 2% risk lo, stop-loss & target fix karo, aur 'Reduce Only' option se risk manage karo.",
   "- **Entry:** Support/Resistance break.\n- **SL:** Recent swing high/low.\n- **Target:** 1:2 risk-reward ratio.",
   "1H EMA200 ke upar/neeche direction dekho, 15M par Support/Resistance mark karo, 5M par EMA 9/21 ke pullback par entry lo. SL swing low ke neeche, Target 2R.",
   "- **Entry:** Price 9 aur 21 EMA ke zone mein pullback kare aur 1st candle trend mein close ho.\n- **SL:** Swing low ke niche.\n- **Target:** 2:1 RR.",
@@ -78,5 +77,6 @@
   "Liquidity sweep ke baad ChoCH/BOS ya candle confirmation ka wait karein, phir price reaction dekh kar trade lein. SL recent swing ke paas rakhein.",
   "Because you didn't provide the video details, here is a general, high-probability momentum trading rule fitting your format:\n\n**Entry:** Breakout above resistance. \n**SL:** Below the breakout candle low. \n**Target:** 1.5",
   "Buy at Support with Bullish Candlestick Pattern, SL below Support zone, Target at Resistance.",
-  "Support/Resistance zone tutne (breakdown/breakout) aur candle body ke zone ke baahar close hone par trade karein."
+  "Support/Resistance zone tutne (breakdown/breakout) aur candle body ke zone ke baahar close hone par trade karein.",
+  "Resistance breakout ke baad candle close check karein. Agar close resistance ke upar ho (retest confirm), tabhi buy karein; warna fake breakout hai."
 ]
