@@ -1,5 +1,4 @@
 [
-  "Trade altcoins when Bitcoin dominance drops after a major rally and altcoins outperform Bitcoin. No SL/Target.",
   "[Crypto News Rule] China crackdown on mining/rigs = bearish news. Short-term mein panic selling ho sakti hai, toh long positions avoid karo.",
   "**Trading Rule:**\nLiquidity grab ke baad candle close par enter karein, stop-loss high/low ke upar/neeche rakhein, aur risk-reward 1:2 use karein.",
   "Entry: Price breaks above 20-bar high on Bitcoin 4h chart. SL/Target: Not specified.",
@@ -78,5 +77,6 @@
   "Entry: Breakout level par retest + bounce ke baad. SL: Lowest point. Target: 2x Stop Loss.",
   "Resistance level pe market time spend (buildup) kare aur breakout ke baad candle ka high break hone par buy karen. Stoploss resistance line ke niche.",
   "Entry: 5m BOS & CHoCH after 1h imbalance mitigation.\nSL: Above high.\nTarget: 3R / below low.",
-  "Liquidity Sweep hone ke baad 15min chart pe MSS & FVG find karo. FVG pe entry lo, SL FVG ke opposite, target next liquidity level."
+  "Liquidity Sweep hone ke baad 15min chart pe MSS & FVG find karo. FVG pe entry lo, SL FVG ke opposite, target next liquidity level.",
+  "**Trade Room Strategy:**\n15m chart par EMA 9 & EMA 15 ka crossover 30\u00b0 angle pe ho. Candle confirm kare, toh entry candle ke high/low pe SL aur 1:2 Target!"
 ]
