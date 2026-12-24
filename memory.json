@@ -1,5 +1,4 @@
 [
-  "Buy when price rises, use leverage cautiously with a tight Stop Loss, and exit at target.",
   "**Entry:** Valid Order Block aur FVG (Gap) zone par price aane par.\n**SL:** Order block zone ke thoda upar/neeche.\n**Target:** Next support/resistance.",
   "Fake breakout avoid karne ke liye: Support/Resistance break hone par Volume, RSI Divergence, aur multiple timeframes confirm karein.",
   "Sure, here is the trading rule from the video:\n\n- **Entry:** Bullish Dragonfly Doji ya Hammer monthly candle close par.\n- **SL:** Candle low ke thoda neeche.\n- **Target:** Next resistance level.",
@@ -78,5 +77,6 @@
   "Entry: Breakout pe.\nSL: Recent swing low/high.\nTarget: 1:2 risk-reward ratio.",
   "SMC se Nifty trade karein: Liquidity sweep ke baad order block se entry lein, confirmation candle banne par entry karein aur SL sweep ke neeche rakhein.",
   "[Crypto News Rule] US Treasury stablecoin rules + US-China trade truce = bullish market, buy Bitcoin and Asian stocks, risk kam karo.",
-  "**Bitcoin dominance peak** pe altcoins buy karo aur **dominance bottom** pe exit karo."
+  "**Bitcoin dominance peak** pe altcoins buy karo aur **dominance bottom** pe exit karo.",
+  "BTC Dominance 65% se upar ho toh BTC/Altcoins hold karo, 55% niche aane par Altcoins increase karo, aur 45% se niche aate hi profit book karo!"
 ]
