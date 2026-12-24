@@ -1,5 +1,4 @@
 [
-  "Support par Buy, resistance par Sell. SL key levels ke thoda bahar rakho, target agle level tak.",
   "[Crypto News Rule] US-China trade truce aur Christmas cheer se markets positive hain; crypto mein long positions hold karo, pullback par buy karo.",
   "Buy at support/trendline, SL below candle/support, Target at next resistance/high.",
   "Buy when price rises, use leverage cautiously with a tight Stop Loss, and exit at target.",
@@ -78,5 +77,6 @@
   "Golden rule: Breakout candle ke low/high ke break hone par entry lein. Stop loss breakout candle ke opposite end par rakhein. Target previous resistance/support ya liquidity zone tak set karein.",
   "**Trading Rule:**\n\nEMA 10 & 20 crossover par trade lo. Green upar to Buy, Red upar to Sell. SL ki zaroorat nahi, agle crossover ka wait karo.",
   "Breakout pe candle wick/engulfing ko dekho. Real/fake pe entry lo.",
-  "Entry: Breakout pe.\nSL: Recent swing low/high.\nTarget: 1:2 risk-reward ratio."
+  "Entry: Breakout pe.\nSL: Recent swing low/high.\nTarget: 1:2 risk-reward ratio.",
+  "SMC se Nifty trade karein: Liquidity sweep ke baad order block se entry lein, confirmation candle banne par entry karein aur SL sweep ke neeche rakhein."
 ]
