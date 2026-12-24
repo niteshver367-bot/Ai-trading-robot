@@ -1,5 +1,4 @@
 [
-  "Entry: IFVG (Lower TF) ke 50% par. \nSL: Order Block ke bahar. \nTarget: Higher TF Liquidity (BOS).",
   "[Crypto News Rule] Russia ke largest bank Sberbank ne crypto trading shuru ki hai. Positive news hai, long positions lo aur bullish momentum ride karo!",
   "**Rule:** 15-min HTF Order Block ya Previous Day High/Low pe Wick Sweep dekho, fair value gap mark karke Entry/SL set karo!",
   "Expansion lag ke low/high ko mark karo. Liquidity sweep ke baad proper candle confirmation par entry lo, high/low par SL rakho aur next liquidity ko target karo.",
@@ -78,5 +77,6 @@
   "[Crypto News Rule] Bitcoin $50K ke kareeb hai, geopolitical tension kam ho rahi hai, par Christmas rally mein risk hai. Sambhal ke trade karo!",
   "Here's the trading rule:\n- Entry: Trend breakout pe\n- SL: Recent swing high/low pe\n- Target: 1:2 risk-reward ratio ke liye.",
   "Sure! Here is the trading rule: \n\nBreakout par enter karein, tight stop-loss rakhein aur target hit hone par exit karein.",
-  "15m/5m Fair Value Gap (FVG) or Order Block (OB) pe rejection ya 1m confirmation par entry. SL recent swing ke paas. Target 1:2 ya 1:3."
+  "15m/5m Fair Value Gap (FVG) or Order Block (OB) pe rejection ya 1m confirmation par entry. SL recent swing ke paas. Target 1:2 ya 1:3.",
+  "- Altseason Index >75: Altcoins strong; buy top altcoins (SL: 65, Target: 90).\n- Bitcoin Season Index <25: Bitcoin dominant; focus on BTC."
 ]
