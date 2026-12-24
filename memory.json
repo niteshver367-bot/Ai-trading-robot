@@ -1,6 +1,4 @@
 [
-  "EMA 50 trend break par 1-2-3 move dekho. Liquidity sweep pattern par entry lo, candle high ke neeche SL, next structure target.",
-  "[Crypto News Rule] Cielo bot band, Ukraine legalizes crypto. Market mixed: cautious on infrastructure, bullish on adoption. Trade carefully, watch regulatory news closely. (21 words)",
   "SMC indicator mein Market Structure, Order Blocks aur FVG dekhkar Premium/Discount zone mein trend ke sath entry lo. Stop Loss structure ke bahar!",
   "Entry: 5m/1m IFVG (Inversed FVG) midpoint pe sell limit. \nSL: High ke upar. \nTarget: Nearest buy-side/sell-side liquidity.",
   "**Entry:** Fair Value Gap (FVG) ke mitigation par.\n**SL:** FVG ke niche/swing low.\n**Target:** Minimum 2R.",
@@ -78,5 +76,7 @@
   "- Direction \u0915\u0947 \u0935\u093f\u092a\u0930\u0940\u0924 (Opposite) \u091c\u093e\u0928\u0947 \u092a\u0930 \u092a\u0948\u0938\u0947/Lot \u0928 \u091c\u094b\u0921\u093c\u0947\u0902\u0964\n- SL \u0915\u094b \u092c\u093e\u0930-\u092c\u093e\u0930 \u090a\u092a\u0930 \u0928 \u0916\u093f\u0938\u0915\u093e\u090f\u0901 (Tight SL \u0930\u0916\u0947\u0902)\u0964\n- \u091f\u094d\u0930\u0947\u0921 \u0938\u0947 \u092a\u0939\u0932\u0947 Market \u0915\u093e Direction \u091c\u0930\u0942\u0930 \u0926\u0947\u0916\u0947\u0902\u0964",
   "**9/20 EMA Strategy:**\n- **Entry:** Price 9/20 EMA ke upar support leke bounce kare (Long) ya resistance se reject ho (Short).\n- **SL:** Last swing high/low.\n- **Target:** Next Support/Resistance.",
   "- 5,000\u20b9 capital se max 50,000\u20b9 ki (10x) position lo.\n- 2% movement (SL/Target) calculate kar ke safe trade karo.",
-  "Volume candle high break pe buy, low stoploss, 1:5 target. Red volume mein opposite."
+  "Volume candle high break pe buy, low stoploss, 1:5 target. Red volume mein opposite.",
+  "[Crypto News Rule] Korean banks stablecoins entry bullish! 70% se zyada firms interested hain. Long positions lo, dips par buy karo, profit target set rakho.",
+  "Entry: Bearish order block me retracement hone par. SL: Order block ke upar. Target: 1:2 ya next order block."
 ]
