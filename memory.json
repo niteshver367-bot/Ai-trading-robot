@@ -1,5 +1,4 @@
 [
-  "SMC indicator mein Market Structure, Order Blocks aur FVG dekhkar Premium/Discount zone mein trend ke sath entry lo. Stop Loss structure ke bahar!",
   "Entry: 5m/1m IFVG (Inversed FVG) midpoint pe sell limit. \nSL: High ke upar. \nTarget: Nearest buy-side/sell-side liquidity.",
   "**Entry:** Fair Value Gap (FVG) ke mitigation par.\n**SL:** FVG ke niche/swing low.\n**Target:** Minimum 2R.",
   "**Trading Rule:** Order block/Breaker block zone me price aane par, 5 min timeframe par CISD (Change in State of Delivery) confirmation milne par Entry karein. SL zone ke thoda upar/neeche aur Target 1:2 rakhein.",
@@ -78,5 +77,6 @@
   "- 5,000\u20b9 capital se max 50,000\u20b9 ki (10x) position lo.\n- 2% movement (SL/Target) calculate kar ke safe trade karo.",
   "Volume candle high break pe buy, low stoploss, 1:5 target. Red volume mein opposite.",
   "[Crypto News Rule] Korean banks stablecoins entry bullish! 70% se zyada firms interested hain. Long positions lo, dips par buy karo, profit target set rakho.",
-  "Entry: Bearish order block me retracement hone par. SL: Order block ke upar. Target: 1:2 ya next order block."
+  "Entry: Bearish order block me retracement hone par. SL: Order block ke upar. Target: 1:2 ya next order block.",
+  "Resistance breakout hone par entry 53.60 par lein. Stop Loss 52.80 aur Target 1:2 ratio rakhein."
 ]
