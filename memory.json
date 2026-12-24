@@ -1,6 +1,4 @@
 [
-  "**Liquidity Sweep Strategy:**\n1. Wait for stop-loss hunt below support (sharp red candle sweep).\n2. Enter LONG when price reclaims support.\n3. SL below sweep wick.",
-  "Aaj aur kal high leverage trade se door rahein; safe trading ke liye 1-2 din market ko observe karein.",
   "Green Volume candle + High break = Buy (SL: Low of candle, Target: 1:5)\nRed Volume candle + Low break = Sell (SL: High of candle, Target: 1:5)",
   "[Crypto News Rule] Russia ka largest bank Sberbank crypto trading launch kar raha hai, isse market bullish ho sakta hai, toh long positions lo!",
   "Breakout par Buy karein (Entry @ 53.60), Stop Loss @ 52.80 aur Target 1:2 ratio.",
@@ -78,5 +76,7 @@
   "**Trading Rule:** Hedge positions (long BTC, short ETH) to manage risk; let profits run without anxiety for steady gains.",
   "**Short Hinglish Trading Rule:**\n\nSELL: Price < 200 EMA + Hull Suite Red + Donchian Green. SL = Last swing high. Target = 1:2.",
   "15m chart par MACD Cross aur 200 EMA use karein. Entry: MACD cross over EMA. Stop Loss: 1.5R target ke hisab se set karein.",
-  "9:45 AM ke baad pehli 3 candles ka range banayein. Breakout ke baad retest par entry lein, Resistance/Support par SL aur recent low/high par target rakhein."
+  "9:45 AM ke baad pehli 3 candles ka range banayein. Breakout ke baad retest par entry lein, Resistance/Support par SL aur recent low/high par target rakhein.",
+  "[Crypto News Rule] AI threat fast-tracks quantum crypto (2027), while Butter Network losses hit $3M; revoke unused token approvals now!",
+  "- Entry: Pullback to 9/21 EMA zone, 1st candle close in trend direction.\n- SL: Just below swing low. \n- TP: 2x risk."
 ]
