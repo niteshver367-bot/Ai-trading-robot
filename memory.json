@@ -1,5 +1,4 @@
 [
-  "**Entry:** Last Up/Down Close Candle ke close price par.\n**SL:** Thodi si doori par (Swing low/high ke pass).\n**Target:** Previous swing high/low.",
   "Breakout pe entry mat karo, retest ka wait karo! Retest pe bullish/bearish candle dekhkar trade lo. SL thoda niche/upar, target next level.",
   "**Support/Resistance Trading Rule:**\n\n**Entry:** Buy/Sell on reversal signals (like pin bars) at S/R zones. \n**SL:** Beyond the zone/wick. \n**Target:** Next opposite S/R level.",
   "**Trap Trading Rule (Bank Nifty, 1 Min):**\n1. **Entry:** Breakout level touch hone par strong bullish candle (Hammer/Engulfing) banne par.\n2. **SL:** Premium ka 10%.\n3. **Target:** 1:2.",
@@ -78,5 +77,6 @@
   "Entry: 5m ChoCH & imbalance mitigation on 1h OTE.\nSL: Above swing high.\nTarget: 3R or below recent lows.",
   "Resist./Support ke break par FOMO entry mat lo. Candle close hone ka wait karo. Candle body break karke close ho, tabhi entry lo.",
   "Sure, here's a short crisp trading rule for you:\n\nShort C/USDT @ 0.05074, SL: 0.052, Target: 0.045.",
-  "Liquidity sweep ke baad 15/30m TF par Order Block (OB) identify karo, OB test hone par entry lo, SL OB ke paas aur target 1:5+ rakho."
+  "Liquidity sweep ke baad 15/30m TF par Order Block (OB) identify karo, OB test hone par entry lo, SL OB ke paas aur target 1:5+ rakho.",
+  "BTC short trade (62%): Entry on bearish chart momentum, Stop-loss at 50% max drawdown, Target at 15 min expiry."
 ]
