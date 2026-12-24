@@ -1,6 +1,4 @@
 [
-  "Golden rule: Breakout candle ke low/high ke break hone par entry lein. Stop loss breakout candle ke opposite end par rakhein. Target previous resistance/support ya liquidity zone tak set karein.",
-  "**Trading Rule:**\n\nEMA 10 & 20 crossover par trade lo. Green upar to Buy, Red upar to Sell. SL ki zaroorat nahi, agle crossover ka wait karo.",
   "Breakout pe candle wick/engulfing ko dekho. Real/fake pe entry lo.",
   "Entry: Breakout pe.\nSL: Recent swing low/high.\nTarget: 1:2 risk-reward ratio.",
   "SMC se Nifty trade karein: Liquidity sweep ke baad order block se entry lein, confirmation candle banne par entry karein aur SL sweep ke neeche rakhein.",
@@ -78,5 +76,7 @@
   "[Crypto News Rule] Russia ka largest bank Sberbank crypto trading launch kar raha hai. Yeh adoption bullish news hai, long positions lo.",
   "**Entry:** Support/Resistance ke breakout par liquidity sweep hone ke baad candle close par.\n**SL:** Sweep ki high/low candle ke thoda upar/neeche.\n**Target:** 1:2 ya 1:3 Risk-Reward ratio.",
   "1. Identify 5-min supply zone, wait for liquidity sweep, confirm via CHOCH, enter at Fair Value Gap retest. SL above supply zone, Target nearest swing low.",
-  "Since no details were provided from the video, here is a standard, concise momentum trading rule fitting your limit:\n\n**Entry:** Breakout above resistance.  \n**SL:** Below the breakout candle.  \n**Target:** 1:2 Risk-to-R"
+  "Since no details were provided from the video, here is a standard, concise momentum trading rule fitting your limit:\n\n**Entry:** Breakout above resistance.  \n**SL:** Below the breakout candle.  \n**Target:** 1:2 Risk-to-R",
+  "[Crypto News Rule] Russia ka largest bank Sberbank crypto trading launch karega, toh market me bullish sentiment banega. Long positions open karo.",
+  "- **Entry:** Pullback/Retest pe bullish confirmation ke sath\n- **SL:** Lowest point ke niche\n- **Target:** 2x SL"
 ]
