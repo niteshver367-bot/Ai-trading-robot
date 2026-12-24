@@ -1,5 +1,4 @@
 [
-  "[Crypto News Rule] Russian bank crypto aur US stablecoin rules aane se market volatility badhegi; news ke hisaab se breakout trades lo.",
   "**SMC Setup:** \n1. **Entry:** Price 1-hour equal lows ka sweep karke, 5-min chart pe shift de aur Fair Value Gap (FVG) pe aaye.\n2. **SL:** Sweep ke niche. \n3. **Target:** 1:2 Risk-Reward ratio.",
   "Volume High breaking resistance + Low volume Retest + High volume Confirmation candle = Buy Entry. SL below resistance.",
   "**Trade Room Strategy Rule:**\n\n*   **Entry:** 9 & 15 EMA crossover with 30\u00b0 angle on 15m chart, confirmed by a candle.\n*   **SL:** Entry candle's high/low.\n*   **Target:** 1:2.",
@@ -78,5 +77,6 @@
   "1. **Entry:** Chart pe liquidity sweep ke baad last green candle (Order Block) pe rejection milne par sell karo.\n2. **SL:** Sweep ke upar.\n3. **Target:** Pichhla low.",
   "Entry: Bullish engulfing candle close above breakout level on retest. SL: Below the retest swing low. Target: Next resistance level.",
   "- **Entry:** Market structure reversal ya previous high/low breakout pe.\n- **SL:** Recent high/low ke thoda aage.\n- **Target:** Next resistance/support level.",
-  "**Liquidity Sweep Rule:** \nLevel break hone par candle agar wapas andar close ho (UPAR-KHAYA-WAPAS), toh opposite direction me entry le. SL level ke bahar, Target next support/resistance!"
+  "**Liquidity Sweep Rule:** \nLevel break hone par candle agar wapas andar close ho (UPAR-KHAYA-WAPAS), toh opposite direction me entry le. SL level ke bahar, Target next support/resistance!",
+  "**Rule:** Rally ke baad lamba upper wick dikhe toh bearish reversal (sell), aur lamba lower wick dikhe toh bullish momentum (buy) mano."
 ]
