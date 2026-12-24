@@ -1,6 +1,4 @@
 [
-  "**Trading Rule:** Order block/Breaker block zone me price aane par, 5 min timeframe par CISD (Change in State of Delivery) confirmation milne par Entry karein. SL zone ke thoda upar/neeche aur Target 1:2 rakhein.",
-  "Discount zone par order block par buy karo, aur premium zone par order block par sell karo.",
   "Breakout ke baad price retest karke wapas resistance ke neeche aaye, tab short trade karein. SL resistance ke upar aur Target next support hoga.",
   "Entry: Breakout ke baad. SL: FVG ke lowest point par. Target: SL ka 2x ya 3x.",
   "HTF trend ke direction me lower timeframe break & retest fail hone par, reversal signal milne par trade karein.",
@@ -78,5 +76,7 @@
   "Entry: Bearish order block me retracement hone par. SL: Order block ke upar. Target: 1:2 ya next order block.",
   "Resistance breakout hone par entry 53.60 par lein. Stop Loss 52.80 aur Target 1:2 ratio rakhein.",
   "Wait for monthly zero line breakdown and altcoins price movement for a strong breakout in altcoins.",
-  "BTC dominance badhe toh Alts mai long karo, SL recent swing low, Target next resistance."
+  "BTC dominance badhe toh Alts mai long karo, SL recent swing low, Target next resistance.",
+  "[Crypto News Rule] Korean banks & brokers stablecoin deal me interest dikha rahe hain. Bullish news hai, long position lo!",
+  "**Rule:** \nBreakout of BTC dominance channel & Altcoin resistance par buy karein. SL: Support level ke neeche. Target: Next resistance."
 ]
