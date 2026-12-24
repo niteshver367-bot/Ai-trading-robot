@@ -1,6 +1,4 @@
 [
-  "- Buy BTC at every 5% dip using Dollar Cost Averaging (DCA).\n- Book profits & keep trailing SL.",
-  "Heikin Ashi candle color par entry lo. Trend confirm hone par stop loss recent candle ke upar/neeche set karo. Target 1:3 rakho.",
   "Support/Resistance zone break hone ke baad market ko retest ya pullback karne de, fir wahi entry le aur SL zone ke niche/upar rakhe.",
   "Expansion lag ke high/low par liquidity sweep wait karein. Fir candle confirmation par entry, SL buffer ke sath aur agla liquidity level target karein.",
   "Trendline breakout pe trade mat karo. Smart money concepts use karo: Liquidity sweep aur FVG (Imbalance) pe entry lo, SL below candle, target opposite liquidity.",
@@ -78,5 +76,7 @@
   "Entry: Order Block + FVG tap.\nSL: Below OB.\nTarget: Recent High.",
   "1H liquidity sweep -> 15M confirmation (sweep + close in range) -> 5M order block entry, SL below OB, target opposite liquidity.",
   "Order Block (OB) pe entry lo jahan last candle liquidity sweep kare aur imbalance/FVG ho. \nEntry: OB zone. \nSL: OB ke extreme/wick ke beyond. \nTarget: Next resistance/support.",
-  "Support/Resistance sweep ke baad, breakout/breakdown candle ke low/high ke break par next candle close hone par trade plan karein."
+  "Support/Resistance sweep ke baad, breakout/breakdown candle ke low/high ke break par next candle close hone par trade plan karein.",
+  "[Crypto News Rule] US-China trade truce aur Christmas cheer se markets positive hain. Bullish momentum par long trade lo, strict stop-loss ke sath.",
+  "Liquidity sweep + CHoCH + Order Block entry, SL below sweep, Target old high."
 ]
