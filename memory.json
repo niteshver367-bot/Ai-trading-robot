@@ -1,6 +1,4 @@
 [
-  "**Short Hinglish Trading Rule:**\n\nSELL: Price < 200 EMA + Hull Suite Red + Donchian Green. SL = Last swing high. Target = 1:2.",
-  "15m chart par MACD Cross aur 200 EMA use karein. Entry: MACD cross over EMA. Stop Loss: 1.5R target ke hisab se set karein.",
   "9:45 AM ke baad pehli 3 candles ka range banayein. Breakout ke baad retest par entry lein, Resistance/Support par SL aur recent low/high par target rakhein.",
   "[Crypto News Rule] AI threat fast-tracks quantum crypto (2027), while Butter Network losses hit $3M; revoke unused token approvals now!",
   "- Entry: Pullback to 9/21 EMA zone, 1st candle close in trend direction.\n- SL: Just below swing low. \n- TP: 2x risk.",
@@ -78,5 +76,7 @@
   "BTC dominance badhe to altcoins mat lo; dominance drop hone par mid/small cap altcoins me entry lo.",
   "Order block pe market retrrace hone pe entry, OB ke upar SL, next liquidity level pe target.",
   "[Crypto News Rule] Quantum security AI fear aur $3M exploit ke baad, high-risk altcoins se door raho aur strict stop-loss use karo!",
-  "Sure, here is the trading rule:\n\n1. **Entry:** Price returns to the Gap after a Sweep and Shift.\n2. **SL:** Under the Sweep.\n3. **Target:** $20."
+  "Sure, here is the trading rule:\n\n1. **Entry:** Price returns to the Gap after a Sweep and Shift.\n2. **SL:** Under the Sweep.\n3. **Target:** $20.",
+  "[Crypto News Rule] AI/Quantum news ignore karo. Sirf Butter Network exploit ke baad token approvals revoke karo, warna fund loss ho sakta hai.",
+  "- **Entry:** ETH outperform BTC ke baad\n- **SL:** Recent swing low\n- **Target:** Next resistance / Higher high"
 ]
