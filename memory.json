@@ -1,5 +1,4 @@
 [
-  "**SMC Strategy:**\n* **Entry:** Unmitigated supply zone + FVG touch ke baad.\n* **SL:** Supply zone ke thoda upar.\n* **Target:** Equal lows / next support.",
   "Support/resistance ke breakout pe candle ki psychology (wick, engulfing, pin bar) samajhkar entry lein. Stop loss breakout candle ke opposite rakhein.",
   "Use Delta Exchange for crypto futures (perpetual). Apply max 100x leverage on \u20b91,000 for \u20b91L trades. No flat 30% tax, allows loss set-off.",
   "Entry: Dip mein DCA in SPX6900.\nSL: None (Long-term hold/belief asset).\nTarget: Flip stock market / 1000x returns.",
@@ -78,5 +77,6 @@
   "Entry: 4h candle size > 1% & < 3%. SL: Candle High/Low. Target: Dynamic 1:4 risk-reward.",
   "15min candle ka High-Low mark karo. Price break kare toh trade lo, SL opposite end, Target 1:1.",
   "Breakout pe entry tabhi lein jab candle resistance ke upar close ho aur sustain kare.",
-  "Leverage aur volatility dono se bachein. Stop-loss aur take-profit ke bina trade na karein; hamesha risk management ko priority dein."
+  "Leverage aur volatility dono se bachein. Stop-loss aur take-profit ke bina trade na karein; hamesha risk management ko priority dein.",
+  "**Rule:** \nDowntrend mein price sweep aur CISD ke baad, Order Block (OB) ko tap kare toh 'BUY' karein. SL thoda neeche, target Swing High tak."
 ]
