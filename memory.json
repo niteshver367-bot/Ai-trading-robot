@@ -1,5 +1,4 @@
 [
-  "Expansion lag ke low/high ko mark karo. Liquidity sweep ke baad proper candle confirmation par entry lo, high/low par SL rakho aur next liquidity ko target karo.",
   "1DTF candle ke high/low par lines mark karo, phir 1Min chart par fresh breakout par trade lo with 2 full SL.",
   "[Crypto News Rule] Russia ki largest bank Sberbank ne crypto trading shuru ki, bullish news hai. Long positions open karo, dip me buy karo.",
   "Breakout/Breakdown ke baad support/resistance pe **Retest** ka wait karo, confirmation candle banne pe **Entry** aur previous swing ke thoda door **SL** lagao.",
@@ -78,5 +77,6 @@
   "15m/5m Fair Value Gap (FVG) or Order Block (OB) pe rejection ya 1m confirmation par entry. SL recent swing ke paas. Target 1:2 ya 1:3.",
   "- Altseason Index >75: Altcoins strong; buy top altcoins (SL: 65, Target: 90).\n- Bitcoin Season Index <25: Bitcoin dominant; focus on BTC.",
   "[Crypto News Rule] Geopolitical tensions kam hone par BTC $50K ke kareeb hai, par Christmas rally mein risks hain. Safe trade karo, stop-loss lagao.",
-  "Bullish OB = Last selling before pump. SL ke niche entry, pump target. Bearish OB = Last buying before dump. SL ke upar entry, dump target."
+  "Bullish OB = Last selling before pump. SL ke niche entry, pump target. Bearish OB = Last buying before dump. SL ke upar entry, dump target.",
+  "- Entry: Resistance breakout ke baad volume spike par buy.\n- SL: Swing low ke niche.\n- Target: 1:2 Risk-Reward."
 ]
