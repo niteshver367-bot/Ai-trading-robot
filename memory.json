@@ -1,5 +1,4 @@
 [
-  "Trendline breakout par trade tab le jab price range break karke high/low create kare aur retest kare. SL support/resistance ke thoda upar/neeche rakhe.",
   "**Rule:** Liquidity sweep hone ke baad support/resistance par FVG ya CISD confirmation milne par entry lein. SL sweep ke thoda upar/neeche rakhein, Target 1:2 RR.",
   "**Entry:** 30m Order Block pe price tap hone par, 5m TF par MSS + IFVG ke 50% midpoint par Limit Order lagayein.\n\n**SL:** FVG/IFVG ke thik upar/neeche.\n\n**Target:** Nearest HTF Liquidity.",
   "[Crypto News Rule] AI/Quantum threat (2027) par banks ka focus hai. Butter Network exploit ke baad token approvals turant revoke karo, security first rakho!",
@@ -78,5 +77,6 @@
   "**Rule:** FVGs aur Order Blocks pe price retracement ka wait karo. Confirmation ke baad enter karo. Stop Loss recent swing ke paas rakho.",
   "Fibonacci golden zone aur FVG ke intersection pe entry lo. SL recent swing low pe, Target 1:11 RR ke mutabiq set karo.",
   "Resistance break ke baad price retest kare aur bullish candlestick (hammer) form ho, toh high break par buy kare. SL retest candle ke low par.",
-  "Entry: Resistance breakout with high volume and retest.\nSL: Below support/retest level.\nTarget: Next resistance or higher."
+  "Entry: Resistance breakout with high volume and retest.\nSL: Below support/retest level.\nTarget: Next resistance or higher.",
+  "BTC futures long trade: Entry on market uptrend, Stop Loss at 88L, Target at 92L."
 ]
