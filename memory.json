@@ -1,5 +1,4 @@
 [
-  "- Short: EMA 10 (Green) crosses above EMA 20 (Red)\n- SL: Previous swing low/high\n- Target: Trailing stop loss (No fixed target)",
   "- Short S&P 500 ETF (SPY) on Delta Exchange to earn positive funding fees, keeping stop loss tight and booking profit regularly.",
   "Higher timeframe ke trend ke direction me trade karein. LTF par break and retest fail hone par reversal signal milne par entry lein.",
   "Please provide the Title and Details so I can create the trading rule for you!",
@@ -78,5 +77,6 @@
   "Wait for 2nd candle to close outside the breakout level before entering.",
   "Imp levels (PDH/PDL, Order Block) + Price Action (Sweeps) = Entry. SL: Imp level ke thoda upar/neeche. Target: Next high/low.",
   "Buy if $50K breaks with daily close, SL $46K, Target $52K.",
-  "BTC Dominance girne par (Decreases) aur BTC badhne par (Increases), Altcoins me Alt-Season (Bull Run) aata hai. Yahi best entry time hai!"
+  "BTC Dominance girne par (Decreases) aur BTC badhne par (Increases), Altcoins me Alt-Season (Bull Run) aata hai. Yahi best entry time hai!",
+  "1. **Liquidity Sweep**: Price previous swing ki liquidity sweep kare.\n2. **FVG (Imbalance)**: Strong move ke saath Fair Value Gap bane.\n3. **Unmitigated OB**: Order block pehli baar tap ho.\n4. **MSS**: Market structure s"
 ]
