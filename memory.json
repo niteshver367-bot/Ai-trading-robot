@@ -1,5 +1,4 @@
 [
-  "Liquidity sweep ke baad Fair Value Gap (FVG) par trend ke direction me entry lo. SL recent swing ke paas aur target next support/resistance hoga.",
   "**Trading Rule:**\nRange breakout ke baad candle close hone par trade lo aur direction mein move capture karo. SL range ke opposite side rakho.",
   "**Trap Trading:** Support/Resistance ke fake breakout ke baad 2nd breakout par entry lo, SL Support/Resistance ke doosri taraf rakho.",
   "[Crypto News Rule] BTC $50K touch kiya hai par market bottom abhi baki ho sakta hai. Long positions me entry se pehle caution rakho.",
@@ -78,5 +77,6 @@
   "- **Entry:** Candle close ke baad jo liquidity grab kare.  \n- **SL:** Us candle ke high/low ke upar/neeche.  \n- **Target:** 1:2 risk-reward ratio par.",
   "[Crypto News Rule] BTC $50k touch kiya, par market bottom abhi baaki ho sakta hai. Long-term bullish raho, par short-term me cautious trading karo.",
   "**Entry:** 15m FVG/Order Block pe pullback pe.\n**SL:** Double top/swing ke upar.\n**Target:** 4H demand zone tak.",
-  "Entry: Unmitigated OB test, SL: Above OB, Target: Next liquidity pool."
+  "Entry: Unmitigated OB test, SL: Above OB, Target: Next liquidity pool.",
+  "Mark Expansion, wait for Liquidity Sweep. Enter Buy on Green Candle, SL at Candle Low, Target as per Risk Reward."
 ]
