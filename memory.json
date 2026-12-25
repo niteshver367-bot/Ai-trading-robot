@@ -1,6 +1,4 @@
 [
-  "BTC futures long trade: Entry on market uptrend, Stop Loss at 88L, Target at 92L.",
-  "**Buy:** Last RED candle before up-move is Buy Zone. Enter on green confirmation candle. SL below zone.",
   "**Entry:** 15m Fair Value Gap (FVG) ke pass, True Zone Order Block se.\\\n**SL:** Zone ke thoda neeche/upar.\\\n**Target:** 2R ya previous high/low.",
   "[Crypto News Rule] Crypto security questions badhe hain, toh funds cold wallet mein shift karo aur phishing links se door raho.",
   "**LTF OB** ya **Breaker Block** par entry lo, low ke niche **SL**, aur **Buy Side Liquidity** par target rakho.",
@@ -78,5 +76,7 @@
   "Wait for stable market movement away from the strike, enter late in the interval (approx. 7 minutes left), use stop-loss.",
   "[Crypto News Rule] BTC $50K touch aur ETF inflows dekh kar bullish raho. Santa rally mein long position hold karo, dip buy karo!",
   "5M chart pr 21, 50, 200 SMA trend match karein, RSI > 50 ho, aur 3-line strike ya engulfing candle par 1:2 R:R entry karein.",
-  "Order block / FVG ke paas entry lo, Stop Loss high ke upar rakho aur target support level tak set karo."
+  "Order block / FVG ke paas entry lo, Stop Loss high ke upar rakho aur target support level tak set karo.",
+  "[Crypto News Rule] Santa rally aur ETF inflows se bullish momentum hai. Dip pe buy karo aur long positions hold rakho!",
+  "John Wick candle banne ke baad, agli candle ke high/low break hone par entry lein. Stop loss candle ke opposite end par rakhein."
 ]
