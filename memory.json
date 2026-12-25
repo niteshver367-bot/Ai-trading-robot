@@ -1,6 +1,4 @@
 [
-  "Leverage aur volatility dono se bachein. Stop-loss aur take-profit ke bina trade na karein; hamesha risk management ko priority dein.",
-  "**Rule:** \nDowntrend mein price sweep aur CISD ke baad, Order Block (OB) ko tap kare toh 'BUY' karein. SL thoda neeche, target Swing High tak.",
   "Buy: Supertrend green + EMA 7 > EMA 13 (angle 20-30\u00b0). SL: Candle low, Target: 1:3.",
   "- 15m chart pe 9 & 15 EMA crossover. \n- 30\u00b0 angle hone par confirm candle ke high/low pe entry.\n- SL: Entry candle high/low.\n- Target: 1:2",
   "Entry: 15m/5m Fair Value Gap (FVG) tap / Liquidity Sweep hone par.\nSL: Recent Swing Low/High ke thoda door.\nTarget: 1:2 ya 1:3 risk-reward.",
@@ -78,5 +76,7 @@
   "[Crypto News Rule] Bitcoin $50K touch aur ETF inflows dekh kar long position lo, kyunki Santa rally bullish momentum de rahi hai.",
   "4H support/resistance break & retest par entry lo, previous high/low pe SL, aur next major zone pe target.",
   "**Entry:** Support/Resistance breakout pe retracement ke baad (high volume candlestick ke sath). \n**SL:** Breakout candle ke low/high ke paas.\n**Target:** Next major level/Supply-Demand zone.",
-  "Entry: Candle close & retest after breakout. SL: Below retest support. Target: Next resistance."
+  "Entry: Candle close & retest after breakout. SL: Below retest support. Target: Next resistance.",
+  "[Crypto News Rule] Bitcoin $50K touch aur ETFs mein $282M inflows se bullish momentum hai; dips par **BUY** karein, stop-loss tight rakhein.",
+  "**Entry:** Breakout ke baad retest pe confirmation candle (jaise Pin Bar) banne par.\n**SL:** Retest candle ke neeche.\n**Target:** Range ki unchai ke barabar."
 ]
