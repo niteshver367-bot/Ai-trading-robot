@@ -1,5 +1,4 @@
 [
-  "EMA cross (10 & 20) par trade karein. Har cross par direction badlein. Stop-loss ke bina cross-to-cross trend follow karein.",
   "[Crypto News Rule] Christmas exploit par panic mat karo, funds safe hain. Markets stable rahen toh DIP buy karo, overreact mat karo.",
   "Entry: Bullish reversal candle on Order Block after weak momentum retracement. \nSL: Below Order Block. \nTarget: Opposing high.",
   "**SMC Strategy Trade Rule:**\nUnmitigated Supply Zone aur FVG ke paas price aane par 'SELL' karein, equal lows ko target karein.",
@@ -78,5 +77,6 @@
   "Entry: RSI (50-65) aur EMA 20, 50 ko niche se upar kate. \nSL: Candlestick low. \nTarget: 1:2.",
   "Liquidity Sweep + MSS + Displacement ke baad Order Block/Supply-Demand zone se rejection par Entry. SL Zone ke upar aur Target opposite liquidity.",
   "**Entry:** Resistance ke breakout ke baad re-test par long kare.  \n**SL:** Breakout candle ke low ke niche.  \n**Target:** Next resistance level.",
-  "5 min high/low mark karo, 1 min chart par pullback ka wait karo. Candle breakout + retest confirm hone par entry lo, SL breakout ke niche, Target 2R."
+  "5 min high/low mark karo, 1 min chart par pullback ka wait karo. Candle breakout + retest confirm hone par entry lo, SL breakout ke niche, Target 2R.",
+  "Long/Short: Large timeframe OB/FVG identify karo, small timeframe pe rejection dekh kar entry lo, swing low/high SL, 1:2+ target."
 ]
