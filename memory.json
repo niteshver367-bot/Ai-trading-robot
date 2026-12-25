@@ -1,5 +1,4 @@
 [
-  "**Rule:** FVGs aur Order Blocks pe price retracement ka wait karo. Confirmation ke baad enter karo. Stop Loss recent swing ke paas rakho.",
   "Fibonacci golden zone aur FVG ke intersection pe entry lo. SL recent swing low pe, Target 1:11 RR ke mutabiq set karo.",
   "Resistance break ke baad price retest kare aur bullish candlestick (hammer) form ho, toh high break par buy kare. SL retest candle ke low par.",
   "Entry: Resistance breakout with high volume and retest.\nSL: Below support/retest level.\nTarget: Next resistance or higher.",
@@ -78,5 +77,6 @@
   "**Breakout Rule:**\nLevel breakout ke baad sirf pehli candle par entry na karein, dusri candle bhi level ke bahar close hone par hi entry lein.",
   "FVG (Fair Value Gap) ke paas market aane par entry lein, FVG ke niche Stop Loss (SL) rakhein, aur agle supply/demand zone ko target banayein.",
   "[Crypto News Rule] Bitcoin $50K touch aur Christmas ETFs me $282M inflow se bullish momentum hai; long positions banayein, strict stop-loss rakhein.",
-  "**Rule:**\nLiquidity Sweep ke baad Order Block se Rejection milne par Sell karein. SL Sweep ke upar aur Target pichla low hoga."
+  "**Rule:**\nLiquidity Sweep ke baad Order Block se Rejection milne par Sell karein. SL Sweep ke upar aur Target pichla low hoga.",
+  "Wait for stable market movement away from the strike, enter late in the interval (approx. 7 minutes left), use stop-loss."
 ]
