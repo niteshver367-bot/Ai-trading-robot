@@ -1,6 +1,4 @@
 [
-  "Gold 1H chart par resistance breakout hone par candle body close hone ka aur retest par entry karne ka wait kare. SL support ke neeche.",
-  "**Entry:** Bearish Order Block + FVG zone par sell.  \n**SL:** Zone ke upar.  \n**Target:** Next support / Swing Low.",
   "- Buy/Short futures using leverage ONLY with stop-loss.\n- Target: Trend continuation. \n- Strict risk management is key.",
   "4hr chart ke High/Low ke 15min false breakout par entry, SL wahi candle ka 15min high/low, aur Target 4hr ka high/low.",
   "**CISD Rule:**\n* **Entry:** Market \u0915\u0947 \u092a\u093f\u091b\u0932\u0940 Swing High/Low \u0915\u0947 Last Up/Down Close Candle \u0915\u0947 \u090a\u092a\u0930/\u0928\u0940\u091a\u0947 Break/Close \u0939\u094b\u0928\u0947 \u092a\u0930\u0964\n* **SL:** Candle \u0915\u0947 \u0925\u094b\u0921\u093c\u093e \u0926\u0942\u0930 / Swing Low/High \u0915\u0947 \u0928\u0940\u091a\u0947\u0964\n* **Target:** Next Key Level.",
@@ -78,5 +76,7 @@
   "SMC Strategy: Directional bias + liquidity area identify karo, LTF par Order Block / FVG par entry lo. SL OB ke niche/upar, Risk-Reward 1:2+ rakho!",
   "1 Day/4Hr chart pe Support/Resistance zone draw karein, 15M chart pe breakout/retest ke baad entry lein, SL zone ke bahar aur target support/resistance tak rakhein.",
   "**Trap ke baad Market me Trend reversal par Entry le, SL 100 pips rakhe aur Target next level tak plan kare.**",
-  "Liquidity Sweep hone ke baad Resistance/Support ke andar close milne par FVG/CISD confirmation ke sath entry lein, SL thoda upar/neeche rakhein."
+  "Liquidity Sweep hone ke baad Resistance/Support ke andar close milne par FVG/CISD confirmation ke sath entry lein, SL thoda upar/neeche rakhein.",
+  "[Crypto News Rule] Lido security breach aur validator exit se bearish pressure ban sakta hai, isliye short-term me cautious raho aur long positions avoid karo.",
+  "**Rule:** 30m Order Block pe tap ke baad 5m me MSS + IFVG banne par IFVG ke 50% pe limit order place karo. SL gap ke outside, Target HTF liquidity."
 ]
