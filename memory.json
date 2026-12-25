@@ -1,5 +1,4 @@
 [
-  "Liquidity Sweep + MSS + Displacement ke baad Order Block/Supply-Demand zone se rejection par Entry. SL Zone ke upar aur Target opposite liquidity.",
   "**Entry:** Resistance ke breakout ke baad re-test par long kare.  \n**SL:** Breakout candle ke low ke niche.  \n**Target:** Next resistance level.",
   "5 min high/low mark karo, 1 min chart par pullback ka wait karo. Candle breakout + retest confirm hone par entry lo, SL breakout ke niche, Target 2R.",
   "Long/Short: Large timeframe OB/FVG identify karo, small timeframe pe rejection dekh kar entry lo, swing low/high SL, 1:2+ target.",
@@ -78,5 +77,6 @@
   "FVG/Order Block par price aane par entry lo, previous swing high/low ke bahar SL rakho, aur agle liquidity level ko target karo.",
   "5-min timeframe use karo. SL 4 pips rakho, aur 1:2 risk-to-reward ratio target karo.",
   "1H Liquidity Sweep & close inside range, 15M Confirmation, 5M Order Block entry pe trade lo, Target 1H range ke high/low par rakho.",
-  "MA (20/50) + MACD crossover + Bullish Engulfing par entry lo. SL MA ke niche, Target 1:1.5+ risk-reward."
+  "MA (20/50) + MACD crossover + Bullish Engulfing par entry lo. SL MA ke niche, Target 1:1.5+ risk-reward.",
+  "**EMA 200 ke upar/neeche trend check karein. UT Bot Buy/Sell signal par trade lein, SL pichli wick par aur Risk:Reward 1:1.5 rakhein.**"
 ]
