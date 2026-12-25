@@ -1,6 +1,4 @@
 [
-  "Please provide the title and details of the trading strategy so I can write the rule for you.",
-  "[Crypto News Rule] Bitcoin $50K touch hua, par market bottom abhi baaki ho sakta hai. Long-term bullish raho, par short-term mein cautious trading karo.",
   "Crypto trading me 1 hour timeframe par support/resistance zone breakout ke baad entry le, 1:2 ya 1:3 RR aur proper stoploss ke sath.",
   "Entry on SCOB (Single Candle Order Block) retest, SL above SCOB high/low, Target min 1:3 RR.",
   "[Crypto News Rule] Bitcoin $50K touch kiya hai, par Glassnode ki warning hai ki market bottom abhi baki hai. Sambhal ke trade karo!",
@@ -78,5 +76,7 @@
   "**Rule:** 30m Order Block pe tap ke baad 5m me MSS + IFVG banne par IFVG ke 50% pe limit order place karo. SL gap ke outside, Target HTF liquidity.",
   "**Entry:** Breakout ke baad retest par confirmation (Pin bar/Engulfing) dekh kar. \n\n**SL:** Retest candle ke low/high ke niche. \n\n**Target:** Range ki height jitna upar/niche.",
   "[Crypto News Rule] Exit ETH staking/validators on security news; watch Bitcoin\u2019s mainstream shift for long-term trend, but manage risk tightly.",
-  "**Price Action Trading Rule:**\n* **Entry:** M/W pattern ke breakout ya pullback par. \n* **Stop Loss (SL):** Pattern ke extreme high/low ke thoda bahar. \n* **Target:** Nearest support/resistance tak."
+  "**Price Action Trading Rule:**\n* **Entry:** M/W pattern ke breakout ya pullback par. \n* **Stop Loss (SL):** Pattern ke extreme high/low ke thoda bahar. \n* **Target:** Nearest support/resistance tak.",
+  "[Crypto News Rule] Lido validator breach ke baad Ethereum par bearish rahain, aur Bitcoin ke mainstream hone par long-term trend follow karein.",
+  "Futures mein volatility par early morning bids lagao. Algo se Put buy karke protective raho aur profit book karo."
 ]
