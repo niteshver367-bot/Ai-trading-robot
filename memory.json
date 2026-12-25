@@ -1,5 +1,4 @@
 [
-  "**Ichimoku Strategy (Buy):** Conversion line crosses above Base line, Cloud is green, & Lagging span is above candles. \n- **Entry:** Next candle after cross\n- **SL:** Below cross candle\n- **Target:** Conversion/Base line",
   "[Crypto News Rule] AI threat aur $3M exploit se alert raho; high-risk DeFi tokens revoke karo aur security updates par nazar rakho.",
   "**Trading Rule:**  \nKalshi par BTC Down trade karo. Max Take Profit aur Stop Loss set karo for risk-managed trading.",
   "Liquidity sweep hone ke baad OB (Order Block) par entry karo, SL OB ke thoda upar, aur target 1:5+ rakho.",
@@ -78,5 +77,6 @@
   "EMA 50 & 200 ke upar Long (Buy) aur niche Short (Sell) karo. SL & Target fix rakho.",
   "Asia session low volatility range ke 50% retracement aur pullback par trade lein. SL 25 points buffer, target range boundary.",
   "[Crypto News Rule] Christmas Eve par Bitcoin ETFs me $282M inflows aaye, outflows reverse hue. Bullish momentum shuru, long positions lo.",
-  "- **Entry:** EMA 20 cuts EMA 50 upwards & RSI is between 50-65.\n- **SL:** Low of nearest candle.\n- **Target:** 1:2 Risk-Reward."
+  "- **Entry:** EMA 20 cuts EMA 50 upwards & RSI is between 50-65.\n- **SL:** Low of nearest candle.\n- **Target:** 1:2 Risk-Reward.",
+  "9:30 open candle high/low mark karein. Breakout pe pullback aur demand zone dekh ke entry karein, SL range ke niche, Target previous resistance."
 ]
