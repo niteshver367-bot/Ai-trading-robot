@@ -1,6 +1,4 @@
 [
-  "**Trading Rule:**\nRange breakout ke baad candle close hone par trade lo aur direction mein move capture karo. SL range ke opposite side rakho.",
-  "**Trap Trading:** Support/Resistance ke fake breakout ke baad 2nd breakout par entry lo, SL Support/Resistance ke doosri taraf rakho.",
   "[Crypto News Rule] BTC $50K touch kiya hai par market bottom abhi baki ho sakta hai. Long positions me entry se pehle caution rakho.",
   "1hr pe liquidity sweep ke baad, 15min pe MSS aur FVG me entry lo. SL FVG ke opposite, target next liquidity.",
   "Order block (last candle before impulse) + Imbalance dekho. Price block pe aaye toh entry, uske neeche SL, next resistance target.",
@@ -78,5 +76,7 @@
   "[Crypto News Rule] BTC $50k touch kiya, par market bottom abhi baaki ho sakta hai. Long-term bullish raho, par short-term me cautious trading karo.",
   "**Entry:** 15m FVG/Order Block pe pullback pe.\n**SL:** Double top/swing ke upar.\n**Target:** 4H demand zone tak.",
   "Entry: Unmitigated OB test, SL: Above OB, Target: Next liquidity pool.",
-  "Mark Expansion, wait for Liquidity Sweep. Enter Buy on Green Candle, SL at Candle Low, Target as per Risk Reward."
+  "Mark Expansion, wait for Liquidity Sweep. Enter Buy on Green Candle, SL at Candle Low, Target as per Risk Reward.",
+  "[Crypto News Rule] Bitcoin $50K touch hone par bhi market bottom confirm nahi hai, isliye cautious rahein aur long-term revolution par blindly trust na karein.",
+  "**Entry:** OB + FVG touch par.  \n**SL:** OB ke neeche.  \n**Target:** Next swing high."
 ]
