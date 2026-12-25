@@ -1,5 +1,4 @@
 [
-  "SmartInvest feature mein Low/Moderate/High risk strategies choose karein, historical profit aur minimum deposit dekhkar slot book karein.",
   "EMA 50 & 200 ke upar Long (Buy) aur niche Short (Sell) karo. SL & Target fix rakho.",
   "Asia session low volatility range ke 50% retracement aur pullback par trade lein. SL 25 points buffer, target range boundary.",
   "[Crypto News Rule] Christmas Eve par Bitcoin ETFs me $282M inflows aaye, outflows reverse hue. Bullish momentum shuru, long positions lo.",
@@ -78,5 +77,6 @@
   "[Crypto News Rule] BTC $50K touch aur ETFs mein $282M inflow dekh kar bullish momentum hai. Dip par long buy karo, Santa rally play karo!",
   "SMC Buy Side Liquidity Entry: FVG/OB se short trade lein, High par Stop Loss, aur SSL par Target rakhein.",
   "**OB Entry Rule:** \nPrice fast move hone se pehle ki last opposite candle (OB) pe aane do. OB test hote hi trade lo, SL OB ke thoda door aur Target next major level rakho.",
-  "**CISD Rule:** Bearish trend mein, last green candle (CISD) ka closing price break hone par Long entry lein. SL swing low ke niche."
+  "**CISD Rule:** Bearish trend mein, last green candle (CISD) ka closing price break hone par Long entry lein. SL swing low ke niche.",
+  "Sure, here's the rule:\n\n**Buy (Long):** Price > EMA 200 & MACD blue line crosses above red line. SL at swing low. Target: R:R 1.5."
 ]
