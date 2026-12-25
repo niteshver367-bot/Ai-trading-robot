@@ -1,5 +1,4 @@
 [
-  "- Buy/Short futures using leverage ONLY with stop-loss.\n- Target: Trend continuation. \n- Strict risk management is key.",
   "4hr chart ke High/Low ke 15min false breakout par entry, SL wahi candle ka 15min high/low, aur Target 4hr ka high/low.",
   "**CISD Rule:**\n* **Entry:** Market \u0915\u0947 \u092a\u093f\u091b\u0932\u0940 Swing High/Low \u0915\u0947 Last Up/Down Close Candle \u0915\u0947 \u090a\u092a\u0930/\u0928\u0940\u091a\u0947 Break/Close \u0939\u094b\u0928\u0947 \u092a\u0930\u0964\n* **SL:** Candle \u0915\u0947 \u0925\u094b\u0921\u093c\u093e \u0926\u0942\u0930 / Swing Low/High \u0915\u0947 \u0928\u0940\u091a\u0947\u0964\n* **Target:** Next Key Level.",
   "Please provide the title and details of the trading strategy so I can write the rule for you.",
@@ -78,5 +77,6 @@
   "**Trap ke baad Market me Trend reversal par Entry le, SL 100 pips rakhe aur Target next level tak plan kare.**",
   "Liquidity Sweep hone ke baad Resistance/Support ke andar close milne par FVG/CISD confirmation ke sath entry lein, SL thoda upar/neeche rakhein.",
   "[Crypto News Rule] Lido security breach aur validator exit se bearish pressure ban sakta hai, isliye short-term me cautious raho aur long positions avoid karo.",
-  "**Rule:** 30m Order Block pe tap ke baad 5m me MSS + IFVG banne par IFVG ke 50% pe limit order place karo. SL gap ke outside, Target HTF liquidity."
+  "**Rule:** 30m Order Block pe tap ke baad 5m me MSS + IFVG banne par IFVG ke 50% pe limit order place karo. SL gap ke outside, Target HTF liquidity.",
+  "**Entry:** Breakout ke baad retest par confirmation (Pin bar/Engulfing) dekh kar. \n\n**SL:** Retest candle ke low/high ke niche. \n\n**Target:** Range ki height jitna upar/niche."
 ]
