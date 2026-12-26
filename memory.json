@@ -1,5 +1,4 @@
 [
-  "**Rule:** 30m Order Block pe tap ke baad 5m me MSS + IFVG banne par IFVG ke 50% pe limit order place karo. SL gap ke outside, Target HTF liquidity.",
   "**Entry:** Breakout ke baad retest par confirmation (Pin bar/Engulfing) dekh kar. \n\n**SL:** Retest candle ke low/high ke niche. \n\n**Target:** Range ki height jitna upar/niche.",
   "[Crypto News Rule] Exit ETH staking/validators on security news; watch Bitcoin\u2019s mainstream shift for long-term trend, but manage risk tightly.",
   "**Price Action Trading Rule:**\n* **Entry:** M/W pattern ke breakout ya pullback par. \n* **Stop Loss (SL):** Pattern ke extreme high/low ke thoda bahar. \n* **Target:** Nearest support/resistance tak.",
@@ -78,5 +77,6 @@
   "Resistance ke upar high volume breakout candle close ho, aur retest par line na tute, tab entry lo!",
   "Buy altcoins when Bitcoin dominance falls from higher levels.",
   "[Crypto News Rule] Security breach par Lido validators exit hone se, Ethereum me downside risk badh sakta hai. Short-term bearish, cautious raho.",
-  "Entry: Support/resistance breakout + Volume confirmation / RSI divergence.\nSL: Swing high/low of the breakout candle.\nTarget: 1:2 Risk-Reward."
+  "Entry: Support/resistance breakout + Volume confirmation / RSI divergence.\nSL: Swing high/low of the breakout candle.\nTarget: 1:2 Risk-Reward.",
+  "Entry: Resistance break with high volume candle.\nSL: Just below breakout candle low.\nTarget: 1:2 risk-to-reward ratio."
 ]
