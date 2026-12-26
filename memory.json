@@ -1,6 +1,4 @@
 [
-  "- 1H/4H Demand/Supply zone pe price aane pe LTF (5m/15m) pe MSS, FVG, Mitigation ya Breaker Block banne par entry karein.",
-  "FVG/Order Block par price aane par entry lo, previous swing high/low ke bahar SL rakho, aur agle liquidity level ko target karo.",
   "5-min timeframe use karo. SL 4 pips rakho, aur 1:2 risk-to-reward ratio target karo.",
   "1H Liquidity Sweep & close inside range, 15M Confirmation, 5M Order Block entry pe trade lo, Target 1H range ke high/low par rakho.",
   "MA (20/50) + MACD crossover + Bullish Engulfing par entry lo. SL MA ke niche, Target 1:1.5+ risk-reward.",
@@ -78,5 +76,7 @@
   "SMC setup mein Market Structure, Liquidity Sweep aur ChoCh ke baad Golden Zone/OB se Buy entry lein, IDM aur BSL target rakhein.",
   "[Crypto News Rule] Ethereum validator security breach aur mainstream adoption conflict par panic sell mat karo; long-term fundamentals dekho, short-term FUD ignore karo.",
   "Bitcoin dominance girne par aur Bitcoin/Alts up hone par \"Alt Season\" start hota hai, tab Alts buy karein. Target: High profits.",
-  "**Rule:** Strong move (Pole) ke baad Flag/Pennant consolidation par breakout side trade lein. SL pattern ke opposite, Target = Pole ki length."
+  "**Rule:** Strong move (Pole) ke baad Flag/Pennant consolidation par breakout side trade lein. SL pattern ke opposite, Target = Pole ki length.",
+  "[Crypto News Rule] Security breach ke baad Lido validators exit hone se Ethereum bearish ho sakta hai, short positions dekho.",
+  "Resistance breakout with high volume + retest low volume + confirmation candle high volume = Buy entry. SL: Below breakout candle. Target: Next resistance."
 ]
