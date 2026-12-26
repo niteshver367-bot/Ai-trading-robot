@@ -1,6 +1,4 @@
 [
-  "London high/low break hone par 5-min candle close par entry lein. Stop loss candle ke opposite side, target 2:1 ratio rakhein.",
-  "**Rule:** 4H demand zone par rejection dekho, 15m me CHoCH aur FVG confirmation milne par long entry lo. SL zone ke neeche, Target next supply.",
   "- **Entry**: Order Block (OB) pe price tap hone par.\n- **SL**: OB ke high/low ke thoda bahar.\n- **Target**: Next liquidity pool ya swing point.",
   "Macro policy (Fed rate cuts/pauses) aur Ethereum ATH hone ka wait mat karo, usse pehle accumulate karo!",
   "- Entry: Snipes.bet AI analyzer par green edge detect hone par.\n- SL/Target: Chhota size (risk manage) & Kalshi 15-min window par trade execute karo.",
@@ -78,5 +76,7 @@
   "[Crypto News Rule] Lido security breach aur validator exit se Ethereum bearish ho sakta hai; news negative hai, short-term sell/short trade lo.",
   "Order block ke level pe price aane pe, **CISD confirmation** milne par entry lein, SL order block ke thoda upar/neeche, target 1:2.",
   "Support/Resistance \u092a\u0930 Trade \u0932\u094b, SL Support \u0915\u0947 \u0928\u0940\u091a\u0947 \u0914\u0930 Target 1:2 Risk-Reward Ratio \u092a\u0930 \u0938\u0947\u091f \u0915\u0930\u094b!",
-  "**Entry:** Break of the 5-min reversal candle (Hammer/Engulfing) after a manipulation candle outside the 15-min range.\n**SL:** Beyond the wick.\n**Target:** 1:2.5 RR."
+  "**Entry:** Break of the 5-min reversal candle (Hammer/Engulfing) after a manipulation candle outside the 15-min range.\n**SL:** Beyond the wick.\n**Target:** 1:2.5 RR.",
+  "[Crypto News Rule] Security breach ke baad Ethereum validator exit news negative hai; ETH par bearish short-term trade lo, cautious raho.",
+  "Bitcoin dominance dump par Altcoins me money rotate hone par Altcoin season entry karein. SL aur Target charts ke hisab se set karein."
 ]
