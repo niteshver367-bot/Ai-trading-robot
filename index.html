@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -33,10 +34,9 @@
 
     .container { max-width: 1280px; margin: 0 auto; padding: 12px; }
 
-    /* Top Header */
     .topbar {
       position: sticky; top: 0; z-index: 40;
-      background: rgba(7, 11, 20, 0.9);
+      background: rgba(7, 11, 20, 0.92);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       padding: 10px 14px;
@@ -67,10 +67,27 @@
     .btn.secondary { background: var(--card-2); border: 1px solid var(--border); color: var(--text); }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    /* Macro Strip */
+    .accuracy-bar {
+      background: linear-gradient(135deg, rgba(16,185,129,0.08), rgba(59,130,246,0.08));
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 13px;
+      margin: 12px 0 8px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .acc-status {
+      font-size: 0.76rem; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+      letter-spacing: 0.4px;
+    }
+    .acc-ok { background: var(--green-soft); color: var(--green); border: 1px solid rgba(16,185,129,0.45); }
+    .acc-fix { background: var(--red-soft); color: #f87171; border: 1px solid rgba(239,68,68,0.45); }
+    .acc-cal { background: rgba(245,158,11,0.14); color: var(--amber); border: 1px solid rgba(245,158,11,0.4); }
+    .acc-metrics { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.78rem; color: var(--muted); }
+    .acc-metrics strong { color: var(--text); }
+
     .macro-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
-      gap: 8px; margin: 12px 0;
+      gap: 8px; margin: 10px 0 12px;
     }
     .macro-box {
       background: var(--card); border: 1px solid var(--border);
@@ -79,7 +96,6 @@
     .macro-box .lbl { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
     .macro-box .val { font-size: 0.92rem; font-weight: 700; margin-top: 2px; }
 
-    /* Signals Grid */
     .section-title {
       display: flex; align-items: center; justify-content: space-between;
       margin: 14px 0 10px; font-size: 0.92rem; font-weight: 700; color: #f8fafc;
@@ -97,10 +113,10 @@
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
     .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .sym-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .sym-wrap { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
     .sym-name { font-size: 1.08rem; font-weight: 800; }
     .badge {
-      font-size: 0.68rem; font-weight: 700; padding: 3px 7px; border-radius: 6px;
+      font-size: 0.67rem; font-weight: 700; padding: 3px 7px; border-radius: 6px;
       text-transform: uppercase; letter-spacing: 0.4px;
     }
     .badge-long { background: var(--green-soft); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
@@ -109,15 +125,20 @@
     .badge-lock { background: rgba(245,158,11,0.14); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); }
     .badge-ml { background: rgba(139,92,246,0.18); color: #c4b5fd; border: 1px solid rgba(139,92,246,0.35); }
 
-    .live-box { text-align: right; }
+    .entry-status-bar {
+      font-size: 0.73rem; font-weight: 700; padding: 6px 10px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .es-wait { background: rgba(245,158,11,0.13); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
+    .es-ready { background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
+    .es-sl { background: rgba(239,68,68,0.16); color: #f87171; border: 1px solid rgba(239,68,68,0.4); }
+
+    .live-box { text-align: right; flex-shrink: 0; }
     .live-px { font-size: 1.02rem; font-weight: 800; color: #fff; }
     .live-inr { font-size: 0.72rem; color: var(--muted); }
     .pnl-tag { font-size: 0.74rem; font-weight: 700; margin-top: 2px; }
 
-    /* Levels Grid */
-    .levels-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px;
-    }
+    .levels-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
     .lvl-cell {
       background: var(--card-2); border: 1px solid var(--border);
       border-radius: 9px; padding: 7px 8px;
@@ -133,7 +154,6 @@
     }
     .times-bar strong { color: var(--text); }
 
-    /* Interactive Chart */
     .chart-wrap {
       background: #060a12; border: 1px solid var(--border); border-radius: 10px;
       padding: 8px; position: relative;
@@ -149,13 +169,12 @@
       cursor: pointer; flex-shrink: 0;
     }
     .tf-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
-    .chart-svg { width: 100%; height: 220px; display: block; touch-action: pan-y; }
+    .chart-svg { width: 100%; height: 225px; display: block; touch-action: pan-y; }
     .chart-hover {
       font-size: 0.67rem; color: var(--muted); min-height: 16px;
       display: flex; justify-content: space-between; margin-top: 3px;
     }
 
-    /* Peer Debate & Reasoning */
     details.debate {
       background: var(--card-2); border: 1px solid var(--border); border-radius: 9px;
       padding: 8px 10px; font-size: 0.76rem;
@@ -166,15 +185,14 @@
     .debate-body { margin-top: 8px; color: #cbd5e1; display: flex; flex-direction: column; gap: 5px; }
     .debate-item { background: rgba(7,11,20,0.6); padding: 6px 8px; border-radius: 6px; border-left: 2px solid var(--purple); }
 
-    /* Bottom Feeds */
     .bottom-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
       gap: 14px; margin-top: 18px;
     }
     .panel {
       background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 13px;
     }
-    .feed-list { display: flex; flex-direction: column; gap: 8px; max-height: 330px; overflow-y: auto; margin-top: 8px; }
+    .feed-list { display: flex; flex-direction: column; gap: 8px; max-height: 320px; overflow-y: auto; margin-top: 8px; }
     .feed-item {
       background: var(--card-2); border: 1px solid var(--border); border-radius: 8px;
       padding: 8px 10px; font-size: 0.76rem;
@@ -198,7 +216,7 @@
       <div class="pulse-dot"></div>
       <div>
         <h1>20-ML Crypto Futures AI</h1>
-        <small id="serverIst">Live Intraday Terminal • 12H Lock Active</small>
+        <small id="serverIst">Live Intraday Terminal • 24/7 Self-Audit Active</small>
       </div>
     </div>
     <div class="actions">
@@ -210,7 +228,19 @@
   </header>
 
   <main class="container">
-    <!-- Macro Bar -->
+    <section class="accuracy-bar">
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span style="font-size:0.78rem; font-weight:700;">Live Auto-Accuracy:</span>
+        <span class="acc-status acc-cal" id="accBadge">CALIBRATING</span>
+      </div>
+      <div class="acc-metrics">
+        <span>Win Rate: <strong id="accWinRate">0.0%</strong></span>
+        <span>Record: <strong id="accRecord">0W / 0L</strong></span>
+        <span>Auto-Filter: <strong id="accFilter">ML ≥ 65% • 12/20 Trees</strong></span>
+        <span>Mistakes Logged: <strong id="accMistakes">0</strong></span>
+      </div>
+    </section>
+
     <section class="macro-grid">
       <div class="macro-box"><div class="lbl">BTC / USDT</div><div class="val" id="mBtc">--</div></div>
       <div class="macro-box"><div class="lbl">BTC.D</div><div class="val" id="mBtcD">--</div></div>
@@ -228,8 +258,14 @@
 
     <section class="signals-grid" id="signalsGrid"></section>
 
-    <!-- News & 24/7 YouTube Learner -->
     <section class="bottom-grid">
+      <div class="panel">
+        <div class="section-title" style="margin:0;">
+          <span>24/7 Self-Audit Mistakes Learned</span>
+        </div>
+        <div class="feed-list" id="mistakesFeed"></div>
+      </div>
+
       <div class="panel">
         <div class="section-title" style="margin:0;">
           <span>24/7 YouTube &amp; News Strategy Memory</span>
@@ -240,7 +276,7 @@
 
       <div class="panel">
         <div class="section-title" style="margin:0;">
-          <span>Live Crypto News RSS (Cointelegraph, CoinDesk, Decrypt)</span>
+          <span>Live Crypto News RSS</span>
         </div>
         <div class="feed-list" id="newsFeed"></div>
       </div>
@@ -249,7 +285,8 @@
 
   <script>
     const TIMEFRAMES = ["00s", "5m", "15m", "1H", "4H", "1D", "1W", "1M", "1Y"];
-    const cardState = {}; // symbol -> { tf, chartData }
+    const cardState = {};
+    let latestSignalsMap = {};
 
     function fmtPx(v) {
       const n = Number(v || 0);
@@ -271,6 +308,28 @@
       return `${h}h ${m}m lock`;
     }
 
+    function getEntryStatus(sig) {
+      if (sig.outcome_status === "WIN") return { cls: "es-ready", text: "🎯 AUDITED WIN (TARGET HIT)", hint: "Verified +Profit" };
+      if (sig.outcome_status === "LOSS") return { cls: "es-sl", text: "🛑 AUDITED LOSS (SL HIT — LOGGED)", hint: "Saved to mistakes.json" };
+
+      const lp = Number(sig.live_price || 0);
+      const ent = Number(sig.entry_price || 0);
+      const sl = Number(sig.stop_loss || 0);
+      const tgt = Number(sig.target_price || 0);
+
+      if (sig.direction === "LONG") {
+        if (lp >= tgt) return { cls: "es-ready", text: "🎯 TARGET ZONE REACHED", hint: "Book Profit" };
+        if (lp <= sl) return { cls: "es-sl", text: "🛑 STOP-LOSS HIT", hint: "Avoid New Entry" };
+        if (lp > ent * 1.0035) return { cls: "es-wait", text: `⏳ WAIT PULLBACK TO $${fmtPx(ent)}`, hint: "Don't Chase Above ENT" };
+        return { cls: "es-ready", text: "✅ IN BUY ZONE (AT PULLBACK)", hint: "Good R:R Zone" };
+      } else {
+        if (lp <= tgt) return { cls: "es-ready", text: "🎯 TARGET ZONE REACHED", hint: "Book Profit" };
+        if (lp >= sl) return { cls: "es-sl", text: "🛑 STOP-LOSS HIT", hint: "Avoid New Entry" };
+        if (lp < ent * 0.9965) return { cls: "es-wait", text: `⏳ WAIT BOUNCE TO $${fmtPx(ent)}`, hint: "Don't Short Below ENT" };
+        return { cls: "es-ready", text: "✅ IN SELL ZONE (AT BOUNCE)", hint: "Good R:R Zone" };
+      }
+    }
+
     async function fetchDashboard() {
       try {
         const res = await fetch("/api/dashboard");
@@ -283,21 +342,30 @@
     }
 
     function renderDashboard(data) {
-      document.getElementById("serverIst").textContent = `IST: ${data.server_ist} • 12H Immutable Lock`;
-      document.getElementById("stratCount").textContent = data.robot_stats.total_strategies_learned ?? 232;
+      const rs = data.robot_stats || {};
+      document.getElementById("serverIst").textContent = `IST: ${data.server_ist} • 24/7 Self-Audit Active`;
+      document.getElementById("stratCount").textContent = rs.total_strategies_learned ?? 232;
       document.getElementById("sigCount").textContent = (data.signals || []).length;
-      document.getElementById("geminiStatus").textContent = data.robot_stats.gemini_status || "standby";
+      document.getElementById("geminiStatus").textContent = rs.gemini_status || "standby";
+
+      const accSt = rs.accuracy_status || "CALIBRATING";
+      const accBadge = document.getElementById("accBadge");
+      accBadge.textContent = accSt;
+      accBadge.className = "acc-status " + (accSt === "VERIFIED ACCURATE" ? "acc-ok" : (accSt === "STRICT AUTO-FIX" ? "acc-fix" : "acc-cal"));
+      document.getElementById("accWinRate").textContent = `${Number(rs.win_rate_pct || 0).toFixed(1)}%`;
+      document.getElementById("accRecord").textContent = `${rs.audit_wins || 0}W / ${rs.audit_losses || 0}L`;
+      document.getElementById("accFilter").textContent = `ML ≥ ${rs.active_min_ml_score || 65}% • ${rs.active_min_trees || 12}/20 Trees`;
+      document.getElementById("accMistakes").textContent = rs.mistakes_count || 0;
 
       const stEl = document.getElementById("statusText");
       if (data.is_scanning) {
-        stEl.textContent = "Background 20-ML scan checking Top 50...";
+        stEl.textContent = "Background 20-ML scan checking market...";
       } else if (data.is_learning) {
         stEl.textContent = "Background YouTube/News learner running...";
       } else {
-        stEl.textContent = "Live prices & 00s candles syncing";
+        stEl.textContent = "Live prices & auto-audit syncing";
       }
 
-      // Macro
       const m = data.macro || {};
       const btcChg = Number(m.btc_change_24h || 0);
       document.getElementById("mBtc").innerHTML = `$${fmtPx(m.btc_price)} <span class="${btcChg >= 0 ? 'pos' : 'neg'}" style="font-size:0.74rem;">(${btcChg >= 0 ? '+' : ''}${btcChg.toFixed(2)}%)</span>`;
@@ -309,7 +377,11 @@
       const ns = m.news_sentiment_label || "Neutral";
       document.getElementById("mNews").innerHTML = `<span class="${ns === 'Bullish' ? 'pos' : (ns === 'Bearish' ? 'neg' : 'neu')}">${ns}</span>`;
 
+      latestSignalsMap = {};
+      (data.signals || []).forEach(s => { latestSignalsMap[s.symbol] = s; });
+
       renderSignals(data.signals || []);
+      renderMistakes(data.recent_mistakes || []);
       renderStrategies(data.recent_strategies || [], data.learning_log || []);
       renderNews(data.news || []);
     }
@@ -317,11 +389,10 @@
     function renderSignals(signals) {
       const grid = document.getElementById("signalsGrid");
       if (!signals.length) {
-        grid.innerHTML = `<div class="empty-inline">No active 12H-locked coins yet. The 20-ML background scanner is evaluating Top 50 OKX &amp; Gate.io gainers for ≥65% probability setups — cards appear automatically as soon as qualified coins are found.</div>`;
+        grid.innerHTML = `<div class="empty-inline">No active 12H-locked coins yet. The Anti-Trap 20-ML scanner is checking OKX &amp; Gate.io futures for Triple-Barrier ≥65% pullback setups — cards appear automatically as soon as qualified coins are found.</div>`;
         return;
       }
 
-      // Keep existing cards DOM smooth if same symbols, or rebuild cleanly
       const existingSyms = Array.from(grid.querySelectorAll(".card")).map(el => el.dataset.symbol);
       const newSyms = signals.map(s => s.symbol);
       const needRebuild = existingSyms.join(",") !== newSyms.join(",");
@@ -333,7 +404,6 @@
           loadChart(sig, cardState[sig.symbol].tf);
         });
       } else {
-        // Update ONLY live price, live PnL, lock timer, and 00s live candle without touching locked Entry/SL/TGT/Reasoning
         signals.forEach(sig => {
           const card = grid.querySelector(`.card[data-symbol="${sig.symbol}"]`);
           if (!card) return;
@@ -344,6 +414,13 @@
           pnlEl.className = `pnl-tag ${pnl >= 0 ? "pos" : "neg"}`;
           pnlEl.textContent = `Live vs Entry: ${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)}%`;
           card.querySelector(".badge-lock").textContent = `🔒 ${fmtCountdown(sig.lock_remaining_sec)}`;
+
+          const es = getEntryStatus(sig);
+          const esBar = card.querySelector(".entry-status-bar");
+          if (esBar) {
+            esBar.className = `entry-status-bar ${es.cls}`;
+            esBar.innerHTML = `<span>${es.text}</span><span>${es.hint}</span>`;
+          }
 
           const st = cardState[sig.symbol];
           if (st && st.tf === "00s") {
@@ -361,6 +438,7 @@
       const tf = (cardState[sig.symbol] && cardState[sig.symbol].tf) || "1H";
       const debate = sig.peer_debate || {};
       const memList = (debate.memory_matched || []).map(r => `<div>• ${escapeHtml(r)}</div>`).join("");
+      const es = getEntryStatus(sig);
 
       return `
         <article class="card" data-symbol="${sig.symbol}">
@@ -383,6 +461,11 @@
               <div class="live-inr">${fmtInr(sig.live_price_inr)}</div>
               <div class="pnl-tag ${pnl >= 0 ? 'pos' : 'neg'}">Live vs Entry: ${pnl >= 0 ? '+' : ''}${pnl.toFixed(2)}%</div>
             </div>
+          </div>
+
+          <div class="entry-status-bar ${es.cls}">
+            <span>${es.text}</span>
+            <span>${es.hint}</span>
           </div>
 
           <div class="levels-grid">
@@ -416,7 +499,7 @@
                 </button>
               `).join("")}
             </div>
-            <svg class="chart-svg" id="svg-${sig.symbol}" viewBox="0 0 600 220" preserveAspectRatio="none"></svg>
+            <svg class="chart-svg" id="svg-${sig.symbol}" viewBox="0 0 600 225"></svg>
             <div class="chart-hover" id="hover-${sig.symbol}">
               <span>BMP Zones • EMA9 • Risk/Reward • LIVE/ENT/SL/TGT</span>
               <span>Tap/Hover candle</span>
@@ -436,17 +519,13 @@
       `;
     }
 
-    async function switchTf(symbol, tf, btnEl) {
+    function switchTf(symbol, tf, btnEl) {
       const card = btnEl.closest(".card");
       card.querySelectorAll(".tf-btn").forEach(b => b.classList.remove("active"));
       btnEl.classList.add("active");
       if (!cardState[symbol]) cardState[symbol] = {};
       cardState[symbol].tf = tf;
-
-      // Get signal from latest dashboard cache or card attributes
-      const res = await fetch("/api/dashboard");
-      const dash = await res.json();
-      const sig = (dash.signals || []).find(s => s.symbol === symbol);
+      const sig = latestSignalsMap[symbol];
       if (sig) loadChart(sig, tf);
     }
 
@@ -470,19 +549,18 @@
       const candles = (chartData.candles || []).slice(-65);
       const emaAll = (chartData.ema9 || []).slice(-65);
       if (!candles.length) {
-        svg.innerHTML = `<text x="300" y="110" text-anchor="middle" fill="#64748b" font-size="13">Loading exchange candles...</text>`;
+        svg.innerHTML = `<text x="300" y="112" text-anchor="middle" fill="#64748b" font-size="13">Loading exchange candles...</text>`;
         return;
       }
 
-      const W = 600, H = 220;
-      const padL = 8, padR = 76, padT = 12, padB = 14;
+      const W = 600, H = 225;
+      const padL = 8, padR = 82, padT = 12, padB = 14;
       const plotW = W - padL - padR;
       const plotH = H - padT - padB;
 
       let minP = Math.min(...candles.map(c => c.l));
       let maxP = Math.max(...candles.map(c => c.h));
 
-      // Include ENT/SL/TGT in scale on intraday timeframes so R:R box fits cleanly
       const intraday = ["00s", "5m", "15m", "1H", "4H"].includes(chartData.tf);
       if (intraday) {
         minP = Math.min(minP, sig.stop_loss, sig.entry_price, sig.target_price, sig.live_price);
@@ -501,7 +579,6 @@
 
       let parts = [];
 
-      // 1. Risk & Reward Shaded Boxes (between ENT, SL, TGT)
       const yEnt = clampY(yOf(sig.entry_price), padT, H - padB);
       const ySl = clampY(yOf(sig.stop_loss), padT, H - padB);
       const yTgt = clampY(yOf(sig.target_price), padT, H - padB);
@@ -513,7 +590,6 @@
         parts.push(`<rect x="${padL}" y="${riskTop}" width="${plotW}" height="${riskH}" fill="rgba(239,68,68,0.10)"/>`);
       }
 
-      // 2. Demand & Supply BMP Zones
       (chartData.demand_zones || []).forEach(z => {
         if (z.high < minP || z.low > maxP) return;
         const y1 = clampY(yOf(z.high), padT, H - padB);
@@ -530,7 +606,6 @@
         parts.push(`<text x="${padL + 4}" y="${y1 + 9}" fill="#fbbf24" font-size="8.5" font-weight="700">${z.label}</text>`);
       });
 
-      // 3. Candlesticks
       candles.forEach((c, idx) => {
         const cx = padL + idx * step + step * 0.5;
         const isUp = c.c >= c.o;
@@ -542,30 +617,37 @@
         parts.push(`<rect x="${cx - cw / 2}" y="${bodyY}" width="${cw}" height="${bodyH}" fill="${col}" rx="0.8"/>`);
       });
 
-      // 4. EMA-9 Line
       if (emaAll.length === candles.length) {
         const pts = emaAll.map((val, idx) => `${(padL + idx * step + step * 0.5).toFixed(1)},${yOf(val).toFixed(1)}`).join(" ");
         parts.push(`<polyline fill="none" stroke="#38bdf8" stroke-width="1.4" points="${pts}"/>`);
       }
 
-      // 5. Horizontal Price Lines + Right Badges (TGT, ENT, SL, LIVE)
       const lines = [
         { lbl: "TGT", px: sig.target_price, col: "#10b981", dash: "4,3" },
         { lbl: "ENT", px: sig.entry_price, col: "#60a5fa", dash: "3,3" },
         { lbl: "SL", px: sig.stop_loss, col: "#ef4444", dash: "4,3" },
         { lbl: "LIVE", px: sig.live_price, col: "#facc15", dash: "" },
-      ];
+      ].filter(ln => intraday || ln.lbl === "LIVE" || (ln.px >= minP && ln.px <= maxP));
+
       lines.forEach(ln => {
-        if (!intraday && (ln.px < minP || ln.px > maxP) && ln.lbl !== "LIVE") return;
-        const y = clampY(yOf(ln.px), padT + 4, H - padB - 4);
-        parts.push(`<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${ln.col}" stroke-width="1.1" ${ln.dash ? `stroke-dasharray="${ln.dash}"` : ""}/>`);
-        parts.push(`<rect x="${W - padR + 2}" y="${y - 7}" width="${padR - 4}" height="14" rx="3" fill="${ln.col}"/>`);
-        parts.push(`<text x="${W - padR + 5}" y="${y + 3}" fill="#05080f" font-size="8.2" font-weight="800">${ln.lbl} ${fmtPx(ln.px)}</text>`);
+        ln.yExact = clampY(yOf(ln.px), padT + 6, H - padB - 6);
+        parts.push(`<line x1="${padL}" y1="${ln.yExact}" x2="${W - padR}" y2="${ln.yExact}" stroke="${ln.col}" stroke-width="1.1" ${ln.dash ? `stroke-dasharray="${ln.dash}"` : ""}/>`);
+      });
+
+      lines.sort((a, b) => a.yExact - b.yExact);
+      for (let i = 1; i < lines.length; i++) {
+        if (lines[i].yExact - lines[i - 1].yExact < 16) {
+          lines[i].yExact = Math.min(H - padB - 7, lines[i - 1].yExact + 16);
+        }
+      }
+
+      lines.forEach(ln => {
+        parts.push(`<rect x="${W - padR + 2}" y="${ln.yExact - 7}" width="${padR - 4}" height="14" rx="3" fill="${ln.col}"/>`);
+        parts.push(`<text x="${W - padR + 5}" y="${ln.yExact + 3}" fill="#05080f" font-size="8.2" font-weight="800">${ln.lbl} ${fmtPx(ln.px)}</text>`);
       });
 
       svg.innerHTML = parts.join("");
 
-      // Hover / Touch inspection
       svg.onmousemove = svg.ontouchmove = (ev) => {
         const rect = svg.getBoundingClientRect();
         const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
@@ -581,6 +663,23 @@
     }
 
     function clampY(y, lo, hi) { return Math.max(lo, Math.min(hi, y)); }
+
+    function renderMistakes(mistakes) {
+      const el = document.getElementById("mistakesFeed");
+      if (!mistakes.length) {
+        el.innerHTML = `<div class="feed-item">No SL mistakes yet — 24/7 Self-Audit monitors every trade automatically.</div>`;
+        return;
+      }
+      el.innerHTML = mistakes.map(m => `
+        <div class="feed-item">
+          <div style="color:#fca5a5;">${escapeHtml(m.lesson || "")}</div>
+          <div class="feed-meta">
+            <span>${escapeHtml(m.symbol || "")} (${escapeHtml(m.direction || "")})</span>
+            <span>${escapeHtml(m.time_ist || "")}</span>
+          </div>
+        </div>
+      `).join("");
+    }
 
     function renderStrategies(rules, logs) {
       const el = document.getElementById("strategyFeed");
@@ -635,7 +734,6 @@
       setTimeout(() => { btn.disabled = false; btn.textContent = "Learn Now"; fetchDashboard(); }, 2500);
     }
 
-    // Instant startup load + live 12s price/00s sync
     fetchDashboard();
     setInterval(fetchDashboard, 12000);
   </script>
