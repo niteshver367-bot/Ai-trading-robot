@@ -1,6 +1,4 @@
 [
-  "1H Liquidity Sweep & close inside range, 15M Confirmation, 5M Order Block entry pe trade lo, Target 1H range ke high/low par rakho.",
-  "MA (20/50) + MACD crossover + Bullish Engulfing par entry lo. SL MA ke niche, Target 1:1.5+ risk-reward.",
   "**EMA 200 ke upar/neeche trend check karein. UT Bot Buy/Sell signal par trade lein, SL pichli wick par aur Risk:Reward 1:1.5 rakhein.**",
   "[Crypto News Rule] BTC $50K touch kiya hai, par market bottom abhi baaki ho sakta hai. Blindly FOMO mat karo, strict stop-loss use karo!",
   "10-minute mark par price momentum/odds analyze karke trade enter karein. Small target rakhkar profit lock karein.",
@@ -78,5 +76,7 @@
   "**Rule:** Strong move (Pole) ke baad Flag/Pennant consolidation par breakout side trade lein. SL pattern ke opposite, Target = Pole ki length.",
   "[Crypto News Rule] Security breach ke baad Lido validators exit hone se Ethereum bearish ho sakta hai, short positions dekho.",
   "Resistance breakout with high volume + retest low volume + confirmation candle high volume = Buy entry. SL: Below breakout candle. Target: Next resistance.",
-  "Trap Trading Entry Rule: Breakout level ke baad retracement candle ke volume ko check karein. Jab price strong bullish candle banaye, tab buy karein. SL premium ka 10% aur target 1:2 rakhein."
+  "Trap Trading Entry Rule: Breakout level ke baad retracement candle ke volume ko check karein. Jab price strong bullish candle banaye, tab buy karein. SL premium ka 10% aur target 1:2 rakhein.",
+  "[Crypto News Rule] Lido node breach aur validator exit se ETH bearish ho sakta hai; news negative hai, short-term sell on rise karein.",
+  "SMC Entry Rule:\nSweep ke baad CHoCH ho, to Order Block (OB) pe entry lo, stop loss SL ke upar/neeche, aur target next liquidity zone!"
 ]
