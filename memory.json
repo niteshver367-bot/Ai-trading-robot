@@ -1,5 +1,4 @@
 [
-  "[Crypto News Rule] Bitcoin $50K touch hua, par market bottom abhi baki ho sakta hai. Long-term bullish raho, par short-term mein cautious trading karo.",
   "Sure, here is the trading rule: \n\nResistance breakout par bina close aur hold confirm hue entry mat lo. Wait for confirmation.",
   "Wait for 2nd candle to close outside the breakout level before entering.",
   "Imp levels (PDH/PDL, Order Block) + Price Action (Sweeps) = Entry. SL: Imp level ke thoda upar/neeche. Target: Next high/low.",
@@ -78,5 +77,6 @@
   "Liquidity sweep ke baad Order Block aur FVG match hone par Entry karein, SL ke upar/neeche, Target next structure/previous high-low.",
   "[Crypto News Rule] Lido/Launchnodes security breach + ETH validator exit = bearish for ETH. Short-term downside risk, stay cautious on Ethereum trades.",
   "Entry: Bullish BOS + FVG retracement.\nSL: Below FVG/swing low.\nTarget: 1:2 or local high.",
-  "**Entry:** Order block se bullish CHoCH aur BOS pe.\n**SL:** Swing low ke neeche.\n**Target:** Bearish order block."
+  "**Entry:** Order block se bullish CHoCH aur BOS pe.\n**SL:** Swing low ke neeche.\n**Target:** Bearish order block.",
+  "- LONG: 1H candle closes above 'Kal ka High' & 4H trend is UP. Stop-loss below entry, trailing exit.\n- SHORT: 1H candle closes below 'Kal ka Low' & 4H trend is DOWN. Stop-loss above entry, trailing exit."
 ]
