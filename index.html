@@ -117,6 +117,7 @@
     .tag-sniper { background: rgba(16, 185, 129, 0.2); color: #34d399; }
     .tag-gainer { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
     .tag-be { background: rgba(56, 189, 248, 0.2); color: #38bdf8; }
+    .tag-smc { background: rgba(99, 102, 241, 0.2); color: #a5b4fc; border: 1px solid rgba(99, 102, 241, 0.35); }
 
     .price-right { text-align: right; }
     .live-px { font-size: 18px; font-weight: 800; }
@@ -156,8 +157,13 @@
       background: #172033; color: var(--muted); border: 1px solid transparent;
     }
     .tf-btn.active { background: var(--blue); color: #fff; }
-    .ws-badge { font-size: 10px; font-weight: 700; color: var(--green); display: flex; align-items: center; gap: 5px; }
-    .canvas-box { position: relative; width: 100%; height: 290px; }
+    .smc-toggle {
+      padding: 4px 8px; font-size: 10px; font-weight: 700; border-radius: 6px;
+      background: #1e293b; color: #a5b4fc; border: 1px solid #334155; cursor: pointer;
+    }
+    .smc-toggle.off { color: var(--muted); opacity: 0.6; }
+    .ws-badge { font-size: 10px; font-weight: 700; color: var(--green); display: flex; align-items: center; gap: 6px; }
+    .canvas-box { position: relative; width: 100%; height: 295px; }
     canvas { width: 100%; height: 100%; display: block; touch-action: pan-y; }
     .ohlc-bar {
       margin-top: 6px; font-size: 11px; color: var(--muted);
@@ -188,7 +194,7 @@
     .neg { color: var(--red); }
     @media (max-width: 600px) {
       .boxes-4 { grid-template-columns: repeat(2, 1fr); }
-      .canvas-box { height: 270px; }
+      .canvas-box { height: 275px; }
     }
   </style>
 </head>
@@ -209,8 +215,8 @@
 
     <div class="controls-row">
       <div class="mode-switch">
-        <button class="mode-btn active-gainers" id="modeGainers" onclick="switchMode('gainers')">🚀 Early 20% Movers</button>
-        <button class="mode-btn" id="modeSniper" onclick="switchMode('sniper')">🎯 Sniper Mode</button>
+        <button class="mode-btn active-gainers" id="modeGainers" onclick="switchMode('gainers')">🚀 Early 20% + SMC</button>
+        <button class="mode-btn" id="modeSniper" onclick="switchMode('sniper')">🎯 Sniper SMC</button>
       </div>
       <div class="lev-bar">
         <span>Lev:</span>
@@ -233,7 +239,7 @@
   </div>
 
   <div class="macro-grid" id="macroGrid"></div>
-  <div id="signalsContainer"><div class="section-card">Loading live 20-ML signals...</div></div>
+  <div id="signalsContainer"><div class="section-card">Loading live 20-ML + SMC signals...</div></div>
 
   <div class="section-card">
     <h3>Recent Self-Audit Mistakes & Lessons</h3>
@@ -258,6 +264,7 @@ let dashboardData = null;
 let scanPollTimer = null;
 let currentMode = "gainers";
 let selectedLev = 1;
+let showSmc = true;
 const chartStates = {};
 const wsConnections = {};
 const wsSubscriptions = {};
@@ -303,6 +310,15 @@ function setLev(lev) {
     b.classList.toggle("active", Number(b.dataset.lev) === lev);
   });
   if (dashboardData) renderDashboard(dashboardData);
+}
+
+function toggleSmc(sym) {
+  showSmc = !showSmc;
+  document.querySelectorAll(".smc-toggle").forEach(el => {
+    el.textContent = showSmc ? "SMC ON" : "SMC OFF";
+    el.classList.toggle("off", !showSmc);
+  });
+  Object.keys(chartStates).forEach(s => drawChart(s));
 }
 
 function updateModeButtons(mode) {
@@ -508,6 +524,7 @@ async function fetchCandles(sym, tf) {
     st.ema9 = data.ema9 || [];
     st.demand = data.demand_zones || [];
     st.supply = data.supply_zones || [];
+    st.smc = data.smc || null;
     if (data.live_price > 0 && st.candles.length) {
       const last = st.candles[st.candles.length - 1];
       last.c = data.live_price;
@@ -563,34 +580,125 @@ function drawChart(sym) {
   pMax += span * 0.08;
 
   const yOf = (p) => padT + ((pMax - p) / (pMax - pMin)) * plotH;
+  const xOfIdx = (idx) => padL + idx * stepX + stepX / 2;
   const stepX = plotW / Math.max(candles.length, 1);
   const bodyW = Math.max(3, stepX * 0.65);
 
+  // Demand & Supply Order Blocks
   for (const z of (st.demand || [])) {
     if (z.high < pMin || z.low > pMax) continue;
     const y1 = clampY(yOf(z.high), padT, h - padB);
     const y2 = clampY(yOf(z.low), padT, h - padB);
-    ctx.fillStyle = "rgba(22, 199, 132, 0.14)";
+    ctx.fillStyle = "rgba(22, 199, 132, 0.13)";
     ctx.fillRect(padL, y1, plotW, Math.max(3, y2 - y1));
-    ctx.strokeStyle = "rgba(22, 199, 132, 0.45)";
+    ctx.strokeStyle = "rgba(22, 199, 132, 0.40)";
     ctx.strokeRect(padL, y1, plotW, Math.max(3, y2 - y1));
     ctx.fillStyle = "#16c784"; ctx.font = "bold 9px sans-serif";
-    ctx.fillText("DEMAND BMP", padL + 4, Math.min(h - padB - 3, Math.max(padT + 10, y2 - 3)));
+    ctx.fillText("DEMAND OB", padL + 4, Math.min(h - padB - 3, Math.max(padT + 10, y2 - 3)));
   }
   for (const z of (st.supply || [])) {
     if (z.high < pMin || z.low > pMax) continue;
     const y1 = clampY(yOf(z.high), padT, h - padB);
     const y2 = clampY(yOf(z.low), padT, h - padB);
-    ctx.fillStyle = "rgba(245, 158, 11, 0.14)";
+    ctx.fillStyle = "rgba(234, 57, 67, 0.11)";
     ctx.fillRect(padL, y1, plotW, Math.max(3, y2 - y1));
-    ctx.strokeStyle = "rgba(245, 158, 11, 0.45)";
+    ctx.strokeStyle = "rgba(234, 57, 67, 0.40)";
     ctx.strokeRect(padL, y1, plotW, Math.max(3, y2 - y1));
-    ctx.fillStyle = "#f59e0b"; ctx.font = "bold 9px sans-serif";
-    ctx.fillText("SUPPLY BMP", padL + 82, Math.max(padT + 10, y1 + 10));
+    ctx.fillStyle = "#f87171"; ctx.font = "bold 9px sans-serif";
+    ctx.fillText("SUPPLY OB", padL + 75, Math.max(padT + 10, y1 + 10));
   }
 
+  // SMC Overlays (FVG, Fib 0.382-0.618, BOS, CHoCH, Liquidity Sweep)
+  if (showSmc && st.smc) {
+    // 1. Fair Value Gaps (FVG)
+    for (const f of (st.smc.fvgs || [])) {
+      if (f.high < pMin || f.low > pMax) continue;
+      const sx = xOfIdx(Math.max(0, f.idx - offset));
+      const y1 = clampY(yOf(f.high), padT, h - padB);
+      const y2 = clampY(yOf(f.low), padT, h - padB);
+      ctx.fillStyle = f.dir === "BULL" ? "rgba(56, 189, 248, 0.13)" : "rgba(168, 85, 247, 0.13)";
+      ctx.fillRect(sx, y1, Math.max(20, (w - padR) - sx), Math.max(3, y2 - y1));
+      ctx.fillStyle = f.dir === "BULL" ? "#38bdf8" : "#c084fc";
+      ctx.font = "bold 8px sans-serif";
+      ctx.fillText("FVG", (w - padR) - 24, clampY((y1 + y2) / 2 + 3, padT + 9, h - padB - 3));
+    }
+
+    // 2. Fibonacci Retracement 0.382 / 0.5 / 0.618
+    const fib = st.smc.fib;
+    if (fib) {
+      [
+        { lbl: "0.382", val: fib.f382 },
+        { lbl: "0.5", val: fib.f500 },
+        { lbl: "0.618", val: fib.f618 },
+      ].forEach(fl => {
+        if (fl.val >= pMin && fl.val <= pMax) {
+          const fy = yOf(fl.val);
+          ctx.save();
+          ctx.setLineDash([2, 3]);
+          ctx.strokeStyle = "rgba(245, 183, 39, 0.35)";
+          ctx.beginPath();
+          ctx.moveTo(padL + plotW * 0.45, fy);
+          ctx.lineTo(w - padR, fy);
+          ctx.stroke();
+          ctx.restore();
+          ctx.fillStyle = "rgba(245, 183, 39, 0.75)";
+          ctx.font = "8px sans-serif";
+          ctx.fillText(fl.lbl, padL + plotW * 0.45 - 24, fy + 3);
+        }
+      });
+    }
+
+    // 3. BOS & CHoCH structure lines
+    const structItems = [...(st.smc.bos || []), ...(st.smc.choch || [])];
+    structItems.forEach(item => {
+      if (item.price < pMin || item.price > pMax) return;
+      const sIdx = Math.max(0, item.start_idx - offset);
+      const eIdx = item.end_idx - offset;
+      if (eIdx <= 0 || sIdx >= candles.length) return;
+      const x1 = xOfIdx(sIdx);
+      const x2 = xOfIdx(Math.min(candles.length - 1, eIdx));
+      const sy = yOf(item.price);
+      const col = item.label === "CHoCH" ? "#f59e0b" : "#38bdf8";
+      ctx.save();
+      ctx.setLineDash([3, 2]);
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(x1, sy);
+      ctx.lineTo(x2, sy);
+      ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = col;
+      ctx.font = "bold 9px sans-serif";
+      ctx.fillText(item.label, (x1 + x2) / 2 - 12, sy - 3);
+    });
+
+    // 4. Liquidity Sweeps (Sell-side / Buy-side)
+    for (const lq of (st.smc.liquidity || [])) {
+      if (lq.price < pMin || lq.price > pMax) continue;
+      const sIdx = Math.max(0, lq.start_idx - offset);
+      const eIdx = lq.end_idx - offset;
+      if (eIdx <= 0) continue;
+      const x1 = xOfIdx(sIdx);
+      const x2 = xOfIdx(Math.min(candles.length - 1, eIdx));
+      const ly = yOf(lq.price);
+      ctx.save();
+      ctx.setLineDash([2, 2]);
+      ctx.strokeStyle = "#facc15";
+      ctx.beginPath();
+      ctx.moveTo(x1, ly);
+      ctx.lineTo(x2, ly);
+      ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = "#facc15";
+      ctx.font = "bold 8px sans-serif";
+      ctx.fillText(lq.label, x1 + 2, ly + 9);
+    }
+  }
+
+  // Candlesticks
   candles.forEach((c, idx) => {
-    const cx = padL + idx * stepX + stepX / 2;
+    const cx = xOfIdx(idx);
     const isUp = c.c >= c.o;
     ctx.strokeStyle = isUp ? "#16c784" : "#ea3943";
     ctx.fillStyle = isUp ? "#16c784" : "#ea3943";
@@ -604,17 +712,33 @@ function drawChart(sym) {
     ctx.fillRect(cx - bodyW / 2, Math.min(yo, yc), bodyW, Math.max(1.5, Math.abs(yc - yo)));
   });
 
+  // EMA9
   if (emaVis.length === candles.length) {
     ctx.strokeStyle = "#38bdf8";
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
     emaVis.forEach((ev, idx) => {
-      const cx = padL + idx * stepX + stepX / 2;
+      const cx = xOfIdx(idx);
       const cy = clampY(yOf(ev), padT, h - padB);
       if (idx === 0) ctx.moveTo(cx, cy);
       else ctx.lineTo(cx, cy);
     });
     ctx.stroke();
+  }
+
+  // Pattern Callout Badges (Morning Star, Evening Star, Doji)
+  if (showSmc && st.smc && st.smc.patterns) {
+    for (const p of st.smc.patterns) {
+      const vIdx = p.idx - offset;
+      if (vIdx < 0 || vIdx >= candles.length) continue;
+      const cx = clampY(xOfIdx(vIdx), padL + 28, w - padR - 36);
+      const py = p.dir === "BULL"
+        ? clampY(yOf(candles[vIdx].l) + 12, padT + 14, h - padB - 4)
+        : clampY(yOf(candles[vIdx].h) - 6, padT + 10, h - padB - 10);
+      ctx.fillStyle = p.dir === "BULL" ? "rgba(22, 199, 132, 0.9)" : "rgba(245, 158, 11, 0.9)";
+      ctx.font = "bold 8px sans-serif";
+      ctx.fillText(p.label, cx - 22, py);
+    }
   }
 
   const rawLevels = [
@@ -728,12 +852,12 @@ function renderDashboard(data) {
   const container = document.getElementById("signalsContainer");
   const signals = data.signals || [];
   if (!signals.length) {
-    container.innerHTML = `<div class="section-card">No fresh early-breakout setups right now in <b>${regime}</b> regime. Click <b>Scan Now</b> or switch mode!</div>`;
+    container.innerHTML = `<div class="section-card">No fresh early-breakout + SMC setups right now in <b>${regime}</b> regime. Click <b>Scan Now</b> or switch mode!</div>`;
   } else {
     container.innerHTML = signals.map(s => {
       const sym = s.symbol;
       const prevTf = chartStates[sym] ? chartStates[sym].tf : "5m";
-      chartStates[sym] = chartStates[sym] || { tf: prevTf, candles: [], ema9: [], demand: [], supply: [], hoverIdx: null, lastWsTs: 0 };
+      chartStates[sym] = chartStates[sym] || { tf: prevTf, candles: [], ema9: [], demand: [], supply: [], smc: null, hoverIdx: null, lastWsTs: 0 };
       chartStates[sym].sig = s;
 
       const isSniperCard = s.scan_mode === "sniper";
@@ -741,8 +865,9 @@ function renderDashboard(data) {
         ? `<span class="tag tag-sniper">🎯 SNIPER</span>`
         : `<span class="tag tag-gainer">🚀 EARLY 20%</span>`;
       const beBadge = s.tp1_hit ? `<span class="tag tag-be">🛡️ TP1 LOCKED (BE)</span>` : "";
+      const smcBadges = (s.smc_tags || []).map(t => `<span class="tag tag-smc">${t}</span>`).join("");
 
-      let bannerHtml = `<div class="audit-banner banner-active"><span>🟢 LIVE ENTRY READY (${s.setup_type || "EARLY 20%"})</span><span>20-ML Verified</span></div>`;
+      let bannerHtml = `<div class="audit-banner banner-active"><span>🟢 LIVE ENTRY READY (${s.setup_type || "EARLY 20% SMC"})</span><span>20-ML + SMC Verified</span></div>`;
       if (s.outcome_status === "WIN") bannerHtml = `<div class="audit-banner banner-win"><span>🎯 AUDITED WIN (TARGET HIT)</span><span>+${Number(s.live_pnl_pct||0).toFixed(2)}%${fmtLevSuffix(Number(s.live_pnl_pct||0))}</span></div>`;
       else if (s.outcome_status === "LOSS") bannerHtml = `<div class="audit-banner banner-loss"><span>🛑 AUDITED LOSS (SL HIT)</span><span>${Number(s.live_pnl_pct||0).toFixed(2)}%${fmtLevSuffix(Number(s.live_pnl_pct||0))}</span></div>`;
       else if (s.tp1_hit) bannerHtml = `<div class="audit-banner banner-win"><span>🛡️ TP1 (+${Number(s.tp1_pct||6).toFixed(1)}%) HIT — SL AT ENTRY!</span><span>Trailing TP2 (+20%)</span></div>`;
@@ -770,6 +895,7 @@ function renderDashboard(data) {
                 <div class="sym-wrap" style="margin-top:6px;">
                   <span class="tag tag-ml">${Number(s.ml_score||0).toFixed(0)}% ML</span>
                   <span class="tag tag-lock" id="lock-${sym}">🔒 ${fmtDuration(s.lock_remaining_sec || 0)}</span>
+                  ${smcBadges}
                 </div>
               </div>
               <div class="price-right">
@@ -820,20 +946,24 @@ function renderDashboard(data) {
                 <div class="tf-row" id="tfs-${sym}">
                   ${TFS.map(tf => `<button class="tf-btn ${tf===prevTf?'active':''}" data-tf="${tf}" onclick="fetchCandles('${sym}','${tf}')">${tf==='00s'?'00s LIVE':tf}</button>`).join("")}
                 </div>
-                <div class="ws-badge"><span class="dot-live" style="width:7px;height:7px;"></span> 1s SYNC</div>
+                <div class="ws-badge">
+                  <button class="smc-toggle ${showSmc?'':'off'}" onclick="toggleSmc('${sym}')">${showSmc?'SMC ON':'SMC OFF'}</button>
+                  <span class="dot-live" style="width:7px;height:7px;"></span> 1s
+                </div>
               </div>
               <div class="canvas-box"><canvas id="canvas-${sym}"></canvas></div>
               <div class="ohlc-bar" id="ohlc-${sym}">Loading exact exchange candles...</div>
               <div class="chart-foot">
-                <span>BMP Zones • EMA9 • TP1/TP2 +20% • 1s Live</span>
+                <span>BOS/CHoCH • FVG • Fib 0.382-0.618 • Liquidity • Patterns</span>
                 <span>Tap/Hover candle</span>
               </div>
             </div>
 
             <details class="debate">
-              <summary>20-ML Peer Debate & Strategy Reasoning (${s.rf_votes||0}/10 RF • ${s.et_votes||0}/10 ET)</summary>
+              <summary>20-ML + SMC Peer Debate (${s.rf_votes||0}/10 RF • ${s.et_votes||0}/10 ET)</summary>
               <div class="debate-content">
                 <div><b>Reasoning:</b> ${s.reasoning || ''}</div>
+                <div><b>SMC Judge:</b> ${deb.smc_judge || ''}</div>
                 <div><b>RF Trees:</b> ${deb.rf_consensus || ''}</div>
                 <div><b>Extra Trees:</b> ${deb.et_consensus || ''}</div>
                 <div><b>Meta-Brain:</b> ${deb.meta_brain || ''}</div>
