@@ -43,7 +43,7 @@ MAX_MEMORY_RULES_STORED = 900
 MAX_MISTAKES_STORED = 250
 
 HTTP_HEADERS = {
-    "User-Agent": "Mozilla/5.0 (compatible; CryptoFuturesAI/3.8)",
+    "User-Agent": "Mozilla/5.0 (compatible; CryptoFuturesAI/4.0)",
     "Accept": "application/json",
 }
 
@@ -207,6 +207,10 @@ def normalize_symbol(raw: str) -> str:
     return s
 
 
+def is_valid_ascii_symbol(sym: str) -> bool:
+    return bool(sym) and sym.isascii() and len(sym) > 4 and sym[:-4].isalnum()
+
+
 def add_learning_log(source: str, title: str, rule: str) -> None:
     with STATE_LOCK:
         STATE["learning_log"].insert(0, {
@@ -233,12 +237,12 @@ def recompute_calibration() -> None:
             rs["active_min_trees"] = 11
             rs["accuracy_status"] = "CALIBRATING"
         elif win_rate < 55.0:
-            rs["active_min_ml_score"] = 68.0
-            rs["active_min_trees"] = 13
-            rs["accuracy_status"] = "STRICT AUTO-FIX"
-        elif win_rate < 62.0:
             rs["active_min_ml_score"] = 63.0
             rs["active_min_trees"] = 12
+            rs["accuracy_status"] = "STRICT AUTO-FIX"
+        elif win_rate < 62.0:
+            rs["active_min_ml_score"] = 60.0
+            rs["active_min_trees"] = 11
             rs["accuracy_status"] = "AUTO-TUNING"
         elif total < 8:
             rs["active_min_ml_score"] = 58.0
@@ -451,7 +455,7 @@ def _migrate_or_validate_signal(s: Any, usd_inr: float) -> Optional[Dict[str, An
         return None
 
     sym = normalize_symbol(str(s["symbol"]))
-    if len(sym) <= 4:
+    if not is_valid_ascii_symbol(sym):
         return None
 
     entry_px = safe_float(s.get("entry_price") or s.get("entry") or s.get("buy_price") or s.get("open_price"))
@@ -476,13 +480,17 @@ def _migrate_or_validate_signal(s: Any, usd_inr: float) -> Optional[Dict[str, An
 
     if s.get("audited") and s.get("outcome_status") == "WIN" and safe_float(s.get("live_pnl_pct"), 0.0) <= 0.0:
         return None
-    if sl_pct < 0.8:
+    if sl_pct < 0.8 and not s.get("tp1_hit", False):
         return None
 
     hold_hrs = safe_float(s.get("hold_hours"), 8.0)
     expires_at = safe_float(s.get("lock_expires_ts"), locked_at + LOCK_DURATION_SECONDS)
     direction = str(s.get("direction") or ("LONG" if target_px > entry_px else "SHORT")).upper()
     live_px = safe_float(s.get("live_price"), entry_px)
+
+    tp1_pct = safe_float(s.get("tp1_pct"), 6.0)
+    default_tp1 = entry_px * (1.0 + tp1_pct / 100.0) if direction == "LONG" else entry_px * (1.0 - tp1_pct / 100.0)
+    tp1_px = safe_float(s.get("tp1_price"), default_tp1)
 
     ex = str(s.get("exchange") or "OKX").upper()
     if ex in ("UNDEFINED", "NULL", "NONE", ""):
@@ -505,6 +513,10 @@ def _migrate_or_validate_signal(s: Any, usd_inr: float) -> Optional[Dict[str, An
     s["et_votes"] = int(safe_float(s.get("et_votes"), 6))
     s["change_24h"] = round(safe_float(s.get("change_24h") or s.get("change_24h_pct") or s.get("chg_24h"), 0.0), 2)
     s["entry_price"] = round_price(entry_px)
+    s["tp1_price"] = round_price(tp1_px)
+    s["tp1_price_inr"] = safe_float(s.get("tp1_price_inr"), round(tp1_px * usd_inr, 2))
+    s["tp1_pct"] = round(tp1_pct, 2)
+    s.setdefault("tp1_hit", False)
     s["target_price"] = round_price(target_px)
     s["stop_loss"] = round_price(sl_px)
     s["live_price"] = round_price(live_px)
@@ -521,7 +533,7 @@ def _migrate_or_validate_signal(s: Any, usd_inr: float) -> Optional[Dict[str, An
     s["locked_at_ts"] = locked_at
     s["lock_expires_ts"] = expires_at
     s.setdefault("scan_mode", "gainers")
-    s.setdefault("setup_type", "REGIME ALIGNED")
+    s.setdefault("setup_type", "EARLY 20% BREAKOUT")
     s.setdefault("outcome_status", "ACTIVE")
     s.setdefault("audited", False)
     s.setdefault("entry_filled", True)
@@ -712,6 +724,9 @@ def fetch_okx_swap_tickers(min_vol_usdt: float = 250_000.0) -> List[Dict[str, An
             inst = row.get("instId", "")
             if not inst.endswith("-USDT-SWAP"):
                 continue
+            sym = normalize_symbol(inst)
+            if not is_valid_ascii_symbol(sym):
+                continue
             last = safe_float(row.get("last"))
             open24 = safe_float(row.get("open24h"))
             vol_ccy = safe_float(row.get("volCcy24h"))
@@ -722,7 +737,7 @@ def fetch_okx_swap_tickers(min_vol_usdt: float = 250_000.0) -> List[Dict[str, An
                 continue
             chg_pct = ((last - open24) / open24) * 100.0
             out.append({
-                "symbol": normalize_symbol(inst),
+                "symbol": sym,
                 "raw_symbol": inst,
                 "exchange": "OKX",
                 "last": last,
@@ -750,13 +765,16 @@ def fetch_gate_futures_tickers(min_vol_usdt: float = 250_000.0) -> List[Dict[str
             contract = row.get("contract", "")
             if not contract.endswith("_USDT"):
                 continue
+            sym = normalize_symbol(contract)
+            if not is_valid_ascii_symbol(sym):
+                continue
             last = safe_float(row.get("last"))
             chg_pct = safe_float(row.get("change_percentage"))
             vol_usdt = safe_float(row.get("volume_24h_quote")) or safe_float(row.get("volume_24h_settle"))
             if last <= 0 or vol_usdt < min_vol_usdt:
                 continue
             out.append({
-                "symbol": normalize_symbol(contract),
+                "symbol": sym,
                 "raw_symbol": contract,
                 "exchange": "GATE",
                 "last": last,
@@ -781,8 +799,11 @@ def fetch_binance_futures_tickers(min_vol_usdt: float = 250_000.0) -> List[Dict[
         if not isinstance(data, list):
             return out
         for row in data:
-            sym = row.get("symbol", "")
-            if not sym.endswith("USDT"):
+            raw_s = row.get("symbol", "")
+            if not raw_s.endswith("USDT"):
+                continue
+            sym = normalize_symbol(raw_s)
+            if not is_valid_ascii_symbol(sym):
                 continue
             last = safe_float(row.get("lastPrice"))
             chg_pct = safe_float(row.get("priceChangePercent"))
@@ -790,8 +811,8 @@ def fetch_binance_futures_tickers(min_vol_usdt: float = 250_000.0) -> List[Dict[
             if last <= 0 or vol_usdt < min_vol_usdt:
                 continue
             out.append({
-                "symbol": normalize_symbol(sym),
-                "raw_symbol": sym,
+                "symbol": sym,
+                "raw_symbol": raw_s,
                 "exchange": "BINANCE",
                 "last": last,
                 "change_24h": chg_pct,
@@ -805,7 +826,7 @@ def fetch_binance_futures_tickers(min_vol_usdt: float = 250_000.0) -> List[Dict[
 
 
 def fetch_top_futures_universe(scan_mode: str = "gainers", market_regime: str = "NEUTRAL") -> List[Dict[str, Any]]:
-    min_vol = 1_000_000.0 if scan_mode == "sniper" else 500_000.0
+    min_vol = 1_000_000.0 if scan_mode == "sniper" else 600_000.0
     okx_list = fetch_okx_swap_tickers(min_vol_usdt=min_vol)
     gate_list = fetch_gate_futures_tickers(min_vol_usdt=min_vol)
     bin_list = fetch_binance_futures_tickers(min_vol_usdt=min_vol)
@@ -813,7 +834,7 @@ def fetch_top_futures_universe(scan_mode: str = "gainers", market_regime: str = 
     merged: Dict[str, Dict[str, Any]] = {}
     for item in okx_list + gate_list + bin_list:
         sym = item["symbol"]
-        if len(sym) <= 4:
+        if not is_valid_ascii_symbol(sym):
             continue
         if sym not in merged or item["vol_usdt"] > merged[sym]["vol_usdt"]:
             merged[sym] = item
@@ -825,32 +846,21 @@ def fetch_top_futures_universe(scan_mode: str = "gainers", market_regime: str = 
 
     all_coins = list(merged.values())
 
-    if scan_mode == "sniper":
-        def _sniper_rank(x: Dict[str, Any]) -> float:
-            abs_chg = abs(x["change_24h"])
-            liq_bonus = min(math.log10(max(x["vol_usdt"], 1.0)), 10.0) * 3.0
-            if 2.0 <= abs_chg <= 18.0:
-                return 100.0 + abs_chg + liq_bonus
-            if abs_chg > 18.0:
-                return 40.0 + liq_bonus - (abs_chg - 18.0) * 0.5
-            return abs_chg + liq_bonus
+    # Catch coins BEFORE they hit +20% (early breakouts -8% to +8.5% with high liquidity & volatility)
+    def _early_breakout_rank(x: Dict[str, Any]) -> float:
+        chg = x["change_24h"]
+        liq = min(math.log10(max(x["vol_usdt"], 1.0)), 10.0) * 3.0
+        hi = max(x.get("high_24h", x["last"]), x["last"])
+        lo = min(x.get("low_24h", x["last"]), x["last"])
+        rng_pct = ((hi - lo) / max(lo, 1e-9)) * 100.0
+        # Sweet spot: coins moving 1% to 8.5% (NOT already +25% pumped!)
+        if -8.5 <= chg <= 8.5:
+            regime_bonus = 25.0 if (market_regime == "BEAR" and chg <= 0) or (market_regime != "BEAR" and chg >= 0) else 0.0
+            return 120.0 + regime_bonus + min(rng_pct, 16.0) * 1.2 + liq
+        # Penalize coins that already pumped >12% or dumped >12%
+        return liq - abs(chg) * 2.0
 
-        return sorted(all_coins, key=_sniper_rank, reverse=True)[:MAX_SCAN_CANDIDATES]
-
-    top_gainers = sorted([c for c in all_coins if c["change_24h"] >= 2.5], key=lambda x: x["change_24h"], reverse=True)[:65]
-    top_losers = sorted([c for c in all_coins if c["change_24h"] <= -2.5], key=lambda x: x["change_24h"])[:65]
-    active_rest = sorted(all_coins, key=lambda x: abs(x["change_24h"]), reverse=True)[:70]
-
-    # In BEAR regime, scan Losers & exhausted Gainers (for SHORT) first!
-    primary = (top_losers + top_gainers) if market_regime == "BEAR" else (top_gainers + top_losers)
-    ordered: List[Dict[str, Any]] = []
-    seen = set()
-    for c in primary + active_rest:
-        if c["symbol"] not in seen:
-            seen.add(c["symbol"])
-            ordered.append(c)
-
-    return ordered[:MAX_SCAN_CANDIDATES]
+    return sorted(all_coins, key=_early_breakout_rank, reverse=True)[:MAX_SCAN_CANDIDATES]
 
 
 def _aggregate_candles(candles: List[Dict[str, float]], factor: int) -> List[Dict[str, float]]:
@@ -1122,7 +1132,7 @@ def fetch_news_rss() -> Tuple[List[Dict[str, Any]], float]:
 
     for source_name, rss_url in RSS_SOURCES:
         try:
-            r = HTTP_SESSION.get(rss_url, headers={"User-Agent": "CryptoAI-Bot/3.8"}, timeout=7)
+            r = HTTP_SESSION.get(rss_url, headers={"User-Agent": "CryptoAI-Bot/4.0"}, timeout=7)
             if r.status_code != 200:
                 continue
             root = ET.fromstring(r.content)
@@ -1401,14 +1411,14 @@ def _triple_barrier_label(
 
         if direction == "LONG":
             if l <= entry * (1.0 - sl_pct):
-                return 0, clamp(up_max * 100.0, 1.5, 8.0), clamp(best_hr + 1.5, 6.0, 12.0)
+                return 0, clamp(up_max * 100.0, 2.0, 22.0), clamp(best_hr + 1.5, 6.0, 12.0)
             if h >= entry * (1.0 + tp_pct):
-                return 1, clamp(up_max * 100.0, 3.0, 8.0), clamp(float(k) + 1.0, 6.0, 12.0)
+                return 1, clamp(up_max * 100.0, 5.0, 22.0), clamp(float(k) + 1.0, 6.0, 12.0)
         else:
             if h >= entry * (1.0 + sl_pct):
-                return 0, clamp(dn_max * 100.0, 1.5, 8.0), clamp(best_hr + 1.5, 6.0, 12.0)
+                return 0, clamp(dn_max * 100.0, 2.0, 22.0), clamp(best_hr + 1.5, 6.0, 12.0)
             if l <= entry * (1.0 - tp_pct):
-                return 1, clamp(dn_max * 100.0, 3.0, 8.0), clamp(float(k) + 1.0, 6.0, 12.0)
+                return 1, clamp(dn_max * 100.0, 5.0, 22.0), clamp(float(k) + 1.0, 6.0, 12.0)
 
     end_ret = (closes[idx + horizon] - entry) / entry
     if direction == "LONG":
@@ -1417,7 +1427,7 @@ def _triple_barrier_label(
     else:
         lbl = 1 if end_ret <= -tp_pct * 0.50 else 0
         move = dn_max * 100.0
-    return lbl, clamp(move, 2.0, 8.0), clamp(best_hr + 1.5, 6.0, 12.0)
+    return lbl, clamp(move, 3.0, 22.0), clamp(best_hr + 1.5, 6.0, 12.0)
 
 
 def _build_feature_matrix(
@@ -1441,8 +1451,8 @@ def _build_feature_matrix(
     vol_sma = calc_ema(vols, 20)
 
     med_atr_pct = float(np.median(atr14[35:] / np.maximum(closes[35:], 1e-9)))
-    tb_tp = clamp(med_atr_pct * 3.0, 0.032, 0.065)
-    tb_sl = clamp(med_atr_pct * 1.8, 0.018, 0.030)
+    tb_tp = clamp(med_atr_pct * 3.5, 0.045, 0.080)
+    tb_sl = clamp(med_atr_pct * 2.0, 0.022, 0.036)
 
     horizon = 14
     feats = []
@@ -1497,7 +1507,7 @@ def match_memory_strategies(
         rules = list(STATE["memory_rules"])
 
     if not rules:
-        return 0.02, ["Core EMA-9 Regime-Aligned + Triple-Barrier Order-Block Rule"]
+        return 0.02, ["Early-Breakout EMA-9 + Volume Surge + TP1/TP2 Trailing Rule"]
 
     matched = []
     tags_active = set()
@@ -1536,22 +1546,19 @@ def run_20ml_analysis(
     sym = ticker["symbol"]
     ex = ticker["exchange"]
     raw_sym = ticker["raw_symbol"]
+    chg24 = ticker["change_24h"]
     is_sniper = (scan_mode == "sniper")
 
+    # Block coins whose 20% move ALREADY happened today (avoid buying top / shorting bottom)
+    if chg24 > 8.5 or chg24 < -8.5:
+        return None
+
     c_1h_all = fetch_candles(sym, ex, raw_sym, "1H", limit=200)
-    c_15m_all = fetch_candles(sym, ex, raw_sym, "15m", limit=200 if len(c_1h_all) < 90 else 50)
-    if len(c_15m_all) < 30 or len(c_1h_all) < 16:
+    c_15m_all = fetch_candles(sym, ex, raw_sym, "15m", limit=50)
+    if len(c_1h_all) < 90 or len(c_15m_all) < 18:
         return None
 
-    if len(c_1h_all) >= 90:
-        c_1h = c_1h_all[:-1]
-        c_ml = c_1h
-    elif not is_sniper and len(c_15m_all) >= 95:
-        c_1h = c_1h_all[:-1]
-        c_ml = c_15m_all[:-1]
-    else:
-        return None
-
+    c_1h = c_1h_all[:-1]
     c_15m = c_15m_all[:-1]
     live_15m_bar = c_15m_all[-1]
 
@@ -1582,7 +1589,6 @@ def run_20ml_analysis(
     vol_sma_1h = calc_ema(vols_1h, 20)
 
     live_price = ticker["last"]
-    chg24 = ticker["change_24h"]
     latest_close = float(closes_1h[-1])
     latest_rsi = float(rsi_1h[-1])
     latest_ema9 = float(ema9_1h[-1])
@@ -1590,7 +1596,11 @@ def run_20ml_analysis(
     macd_bull = float(ema12_1h[-1]) > float(ema26_1h[-1])
     dist_ema21 = (live_price - latest_ema21) / latest_ema21
     dist_ema9 = (live_price - latest_ema9) / latest_ema9
-    vol_surge = vols_1h[-1] >= 1.10 * max(vol_sma_1h[-1], 1.0)
+    vol_surge = vols_1h[-1] >= 1.15 * max(vol_sma_1h[-1], 1.0)
+
+    hi24 = float(np.max(highs_1h[-24:]))
+    lo24 = float(np.min(lows_1h[-24:]))
+    pos24 = (live_price - lo24) / max(hi24 - lo24, live_price * 1e-6)
 
     last_15m = c_15m[-1]
     prev_15m = c_15m[-2]
@@ -1606,60 +1616,34 @@ def run_20ml_analysis(
     is_bear_regime = (regime == "BEAR")
 
     candidate_dir: Optional[str] = None
-    is_hot_gainer = chg24 >= 5.0
-    is_hot_loser = chg24 <= -5.0
 
-    if is_sniper:
-        bull_15m = last_15m["c"] > last_15m["o"] and last_15m["c"] >= ema9_15m and last_15m["l"] >= prev_15m["l"] * 0.996 and live_15m_ok_long
-        bear_15m = last_15m["c"] < last_15m["o"] and last_15m["c"] <= ema9_15m and last_15m["h"] <= prev_15m["h"] * 1.004 and live_15m_ok_short
-        if (
-            latest_close > latest_ema21
-            and bull_4h
-            and bull_15m
-            and macd_bull
-            and 36.0 <= latest_rsi <= 68.0
-            and -0.018 <= dist_ema21 <= 0.045
-            and btc_2h > -0.8
-        ):
-            candidate_dir = "LONG"
-        elif (
-            latest_close < latest_ema21
-            and bear_4h
-            and bear_15m
-            and not macd_bull
-            and 30.0 <= latest_rsi <= 64.0
-            and -0.045 <= dist_ema21 <= 0.018
-            and btc_2h < 0.8
-        ):
-            candidate_dir = "SHORT"
-    else:
-        bull_15m = (
-            last_15m["c"] > last_15m["o"]
-            and last_15m["c"] >= ema9_15m * 0.997
-            and abs(live_price - ema9_15m) / live_price <= 0.020
-            and live_15m_ok_long
-        )
-        bear_15m = (
-            last_15m["c"] < last_15m["o"]
-            and last_15m["c"] <= ema9_15m * 1.003
-            and abs(live_price - ema9_15m) / live_price <= 0.020
-            and live_15m_ok_short
-        )
+    bull_15m = last_15m["c"] > last_15m["o"] and last_15m["c"] >= ema9_15m * 0.997 and last_15m["l"] >= prev_15m["l"] * 0.994 and live_15m_ok_long
+    bear_15m = last_15m["c"] < last_15m["o"] and last_15m["c"] <= ema9_15m * 1.003 and last_15m["h"] <= prev_15m["h"] * 1.006 and live_15m_ok_short
 
-        # In BEAR/Extreme Fear regime, prioritize SHORT breakdowns/exhaustion and strictly gate LONGs
-        if (
-            (is_hot_loser and bear_15m and live_price < latest_ema21 and latest_rsi >= 20.0)
-            or (latest_rsi >= 70.0 and bear_15m)
-            or (latest_close < latest_ema21 * 1.003 and bear_15m and 28.0 <= latest_rsi <= 64.0 and -0.08 <= dist_ema21 <= 0.02)
-        ) and btc_2h < 0.8:
-            candidate_dir = "SHORT"
-        elif (
-            not is_bear_regime or (bull_4h and macd_bull)
-        ) and (
-            (is_hot_gainer and bull_15m and live_price > latest_ema21 and latest_rsi <= 76.0)
-            or (latest_close > latest_ema21 * 0.996 and bull_15m and 35.0 <= latest_rsi <= 68.0 and -0.022 <= dist_ema21 <= 0.07)
-        ) and btc_2h > -0.6:
-            candidate_dir = "LONG"
+    # Early Breakout / Breakdown (catch coins at the START of move, never after already hitting target)
+    if (
+        (not is_sniper or bear_4h)
+        and not macd_bull
+        and latest_close < latest_ema21 * 1.005
+        and bear_15m
+        and 28.0 <= latest_rsi <= 58.0
+        and 0.15 <= pos24 <= 0.78
+        and -0.055 <= dist_ema21 <= 0.025
+        and btc_2h < 0.8
+    ):
+        candidate_dir = "SHORT"
+    elif (
+        (not is_bear_regime or (bull_4h and macd_bull))
+        and (not is_sniper or bull_4h)
+        and macd_bull
+        and latest_close > latest_ema21 * 0.995
+        and bull_15m
+        and 42.0 <= latest_rsi <= 68.0
+        and 0.22 <= pos24 <= 0.82
+        and -0.025 <= dist_ema21 <= 0.055
+        and btc_2h > -0.8
+    ):
+        candidate_dir = "LONG"
 
     if not candidate_dir:
         return None
@@ -1671,15 +1655,15 @@ def run_20ml_analysis(
         recent_outcomes = list(STATE["recent_outcomes"][-6:])
 
     if is_sniper:
-        req_score = max(req_score, 65.0)
-        req_trees = max(req_trees, 13)
+        req_score = max(req_score, 62.0)
+        req_trees = max(req_trees, 12)
 
     if is_bear_regime and candidate_dir == "LONG":
-        req_score = max(req_score, 72.0)
+        req_score = max(req_score, 66.0)
 
     dir_outcomes = [o for o in recent_outcomes if o.get("direction") == candidate_dir and (now - o.get("ts", 0)) < 6 * 3600]
     if len(dir_outcomes) >= 2 and all(o.get("outcome") == "LOSS" for o in dir_outcomes[-2:]):
-        req_score = min(76.0, req_score + 4.0)
+        req_score = min(66.0, req_score + 3.0)
 
     bmp_1h = detect_bmp_zones(c_1h)
     if candidate_dir == "LONG":
@@ -1691,17 +1675,11 @@ def run_20ml_analysis(
     dist_15m_ema9 = abs(live_price - ema9_15m) / live_price
     dist_pb = abs(live_price - pullback_ref) / live_price
 
-    if is_sniper:
-        if dist_15m_ema9 > 0.015 and dist_pb > 0.015:
-            return None
-        setup_type = "SNIPER PULLBACK"
-    else:
-        if is_hot_gainer or is_hot_loser or vol_surge or dist_15m_ema9 <= 0.020:
-            setup_type = f"LIVE {regime} {'SHORT' if candidate_dir=='SHORT' else 'LONG'}"
-        elif dist_pb <= 0.020:
-            setup_type = "PULLBACK OB/EMA9"
-        else:
-            return None
+    max_dist = 0.018 if is_sniper else 0.032
+    if dist_15m_ema9 > max_dist and dist_pb > max_dist and not vol_surge:
+        return None
+
+    setup_type = "SNIPER EARLY SETUP" if is_sniper else f"EARLY 20% {candidate_dir}"
 
     macro_bias = 0.0
     if macro["btc_change_24h"] > 0.5:
@@ -1721,7 +1699,7 @@ def run_20ml_analysis(
 
     mem_align, matched_rules = match_memory_strategies(candidate_dir, latest_rsi, dist_ema9, macro)
 
-    X_all, y_win, y_move, y_hours, tb_tp, tb_sl = _build_feature_matrix(c_ml, candidate_dir)
+    X_all, y_win, y_move, y_hours, tb_tp, tb_sl = _build_feature_matrix(c_1h, candidate_dir)
     n_labeled = len(y_win)
     if n_labeled < 34 or len(np.unique(y_win)) < 2:
         return None
@@ -1798,7 +1776,7 @@ def run_20ml_analysis(
     )
     ml_score = round(calibrated_win * 100.0, 1)
 
-    tree_cut = 0.50 if is_sniper else 0.48
+    tree_cut = 0.49 if is_sniper else 0.47
     rf_agree = sum(1 for p in rf_probs_live if p >= tree_cut)
     et_agree = sum(1 for p in et_probs_live if p >= tree_cut)
 
@@ -1808,67 +1786,46 @@ def run_20ml_analysis(
     X_full_s = scaler.transform(X_train_full)
     win_mask = y_win == 1
     if int(np.sum(win_mask)) >= 8:
-        X_reg, y_mv_reg, y_hr_reg = X_full_s[win_mask], y_move[win_mask], y_hours[win_mask]
+        X_reg, y_hr_reg = X_full_s[win_mask], y_hours[win_mask]
     else:
-        X_reg, y_mv_reg, y_hr_reg = X_full_s, y_move, y_hours
-
-    price_reg = ExtraTreesRegressor(n_estimators=20, max_depth=5, random_state=301, n_jobs=1)
-    price_reg.fit(X_reg, y_mv_reg)
-    pred_move_pct = float(price_reg.predict(X_live_s)[0])
+        X_reg, y_hr_reg = X_full_s, y_hours
 
     time_reg = RandomForestRegressor(n_estimators=20, max_depth=4, random_state=302, n_jobs=1)
     time_reg.fit(X_reg, y_hr_reg)
-    pred_hold_hours = round(clamp(float(time_reg.predict(X_live_s)[0]), 6.0, 12.0), 1)
+    pred_hold_hours = round(clamp(float(time_reg.predict(X_live_s)[0]), 7.0, 12.0), 1)
 
     atr_val = float(atr_1h[-1])
-    swing_low_12h = float(np.min(lows_1h[-12:])) if len(lows_1h) >= 12 else float(np.min(lows_1h))
-    swing_high_12h = float(np.max(highs_1h[-12:])) if len(highs_1h) >= 12 else float(np.max(highs_1h))
+    swing_low_12h = float(np.min(lows_1h[-12:]))
+    swing_high_12h = float(np.max(highs_1h[-12:]))
 
-    if is_sniper:
-        if dist_15m_ema9 <= 0.004 or dist_pb <= 0.004:
-            entry_price = live_price
-            entry_filled = True
-            filled_ts = now
-            setup_type = "SNIPER READY NOW"
-        else:
-            ref = ema9_15m if dist_15m_ema9 < dist_pb else pullback_ref
-            if candidate_dir == "LONG":
-                entry_price = clamp(ref, live_price * 0.990, live_price * 0.997)
-            else:
-                entry_price = clamp(ref, live_price * 1.003, live_price * 1.010)
-            entry_filled = False
-            filled_ts = None
-            setup_type = "SNIPER PULLBACK"
-    else:
-        entry_price = live_price
-        entry_filled = True
-        filled_ts = now
+    entry_price = live_price
+    entry_filled = True
+    filled_ts = now
 
-    # 100% aligned SL and Target matching the exact Triple-Barrier horizons the 20-ML models trained on!
-    sl_lo = max(0.018, tb_sl * 0.95)
-    sl_hi = min(0.032, tb_sl * 1.15)
+    sl_lo = max(0.022, tb_sl * 0.95)
+    sl_hi = min(0.036, tb_sl * 1.15)
     if sl_hi <= sl_lo:
-        sl_hi = sl_lo + 0.004
+        sl_hi = sl_lo + 0.005
+
+    tp1_pct = round(clamp(tb_tp * 100.0, 5.0, 7.5), 2)
+    tgt_pct = 20.0  # Full 1x 20% target as requested
 
     if candidate_dir == "LONG":
-        struct_sl = min(swing_low_12h * 0.998, entry_price - 1.6 * atr_val)
+        struct_sl = min(swing_low_12h * 0.998, entry_price - 1.8 * atr_val)
         sl_dist = clamp((entry_price - struct_sl) / entry_price, sl_lo, sl_hi)
         stop_loss = entry_price * (1.0 - sl_dist)
-
-        min_tgt = sl_dist * 100.0 * (2.1 if is_sniper else 1.8)
-        tgt_pct = clamp(0.6 * (tb_tp * 100.0) + 0.4 * pred_move_pct, min_tgt, 7.2)
+        tp1_price = entry_price * (1.0 + tp1_pct / 100.0)
         target_price = entry_price * (1.0 + tgt_pct / 100.0)
     else:
-        struct_sl = max(swing_high_12h * 1.002, entry_price + 1.6 * atr_val)
+        struct_sl = max(swing_high_12h * 1.002, entry_price + 1.8 * atr_val)
         sl_dist = clamp((struct_sl - entry_price) / entry_price, sl_lo, sl_hi)
         stop_loss = entry_price * (1.0 + sl_dist)
-
-        min_tgt = sl_dist * 100.0 * (2.1 if is_sniper else 1.8)
-        tgt_pct = clamp(0.6 * (tb_tp * 100.0) + 0.4 * pred_move_pct, min_tgt, 7.2)
+        tp1_price = entry_price * (1.0 - tp1_pct / 100.0)
         target_price = entry_price * (1.0 - tgt_pct / 100.0)
 
     entry_price = round_price(entry_price)
     stop_loss = round_price(stop_loss)
+    tp1_price = round_price(tp1_price)
     target_price = round_price(target_price)
     sl_pct = round(sl_dist * 100.0, 2)
     target_pct = round(tgt_pct, 2)
@@ -1881,16 +1838,15 @@ def run_20ml_analysis(
         "rf_consensus": f"{rf_agree}/10 Random Forest trees passed Triple-Barrier {candidate_dir}",
         "et_consensus": f"{et_agree}/10 Extra Trees models confirmed {candidate_dir}",
         "meta_brain": f"LogisticRegression Meta-Brain calibrated {ml_score}% (Min required: {req_score}%, Trees: {req_trees}/20)",
-        "risk_judge": f"1H ATR (${round_price(atr_val)}) & Regime={regime} support {sl_pct}% SL vs +{target_pct}% target ({rr_ratio}:1 R:R)",
+        "risk_judge": f"Early Entry (24h {chg24:+.2f}%) | SL {sl_pct}% | TP1 +{tp1_pct}% (Moves SL to Entry) | TP2 +{target_pct}% ({rr_ratio}:1 R:R)",
         "macro_news_judge": f"Regime {regime} | BTC 2H {btc_2h:+.2f}% | USDT.D {macro['usdt_d']}% | F&G {macro['fear_greed_value']} | News: {macro['news_sentiment_label']}",
         "memory_matched": matched_rules,
     }
 
     reasoning_text = (
-        f"[{setup_type}] 20-ML Debate ({rf_agree+et_agree}/20 passed {candidate_dir} | Regime: {regime}): "
-        f"24h {chg24:+.2f}%, RSI(1H)={round(latest_rsi,1)}, live 15m confirmed. "
-        f"Entry ${entry_price}, SL {sl_pct}% (${stop_loss}), Target +{target_pct}% (${target_price}) over ~{pred_hold_hours}h ({rr_ratio}:1 R:R). "
-        f"Rule: \"{matched_rules[0][:95]}\""
+        f"[{setup_type}] 20-ML Debate ({rf_agree+et_agree}/20 {candidate_dir} | Regime: {regime}): "
+        f"Early move (24h {chg24:+.2f}%, not yet extended), RSI={round(latest_rsi,1)}. "
+        f"Entry ${entry_price}, SL {sl_pct}% (${stop_loss}), TP1 +{tp1_pct}% (${tp1_price} -> SL moves to BE), TP2 +20% (${target_price})."
     )
 
     return {
@@ -1912,6 +1868,10 @@ def run_20ml_analysis(
         "entry_price_inr": round(entry_price * usd_inr, 2),
         "stop_loss": stop_loss,
         "stop_loss_inr": round(stop_loss * usd_inr, 2),
+        "tp1_price": tp1_price,
+        "tp1_price_inr": round(tp1_price * usd_inr, 2),
+        "tp1_pct": tp1_pct,
+        "tp1_hit": False,
         "target_price": target_price,
         "target_price_inr": round(target_price * usd_inr, 2),
         "sl_pct": sl_pct,
@@ -2000,7 +1960,7 @@ def update_live_prices_only() -> None:
             pass
 
     newly_audited = 0
-    newly_filled = False
+    newly_changed = False
 
     with STATE_LOCK:
         usd_inr = STATE["macro"]["usd_inr"]
@@ -2018,6 +1978,7 @@ def update_live_prices_only() -> None:
 
             lp = safe_float(sig.get("live_price"))
             ent = safe_float(sig.get("entry_price"))
+            tp1 = safe_float(sig.get("tp1_price"))
             tgt = safe_float(sig.get("target_price"))
             sl = safe_float(sig.get("stop_loss"))
             d = sig.get("direction", "LONG")
@@ -2037,15 +1998,31 @@ def update_live_prices_only() -> None:
                                 sig["entry_filled"] = True
                                 sig["filled_at_ts"] = bar["t"]
                         if filled_hist:
+                            if tp1 > 0 and not sig.get("tp1_hit", False):
+                                if (d == "LONG" and bar["h"] >= tp1) or (d == "SHORT" and bar["l"] <= tp1):
+                                    sig["tp1_hit"] = True
+                                    sig["stop_loss"] = sig["entry_price"]
+                                    sig["stop_loss_inr"] = sig["entry_price_inr"]
+                                    sig["sl_pct"] = 0.0
+                                    sl = ent
                             if (d == "LONG" and bar["l"] <= sl) or (d == "SHORT" and bar["h"] >= sl):
-                                sig["outcome_status"] = "LOSS"
-                                sig["audited"] = True
-                                sig["exit_price"] = sl
-                                sig["live_pnl_pct"] = round(-abs((sl - ent) / ent) * 100.0, 2)
-                                STATE["robot_stats"]["audit_losses"] += 1
-                                STATE["recent_outcomes"].append({"direction": d, "outcome": "LOSS", "ts": now})
+                                if sig.get("tp1_hit", False):
+                                    realized = round(safe_float(sig.get("tp1_pct"), 6.0) * 0.5, 2)
+                                    sig["outcome_status"] = "WIN"
+                                    sig["audited"] = True
+                                    sig["exit_price"] = ent
+                                    sig["live_pnl_pct"] = realized
+                                    STATE["robot_stats"]["audit_wins"] += 1
+                                    STATE["recent_outcomes"].append({"direction": d, "outcome": "WIN", "ts": now})
+                                else:
+                                    sig["outcome_status"] = "LOSS"
+                                    sig["audited"] = True
+                                    sig["exit_price"] = sl
+                                    sig["live_pnl_pct"] = round(-abs((sl - ent) / ent) * 100.0, 2)
+                                    STATE["robot_stats"]["audit_losses"] += 1
+                                    STATE["recent_outcomes"].append({"direction": d, "outcome": "LOSS", "ts": now})
+                                    _record_mistake_and_rule(sig, sl, sig["live_pnl_pct"])
                                 STATE["recent_outcomes"] = STATE["recent_outcomes"][-20:]
-                                _record_mistake_and_rule(sig, sl, sig["live_pnl_pct"])
                                 newly_audited += 1
                                 break
                             if (d == "LONG" and bar["h"] >= tgt) or (d == "SHORT" and bar["l"] <= tgt):
@@ -2057,7 +2034,7 @@ def update_live_prices_only() -> None:
                                 STATE["recent_outcomes"].append({"direction": d, "outcome": "WIN", "ts": now})
                                 STATE["recent_outcomes"] = STATE["recent_outcomes"][-20:]
                                 newly_audited += 1
-                                add_learning_log("Self-Audit", f"WIN: {sig['symbol']}", f"{d} hit Target ${tgt} (+{sig.get('target_pct')}%)")
+                                add_learning_log("Self-Audit", f"WIN +20%: {sig['symbol']}", f"{d} hit TP2 ${tgt}")
                                 break
 
                 if not sig.get("audited", False):
@@ -2066,13 +2043,24 @@ def update_live_prices_only() -> None:
                         if filled_now:
                             sig["entry_filled"] = True
                             sig["filled_at_ts"] = now
-                            newly_filled = True
+                            newly_changed = True
 
                     if sig.get("entry_filled", True):
                         if d == "SHORT":
                             sig["live_pnl_pct"] = round(((ent - lp) / ent) * 100.0, 2)
                         else:
                             sig["live_pnl_pct"] = round(((lp - ent) / ent) * 100.0, 2)
+
+                        if tp1 > 0 and not sig.get("tp1_hit", False):
+                            hit_tp1 = (lp >= tp1) if d == "LONG" else (lp <= tp1)
+                            if hit_tp1:
+                                sig["tp1_hit"] = True
+                                sig["stop_loss"] = sig["entry_price"]
+                                sig["stop_loss_inr"] = sig["entry_price_inr"]
+                                sig["sl_pct"] = 0.0
+                                sl = ent
+                                newly_changed = True
+                                add_learning_log("TP1 Lock", f"TP1 Hit: {sig['symbol']}", f"{d} locked +{sig.get('tp1_pct')}% — SL moved to Breakeven, trailing +20%")
 
                         hit_win = (lp >= tgt) if d == "LONG" else (lp <= tgt)
                         hit_loss = (lp <= sl) if d == "LONG" else (lp >= sl)
@@ -2086,22 +2074,31 @@ def update_live_prices_only() -> None:
                             STATE["recent_outcomes"].append({"direction": d, "outcome": "WIN", "ts": now})
                             STATE["recent_outcomes"] = STATE["recent_outcomes"][-20:]
                             newly_audited += 1
-                            add_learning_log("Self-Audit", f"WIN: {sig['symbol']}", f"{d} hit Target ${tgt} (+{sig.get('target_pct')}%)")
+                            add_learning_log("Self-Audit", f"WIN +20%: {sig['symbol']}", f"{d} hit Target ${tgt} (+{sig.get('target_pct')}%)")
                         elif hit_loss:
-                            sig["outcome_status"] = "LOSS"
-                            sig["audited"] = True
-                            sig["exit_price"] = sl
-                            sig["live_pnl_pct"] = round(-abs((sl - ent) / ent) * 100.0, 2)
-                            STATE["robot_stats"]["audit_losses"] += 1
-                            STATE["recent_outcomes"].append({"direction": d, "outcome": "LOSS", "ts": now})
+                            if sig.get("tp1_hit", False):
+                                realized = round(safe_float(sig.get("tp1_pct"), 6.0) * 0.5, 2)
+                                sig["outcome_status"] = "WIN"
+                                sig["audited"] = True
+                                sig["exit_price"] = ent
+                                sig["live_pnl_pct"] = realized
+                                STATE["robot_stats"]["audit_wins"] += 1
+                                STATE["recent_outcomes"].append({"direction": d, "outcome": "WIN", "ts": now})
+                            else:
+                                sig["outcome_status"] = "LOSS"
+                                sig["audited"] = True
+                                sig["exit_price"] = sl
+                                sig["live_pnl_pct"] = round(-abs((sl - ent) / ent) * 100.0, 2)
+                                STATE["robot_stats"]["audit_losses"] += 1
+                                STATE["recent_outcomes"].append({"direction": d, "outcome": "LOSS", "ts": now})
+                                _record_mistake_and_rule(sig, sl, sig["live_pnl_pct"])
                             STATE["recent_outcomes"] = STATE["recent_outcomes"][-20:]
-                            _record_mistake_and_rule(sig, sl, sig["live_pnl_pct"])
                             newly_audited += 1
                         elif expired:
                             pnl = safe_float(sig.get("live_pnl_pct"), 0.0)
                             sig["audited"] = True
                             sig["exit_price"] = lp
-                            if pnl >= 1.5:
+                            if pnl >= 1.5 or sig.get("tp1_hit", False):
                                 sig["outcome_status"] = "WIN"
                                 STATE["robot_stats"]["audit_wins"] += 1
                                 STATE["recent_outcomes"].append({"direction": d, "outcome": "WIN", "ts": now})
@@ -2131,7 +2128,7 @@ def update_live_prices_only() -> None:
     if newly_audited > 0:
         recompute_calibration()
         threading.Thread(target=save_audit_and_mistakes_to_github, daemon=True).start()
-    elif newly_filled:
+    elif newly_changed:
         threading.Thread(target=save_signals_to_github, daemon=True).start()
 
 
@@ -2160,7 +2157,6 @@ def run_full_market_scan(fresh: bool = False, mode: str = "") -> int:
 
         with STATE_LOCK:
             if fresh:
-                # Fresh scan clears old cards (after auditing above) so current regime signals load cleanly
                 still_open = []
                 closed_recent = []
             else:
@@ -2220,7 +2216,7 @@ def fetch_youtube_candidates() -> List[Dict[str, str]]:
     for ch_name, ch_id in YOUTUBE_CHANNELS:
         url = f"https://www.youtube.com/feeds/videos.xml?channel_id={ch_id}"
         try:
-            r = HTTP_SESSION.get(url, headers={"User-Agent": "CryptoAI-Bot/3.8"}, timeout=7)
+            r = HTTP_SESSION.get(url, headers={"User-Agent": "CryptoAI-Bot/4.0"}, timeout=7)
             if r.status_code != 200:
                 continue
             root = ET.fromstring(r.content)
