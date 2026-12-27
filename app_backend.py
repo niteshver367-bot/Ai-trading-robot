@@ -43,7 +43,7 @@ MAX_MEMORY_RULES_STORED = 900
 MAX_MISTAKES_STORED = 250
 
 HTTP_HEADERS = {
-    "User-Agent": "Mozilla/5.0 (compatible; CryptoFuturesAI/3.6)",
+    "User-Agent": "Mozilla/5.0 (compatible; CryptoFuturesAI/3.7)",
     "Accept": "application/json",
 }
 
@@ -1128,7 +1128,7 @@ def fetch_news_rss() -> Tuple[List[Dict[str, Any]], float]:
 
     for source_name, rss_url in RSS_SOURCES:
         try:
-            r = HTTP_SESSION.get(rss_url, headers={"User-Agent": "CryptoAI-Bot/3.6"}, timeout=7)
+            r = HTTP_SESSION.get(rss_url, headers={"User-Agent": "CryptoAI-Bot/3.7"}, timeout=7)
             if r.status_code != 200:
                 continue
             root = ET.fromstring(r.content)
@@ -1551,6 +1551,7 @@ def run_20ml_analysis(
         return None
 
     c_15m = c_15m_all[:-1]
+    live_15m_bar = c_15m_all[-1]
 
     bull_4h = True
     bear_4h = True
@@ -1591,21 +1592,26 @@ def run_20ml_analysis(
     c15_closes = np.array([c["c"] for c in c_15m], dtype=np.float64)
     ema9_15m = float(calc_ema(c15_closes, 9)[-1])
 
+    # Guard against active dump/pump in the LIVE forming 15m candle
+    live_15m_open = safe_float(live_15m_bar.get("o"), live_price)
+    live_15m_ok_long = live_price >= live_15m_open * 0.996
+    live_15m_ok_short = live_price <= live_15m_open * 1.004
+
     btc_2h = macro.get("btc_change_2h", 0.0)
     candidate_dir: Optional[str] = None
     is_hot_gainer = chg24 >= 5.0
     is_hot_loser = chg24 <= -5.0
 
     if is_sniper:
-        bull_15m = last_15m["c"] > last_15m["o"] and last_15m["c"] >= ema9_15m and last_15m["l"] >= prev_15m["l"] * 0.996
-        bear_15m = last_15m["c"] < last_15m["o"] and last_15m["c"] <= ema9_15m and last_15m["h"] <= prev_15m["h"] * 1.004
+        bull_15m = last_15m["c"] > last_15m["o"] and last_15m["c"] >= ema9_15m and last_15m["l"] >= prev_15m["l"] * 0.996 and live_15m_ok_long
+        bear_15m = last_15m["c"] < last_15m["o"] and last_15m["c"] <= ema9_15m and last_15m["h"] <= prev_15m["h"] * 1.004 and live_15m_ok_short
         if (
             latest_close > latest_ema21
             and bull_4h
             and bull_15m
             and 36.0 <= latest_rsi <= 70.0
             and -0.018 <= dist_ema21 <= 0.048
-            and btc_2h > -1.0
+            and btc_2h > -0.8
         ):
             candidate_dir = "LONG"
         elif (
@@ -1614,22 +1620,33 @@ def run_20ml_analysis(
             and bear_15m
             and 30.0 <= latest_rsi <= 64.0
             and -0.048 <= dist_ema21 <= 0.018
-            and btc_2h < 1.0
+            and btc_2h < 0.8
         ):
             candidate_dir = "SHORT"
     else:
-        bull_15m = last_15m["c"] >= ema9_15m * 0.988 and last_15m["l"] >= prev_15m["l"] * 0.984
-        bear_15m = last_15m["c"] <= ema9_15m * 1.012 and last_15m["h"] <= prev_15m["h"] * 1.016
+        # Gainers Mode with Anti-Dump Green/Red Confirmation
+        bull_15m = (
+            last_15m["c"] > last_15m["o"]
+            and last_15m["c"] >= ema9_15m * 0.997
+            and abs(live_price - ema9_15m) / live_price <= 0.022
+            and live_15m_ok_long
+        )
+        bear_15m = (
+            last_15m["c"] < last_15m["o"]
+            and last_15m["c"] <= ema9_15m * 1.003
+            and abs(live_price - ema9_15m) / live_price <= 0.022
+            and live_15m_ok_short
+        )
         if (
-            (is_hot_gainer and bull_15m and live_price > latest_ema21 and latest_rsi <= 90.0)
-            or (latest_close > latest_ema21 * 0.992 and bull_15m and 34.0 <= latest_rsi <= 74.0 and -0.03 <= dist_ema21 <= 0.12)
-        ) and btc_2h > -2.0:
+            (is_hot_gainer and bull_15m and live_price > latest_ema21 and latest_rsi <= 82.0)
+            or (latest_close > latest_ema21 * 0.995 and bull_15m and 35.0 <= latest_rsi <= 72.0 and -0.025 <= dist_ema21 <= 0.09)
+        ) and btc_2h > -0.8:
             candidate_dir = "LONG"
         elif (
-            (is_hot_loser and bear_15m and live_price < latest_ema21 and latest_rsi >= 12.0)
+            (is_hot_loser and bear_15m and live_price < latest_ema21 and latest_rsi >= 18.0)
             or (latest_rsi >= 72.0 and bear_15m)
-            or (latest_close < latest_ema21 * 1.008 and bear_15m and 26.0 <= latest_rsi <= 66.0 and -0.12 <= dist_ema21 <= 0.03)
-        ) and btc_2h < 2.0:
+            or (latest_close < latest_ema21 * 1.005 and bear_15m and 28.0 <= latest_rsi <= 65.0 and -0.09 <= dist_ema21 <= 0.025)
+        ) and btc_2h < 0.8:
             candidate_dir = "SHORT"
 
     if not candidate_dir:
@@ -1645,7 +1662,6 @@ def run_20ml_analysis(
         req_score = max(req_score, 65.0)
         req_trees = max(req_trees, 13)
 
-    # Apply adaptive recent-mistake calibration penalty in BOTH modes
     dir_outcomes = [o for o in recent_outcomes if o.get("direction") == candidate_dir and (now - o.get("ts", 0)) < 6 * 3600]
     if len(dir_outcomes) >= 2 and all(o.get("outcome") == "LOSS" for o in dir_outcomes[-2:]):
         req_score = min(76.0, req_score + 4.0)
@@ -1665,9 +1681,9 @@ def run_20ml_analysis(
             return None
         setup_type = "SNIPER PULLBACK"
     else:
-        if is_hot_gainer or is_hot_loser or vol_surge or dist_15m_ema9 <= 0.025:
+        if is_hot_gainer or is_hot_loser or vol_surge or dist_15m_ema9 <= 0.022:
             setup_type = "LIVE GAINER/MOVER" if (is_hot_gainer or is_hot_loser) else "LIVE MOMENTUM"
-        elif dist_pb <= 0.025:
+        elif dist_pb <= 0.022:
             setup_type = "PULLBACK OB/EMA9"
         else:
             return None
@@ -1756,7 +1772,7 @@ def run_20ml_analysis(
         meta_prob_win = float(np.mean(all_live_probs))
 
     raw_ensemble_win = float(np.mean(all_live_probs))
-    momentum_bonus = 0.04 if (not is_sniper and ((is_hot_gainer and candidate_dir == "LONG") or (is_hot_loser and candidate_dir == "SHORT"))) else 0.0
+    momentum_bonus = 0.03 if (not is_sniper and ((is_hot_gainer and candidate_dir == "LONG") or (is_hot_loser and candidate_dir == "SHORT"))) else 0.0
     dir_macro_adj = macro_bias * 0.06 if candidate_dir == "LONG" else -macro_bias * 0.06
     calibrated_win = clamp(
         0.58 * meta_prob_win + 0.42 * raw_ensemble_win + dir_macro_adj + mem_align + momentum_bonus,
@@ -1769,7 +1785,6 @@ def run_20ml_analysis(
     rf_agree = sum(1 for p in rf_probs_live if p >= tree_cut)
     et_agree = sum(1 for p in et_probs_live if p >= tree_cut)
 
-    # Strictly enforce calibrated req_score & req_trees in ALL modes
     if ml_score < req_score or (rf_agree + et_agree) < req_trees:
         return None
 
@@ -1825,7 +1840,7 @@ def run_20ml_analysis(
                 filled_ts = None
 
     sl_lo = 0.022 if is_sniper else 0.018
-    sl_hi = 0.035 if is_sniper else 0.032
+    sl_hi = 0.034 if is_sniper else 0.030
 
     if candidate_dir == "LONG":
         struct_sl = min(swing_low_12h * 0.998, entry_price - (1.8 if is_sniper else 1.5) * atr_val)
@@ -1867,7 +1882,7 @@ def run_20ml_analysis(
 
     reasoning_text = (
         f"[{setup_type}] 20-ML Debate ({rf_agree+et_agree}/20 passed {candidate_dir}): "
-        f"24h {chg24:+.2f}%, RSI(1H)={round(latest_rsi,1)}, {'15m+1H+4H aligned' if is_sniper else '15m structure confirmed'}. "
+        f"24h {chg24:+.2f}%, RSI(1H)={round(latest_rsi,1)}, {'15m+1H+4H aligned' if is_sniper else '15m green/red confirmed'}. "
         f"Entry ${entry_price}, SL {sl_pct}% (${stop_loss}), Target +{target_pct}% (${target_price}) over ~{pred_hold_hours}h ({rr_ratio}:1 R:R). "
         f"Rule: \"{matched_rules[0][:95]}\""
     )
@@ -2003,7 +2018,6 @@ def update_live_prices_only() -> None:
             expired = sig.get("lock_expires_ts", 0) <= now
 
             if not sig.get("audited", False) and lp > 0 and ent > 0 and tgt > 0 and sl > 0:
-                # If expired while server slept, replay 15m candles during the 12H lock window first
                 if expired and sig["symbol"] in candle_history_map:
                     l_ts = safe_float(sig.get("locked_at_ts"), 0.0)
                     e_ts = safe_float(sig.get("lock_expires_ts"), now)
@@ -2126,7 +2140,6 @@ def run_full_market_scan(fresh: bool = False, mode: str = "") -> int:
 
     added_count = 0
     try:
-        # Always audit current signals BEFORE fresh reset so zero wins/losses are ever lost
         update_live_prices_only()
         recompute_calibration()
 
@@ -2208,7 +2221,7 @@ def fetch_youtube_candidates() -> List[Dict[str, str]]:
     for ch_name, ch_id in YOUTUBE_CHANNELS:
         url = f"https://www.youtube.com/feeds/videos.xml?channel_id={ch_id}"
         try:
-            r = HTTP_SESSION.get(url, headers={"User-Agent": "CryptoAI-Bot/3.6"}, timeout=7)
+            r = HTTP_SESSION.get(url, headers={"User-Agent": "CryptoAI-Bot/3.7"}, timeout=7)
             if r.status_code != 200:
                 continue
             root = ET.fromstring(r.content)
