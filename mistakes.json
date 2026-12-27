@@ -1,1 +1,1 @@
-{"updated_utc":"2026-12-27T14:34:58.890220+00:00","count":0,"mistakes":[]}
+{"updated_utc":"2026-12-27T21:04:56.988055+00:00","count":1,"mistakes":[{"time_ist":"28 Dec, 02:34 AM IST","utc":"2026-12-27T21:04:56.986471+00:00","symbol":"OPNUSDT","direction":"LONG","ml_score":64.9,"entry_price":0.02247,"stop_loss":0.02201,"exit_price":0.02201,"pnl_pct":-2.05,"rsi_at_signal":41.8,"btc_2h_at_signal":-0.0,"lesson":"Avoid LONG on OPNUSDT at RSI 41.8 / BTC2H -0.0% after SL hit."}]}
