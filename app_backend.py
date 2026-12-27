@@ -30,6 +30,7 @@ from sklearn.preprocessing import StandardScaler
 
 GITHUB_REPO = os.getenv("GITHUB_REPO", "niteshver367-bot/Ai-trading-robot").strip()
 GITHUB_BRANCH = os.getenv("GITHUB_BRANCH", "main").strip()
+GITHUB_DATA_BRANCH = os.getenv("GITHUB_DATA_BRANCH", "bot-data").strip()
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN", "").strip()
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 
@@ -42,7 +43,7 @@ MAX_MEMORY_RULES_STORED = 900
 MAX_MISTAKES_STORED = 250
 
 HTTP_HEADERS = {
-    "User-Agent": "Mozilla/5.0 (compatible; CryptoFuturesAI/3.0)",
+    "User-Agent": "Mozilla/5.0 (compatible; CryptoFuturesAI/3.1)",
     "Accept": "application/json",
 }
 
@@ -86,6 +87,9 @@ BEARISH_KW = {
 
 STATE_LOCK = threading.RLock()
 GITHUB_LOCK = threading.Lock()
+BRANCH_LOCK = threading.Lock()
+INIT_DONE = threading.Event()
+_DATA_BRANCH_READY = False
 
 STATE: Dict[str, Any] = {
     "signals": [],
@@ -244,14 +248,56 @@ def recompute_calibration() -> None:
             rs["accuracy_status"] = "VERIFIED ACCURATE"
 
 
-def github_read_json(path: str) -> Tuple[Optional[Any], Optional[str], str]:
-    api_url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/{path}?ref={GITHUB_BRANCH}"
+def _ensure_data_branch_exists() -> bool:
+    global _DATA_BRANCH_READY
+    with BRANCH_LOCK:
+        if _DATA_BRANCH_READY or not GITHUB_TOKEN or GITHUB_DATA_BRANCH == GITHUB_BRANCH:
+            _DATA_BRANCH_READY = True
+            return True
+
+        headers = {
+            "Authorization": f"Bearer {GITHUB_TOKEN}",
+            "Accept": "application/vnd.github.v3+json",
+            "User-Agent": "CryptoAI-Bot",
+        }
+        try:
+            chk = HTTP_SESSION.get(
+                f"https://api.github.com/repos/{GITHUB_REPO}/git/ref/heads/{GITHUB_DATA_BRANCH}",
+                headers=headers, timeout=6,
+            )
+            if chk.status_code == 200:
+                _DATA_BRANCH_READY = True
+                return True
+
+            main_ref = HTTP_SESSION.get(
+                f"https://api.github.com/repos/{GITHUB_REPO}/git/ref/heads/{GITHUB_BRANCH}",
+                headers=headers, timeout=6,
+            )
+            if main_ref.status_code == 200:
+                main_sha = main_ref.json().get("object", {}).get("sha")
+                if main_sha:
+                    cr = HTTP_SESSION.post(
+                        f"https://api.github.com/repos/{GITHUB_REPO}/git/refs",
+                        headers=headers,
+                        json={"ref": f"refs/heads/{GITHUB_DATA_BRANCH}", "sha": main_sha},
+                        timeout=8,
+                    )
+                    if cr.status_code in (200, 201, 422):
+                        _DATA_BRANCH_READY = True
+                        return True
+        except Exception:
+            pass
+        return False
+
+
+def _github_read_from_branch(path: str, branch: str) -> Tuple[Optional[Any], Optional[str], str]:
+    api_url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/{path}?ref={branch}"
     headers = {"Accept": "application/vnd.github.v3+json", "User-Agent": "CryptoAI-Bot"}
     if GITHUB_TOKEN:
         headers["Authorization"] = f"Bearer {GITHUB_TOKEN}"
 
     try:
-        r = HTTP_SESSION.get(api_url, headers=headers, timeout=8)
+        r = HTTP_SESSION.get(api_url, headers=headers, timeout=6)
         if r.status_code == 200:
             payload = r.json()
             sha = payload.get("sha")
@@ -261,7 +307,7 @@ def github_read_json(path: str) -> Tuple[Optional[Any], Optional[str], str]:
                 return json.loads(decoded), sha, "ok"
             dl_url = payload.get("download_url")
             if dl_url:
-                r2 = HTTP_SESSION.get(dl_url, headers=headers, timeout=8)
+                r2 = HTTP_SESSION.get(dl_url, headers=headers, timeout=6)
                 if r2.status_code == 200:
                     return r2.json(), sha, "ok"
         elif r.status_code == 404:
@@ -270,8 +316,8 @@ def github_read_json(path: str) -> Tuple[Optional[Any], Optional[str], str]:
         pass
 
     try:
-        raw_url = f"https://raw.githubusercontent.com/{GITHUB_REPO}/{GITHUB_BRANCH}/{path}"
-        r = HTTP_SESSION.get(raw_url, headers={"User-Agent": "CryptoAI-Bot"}, timeout=6)
+        raw_url = f"https://raw.githubusercontent.com/{GITHUB_REPO}/{branch}/{path}"
+        r = HTTP_SESSION.get(raw_url, headers={"User-Agent": "CryptoAI-Bot"}, timeout=5)
         if r.status_code == 200:
             return r.json(), None, "ok"
         if r.status_code == 404:
@@ -282,8 +328,18 @@ def github_read_json(path: str) -> Tuple[Optional[Any], Optional[str], str]:
     return None, None, "error"
 
 
+def github_read_json(path: str) -> Tuple[Optional[Any], Optional[str], str]:
+    data, sha, status = _github_read_from_branch(path, GITHUB_DATA_BRANCH)
+    if status == "ok":
+        return data, sha, status
+    if status == "not_found" and GITHUB_DATA_BRANCH != GITHUB_BRANCH:
+        m_data, _, m_status = _github_read_from_branch(path, GITHUB_BRANCH)
+        return m_data, None, m_status
+    return data, sha, status
+
+
 def github_write_json(path: str, data: Any, commit_msg: str) -> bool:
-    if not GITHUB_TOKEN:
+    if not GITHUB_TOKEN or not _ensure_data_branch_exists():
         return False
 
     api_url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/{path}"
@@ -303,7 +359,7 @@ def github_write_json(path: str, data: Any, commit_msg: str) -> bool:
 
             if not sha:
                 try:
-                    g = HTTP_SESSION.get(f"{api_url}?ref={GITHUB_BRANCH}", headers=headers, timeout=8)
+                    g = HTTP_SESSION.get(f"{api_url}?ref={GITHUB_DATA_BRANCH}", headers=headers, timeout=8)
                     if g.status_code == 200:
                         sha = g.json().get("sha")
                 except Exception:
@@ -312,7 +368,7 @@ def github_write_json(path: str, data: Any, commit_msg: str) -> bool:
             body: Dict[str, Any] = {
                 "message": commit_msg,
                 "content": b64_content,
-                "branch": GITHUB_BRANCH,
+                "branch": GITHUB_DATA_BRANCH,
             }
             if sha:
                 body["sha"] = sha
@@ -1047,7 +1103,7 @@ def fetch_news_rss() -> Tuple[List[Dict[str, Any]], float]:
 
     for source_name, rss_url in RSS_SOURCES:
         try:
-            r = HTTP_SESSION.get(rss_url, headers={"User-Agent": "CryptoAI-Bot/3.0"}, timeout=7)
+            r = HTTP_SESSION.get(rss_url, headers={"User-Agent": "CryptoAI-Bot/3.1"}, timeout=7)
             if r.status_code != 200:
                 continue
             root = ET.fromstring(r.content)
@@ -1964,7 +2020,7 @@ def fetch_youtube_candidates() -> List[Dict[str, str]]:
     for ch_name, ch_id in YOUTUBE_CHANNELS:
         url = f"https://www.youtube.com/feeds/videos.xml?channel_id={ch_id}"
         try:
-            r = HTTP_SESSION.get(url, headers={"User-Agent": "CryptoAI-Bot/3.0"}, timeout=7)
+            r = HTTP_SESSION.get(url, headers={"User-Agent": "CryptoAI-Bot/3.1"}, timeout=7)
             if r.status_code != 200:
                 continue
             root = ET.fromstring(r.content)
@@ -2128,7 +2184,7 @@ def run_learning_cycle() -> int:
             STATE["robot_stats"]["last_learned_utc"] = utc_now
             total_s = STATE["robot_stats"]["total_strategies_learned"]
 
-        if learned_now > 0 or new_vids > 0 or new_news > 0:
+        if learned_now > 0:
             save_memory_and_stats_to_github(f"Learn +{learned_now} crypto strategies (Total: {total_s})")
     finally:
         with STATE_LOCK:
@@ -2137,6 +2193,7 @@ def run_learning_cycle() -> int:
 
 
 def _live_price_loop() -> None:
+    INIT_DONE.wait(timeout=20)
     while True:
         time.sleep(5)
         try:
@@ -2146,7 +2203,8 @@ def _live_price_loop() -> None:
 
 
 def _scanner_loop() -> None:
-    time.sleep(3)
+    INIT_DONE.wait(timeout=20)
+    time.sleep(2)
     while True:
         try:
             run_full_market_scan()
@@ -2156,7 +2214,8 @@ def _scanner_loop() -> None:
 
 
 def _learner_loop() -> None:
-    time.sleep(10)
+    INIT_DONE.wait(timeout=20)
+    time.sleep(8)
     while True:
         try:
             run_learning_cycle()
@@ -2165,9 +2224,16 @@ def _learner_loop() -> None:
         time.sleep(600)
 
 
+def _bootstrap_state() -> None:
+    try:
+        load_initial_github_state()
+    finally:
+        INIT_DONE.set()
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    load_initial_github_state()
+    threading.Thread(target=_bootstrap_state, daemon=True).start()
     threading.Thread(target=refresh_macro_and_news, daemon=True).start()
     threading.Thread(target=_live_price_loop, daemon=True).start()
     threading.Thread(target=_scanner_loop, daemon=True).start()
@@ -2203,6 +2269,7 @@ def health():
             "win_rate_pct": STATE["robot_stats"]["win_rate_pct"],
             "accuracy_status": STATE["robot_stats"]["accuracy_status"],
             "github_sync_ok": STATE["robot_stats"]["github_sync_ok"],
+            "data_branch": GITHUB_DATA_BRANCH,
             "is_scanning": STATE["is_scanning"],
             "is_learning": STATE["is_learning"],
         }
