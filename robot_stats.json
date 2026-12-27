@@ -1,8 +1,1 @@
-{
-  "videos_watched": 2428,
-  "historical_charts_read": 243558,
-  "historical_candles_read": 6051860,
-  "losses": 125,
-  "wins": 109,
-  "total_strategies": 2893
-}
+{"total_strategies_learned":2893,"last_learned_utc":"","last_scan_utc":"","youtube_videos_analyzed":0,"news_articles_analyzed":0,"gemini_status":"standby","audit_wins":2,"audit_losses":0,"audit_neutral":0,"win_rate_pct":100.0,"active_min_ml_score":65.0,"active_min_trees":12,"accuracy_status":"CALIBRATING","mistakes_count":0}
