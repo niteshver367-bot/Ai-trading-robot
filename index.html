@@ -116,6 +116,7 @@
     .tag-lock { background: rgba(245, 183, 39, 0.16); color: var(--yellow); }
     .tag-sniper { background: rgba(16, 185, 129, 0.2); color: #34d399; }
     .tag-gainer { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .tag-be { background: rgba(56, 189, 248, 0.2); color: #38bdf8; }
 
     .price-right { text-align: right; }
     .live-px { font-size: 18px; font-weight: 800; }
@@ -126,8 +127,8 @@
       margin-top: 8px; font-size: 12px; color: var(--muted);
       display: flex; flex-wrap: wrap; gap: 8px;
     }
-    .boxes-3 {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px;
+    .boxes-4 {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px;
     }
     .pbox {
       background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 9px;
@@ -185,8 +186,8 @@
     .list-item:last-child { border-bottom: none; }
     .pos { color: var(--green); }
     .neg { color: var(--red); }
-    @media (max-width: 520px) {
-      .boxes-3 { grid-template-columns: 1fr; }
+    @media (max-width: 600px) {
+      .boxes-4 { grid-template-columns: repeat(2, 1fr); }
       .canvas-box { height: 270px; }
     }
   </style>
@@ -208,8 +209,8 @@
 
     <div class="controls-row">
       <div class="mode-switch">
-        <button class="mode-btn active-gainers" id="modeGainers" onclick="switchMode('gainers')">🔥 Gainers Mode</button>
-        <button class="mode-btn" id="modeSniper" onclick="switchMode('sniper')">🎯 Sniper Mode (65%+ ML)</button>
+        <button class="mode-btn active-gainers" id="modeGainers" onclick="switchMode('gainers')">🚀 Early 20% Movers</button>
+        <button class="mode-btn" id="modeSniper" onclick="switchMode('sniper')">🎯 Sniper Mode</button>
       </div>
       <div class="lev-bar">
         <span>Lev:</span>
@@ -321,7 +322,7 @@ async function triggerScan(fresh = true, modeOverride = "") {
   const modeToUse = modeOverride || currentMode;
   const b = document.getElementById("btnScan");
   b.disabled = true;
-  b.textContent = modeToUse === "sniper" ? "Scanning Sniper..." : "Scanning...";
+  b.textContent = modeToUse === "sniper" ? "Scanning Sniper..." : "Scanning Early 20%...";
   try { await fetch(`/api/scan?fresh=${fresh}&mode=${modeToUse}`, { method: "POST" }); } catch (e) {}
 
   if (scanPollTimer) clearInterval(scanPollTimer);
@@ -388,15 +389,10 @@ function applyLivePriceTick(sym, price, tsMs) {
     if (pxEl) pxEl.textContent = `$${fmtPrice(price)}`;
     if (inrEl) inrEl.textContent = `₹${(price * inrRate).toFixed(2)}`;
     if (pnlEl && !st.sig.audited) {
-      if (!st.sig.entry_filled) {
-        pnlEl.textContent = "Waiting Pullback Entry";
-        pnlEl.className = "pnl-txt";
-      } else {
-        const ent = Number(st.sig.entry_price || price);
-        const pct = st.sig.direction === "SHORT" ? ((ent - price) / ent) * 100 : ((price - ent) / ent) * 100;
-        pnlEl.textContent = `Live vs Entry: ${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%${fmtLevSuffix(pct)}`;
-        pnlEl.className = `pnl-txt ${pct >= 0 ? "pos" : "neg"}`;
-      }
+      const ent = Number(st.sig.entry_price || price);
+      const pct = st.sig.direction === "SHORT" ? ((ent - price) / ent) * 100 : ((price - ent) / ent) * 100;
+      pnlEl.textContent = `Live vs Entry: ${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%${fmtLevSuffix(pct)}`;
+      pnlEl.className = `pnl-txt ${pct >= 0 ? "pos" : "neg"}`;
     }
   }
 
@@ -622,7 +618,8 @@ function drawChart(sym) {
   }
 
   const rawLevels = [
-    { lbl: "TGT", val: Number(sig.target_price), color: "#16c784", text: "#041b11" },
+    { lbl: "TP2", val: Number(sig.target_price), color: "#16c784", text: "#041b11" },
+    { lbl: "TP1", val: Number(sig.tp1_price || 0), color: "#2dd4bf", text: "#041b11" },
     { lbl: "LIVE", val: livePx, color: "#f5b727", text: "#1a1200" },
     { lbl: "ENT", val: Number(sig.entry_price), color: "#3b82f6", text: "#ffffff" },
     { lbl: "SL", val: Number(sig.stop_loss), color: "#ea3943", text: "#ffffff" },
@@ -731,7 +728,7 @@ function renderDashboard(data) {
   const container = document.getElementById("signalsContainer");
   const signals = data.signals || [];
   if (!signals.length) {
-    container.innerHTML = `<div class="section-card">No high-confidence setups found in <b>${regime}</b> regime right now. Click <b>Scan Now</b> or try switching modes!</div>`;
+    container.innerHTML = `<div class="section-card">No fresh early-breakout setups right now in <b>${regime}</b> regime. Click <b>Scan Now</b> or switch mode!</div>`;
   } else {
     container.innerHTML = signals.map(s => {
       const sym = s.symbol;
@@ -742,17 +739,19 @@ function renderDashboard(data) {
       const isSniperCard = s.scan_mode === "sniper";
       const modeBadge = isSniperCard
         ? `<span class="tag tag-sniper">🎯 SNIPER</span>`
-        : `<span class="tag tag-gainer">🔥 GAINER</span>`;
+        : `<span class="tag tag-gainer">🚀 EARLY 20%</span>`;
+      const beBadge = s.tp1_hit ? `<span class="tag tag-be">🛡️ TP1 LOCKED (BE)</span>` : "";
 
-      let bannerHtml = `<div class="audit-banner banner-active"><span>🟢 LIVE ENTRY READY (${s.setup_type || "REGIME ALIGNED"})</span><span>20-ML Verified</span></div>`;
+      let bannerHtml = `<div class="audit-banner banner-active"><span>🟢 LIVE ENTRY READY (${s.setup_type || "EARLY 20%"})</span><span>20-ML Verified</span></div>`;
       if (s.outcome_status === "WIN") bannerHtml = `<div class="audit-banner banner-win"><span>🎯 AUDITED WIN (TARGET HIT)</span><span>+${Number(s.live_pnl_pct||0).toFixed(2)}%${fmtLevSuffix(Number(s.live_pnl_pct||0))}</span></div>`;
       else if (s.outcome_status === "LOSS") bannerHtml = `<div class="audit-banner banner-loss"><span>🛑 AUDITED LOSS (SL HIT)</span><span>${Number(s.live_pnl_pct||0).toFixed(2)}%${fmtLevSuffix(Number(s.live_pnl_pct||0))}</span></div>`;
-      else if (!s.entry_filled) bannerHtml = `<div class="audit-banner banner-wait"><span>⏳ PULLBACK ENTRY (${s.setup_type || "PULLBACK"})</span><span>Fills at $${fmtPrice(s.entry_price)}</span></div>`;
+      else if (s.tp1_hit) bannerHtml = `<div class="audit-banner banner-win"><span>🛡️ TP1 (+${Number(s.tp1_pct||6).toFixed(1)}%) HIT — SL AT ENTRY!</span><span>Trailing TP2 (+20%)</span></div>`;
 
       const chg24 = Number(s.change_24h || 0);
       const pnl = Number(s.live_pnl_pct || 0);
       const slPct = Number(s.sl_pct || 0);
-      const tgtPct = Number(s.target_pct || 0);
+      const tp1Pct = Number(s.tp1_pct || 6.0);
+      const tgtPct = Number(s.target_pct || 20.0);
       const deb = s.peer_debate || {};
 
       return `
@@ -766,6 +765,7 @@ function renderDashboard(data) {
                   <span class="tag ${s.direction === 'SHORT' ? 'tag-short' : 'tag-long'}">${s.direction}</span>
                   <span class="tag">${s.exchange || 'OKX'}</span>
                   ${modeBadge}
+                  ${beBadge}
                 </div>
                 <div class="sym-wrap" style="margin-top:6px;">
                   <span class="tag tag-ml">${Number(s.ml_score||0).toFixed(0)}% ML</span>
@@ -776,30 +776,35 @@ function renderDashboard(data) {
                 <div class="live-px" id="livepx-${sym}">$${fmtPrice(s.live_price)}</div>
                 <div class="inr-px" id="liveinr-${sym}">₹${Number(s.live_price_inr||0).toFixed(2)}</div>
                 <div class="pnl-txt ${pnl>=0?'pos':'neg'}" id="livepnl-${sym}">
-                  ${!s.entry_filled && !s.audited ? "Waiting Pullback Entry" : `Live vs Entry: ${pnl>=0?'+':''}${pnl.toFixed(2)}%${fmtLevSuffix(pnl)}`}
+                  Live vs Entry: ${pnl>=0?'+':''}${pnl.toFixed(2)}%${fmtLevSuffix(pnl)}
                 </div>
               </div>
             </div>
 
             <div class="meta-line">
               <span>24h Move: <b class="${chg24>=0?'pos':'neg'}">${chg24>=0?'+':''}${chg24.toFixed(2)}%</b></span>
-              <span>• R:R <b>${s.rr_ratio || 2.0}:1</b></span>
-              <span>• Hold <b>~${s.hold_hours || 8}h</b></span>
+              <span>• R:R <b>${s.rr_ratio || 6.0}:1</b></span>
+              <span>• Hold <b>~${s.hold_hours || 9}h</b></span>
             </div>
 
-            <div class="boxes-3">
+            <div class="boxes-4">
               <div class="pbox">
-                <div class="plbl">ENTRY (${s.entry_filled ? 'LIVE NOW' : 'PULLBACK'})</div>
+                <div class="plbl">ENTRY (LIVE)</div>
                 <div class="pval">$${fmtPrice(s.entry_price)}</div>
                 <div class="pinr">₹${Number(s.entry_price_inr||0).toFixed(2)}</div>
               </div>
               <div class="pbox">
-                <div class="plbl">STOP-LOSS (-${slPct.toFixed(2)}%${selectedLev>1 ? ` / ${selectedLev}x: -${(slPct*selectedLev).toFixed(1)}%` : ''})</div>
+                <div class="plbl">${s.tp1_hit ? 'SL (BREAKEVEN 0%)' : `SL (-${slPct.toFixed(2)}%${selectedLev>1 ? ` / ${selectedLev}x:-${(slPct*selectedLev).toFixed(0)}%`:''})`}</div>
                 <div class="pval neg">$${fmtPrice(s.stop_loss)}</div>
                 <div class="pinr">₹${Number(s.stop_loss_inr||0).toFixed(2)}</div>
               </div>
               <div class="pbox">
-                <div class="plbl">TARGET (+${tgtPct.toFixed(2)}%${selectedLev>1 ? ` / ${selectedLev}x: +${(tgtPct*selectedLev).toFixed(1)}%` : ''})</div>
+                <div class="plbl">TP1 LOCK (+${tp1Pct.toFixed(1)}%${selectedLev>1?` / ${selectedLev}x:+${(tp1Pct*selectedLev).toFixed(0)}%`:''})</div>
+                <div class="pval" style="color:#2dd4bf;">$${fmtPrice(s.tp1_price)}</div>
+                <div class="pinr">₹${Number(s.tp1_price_inr||0).toFixed(2)}</div>
+              </div>
+              <div class="pbox">
+                <div class="plbl">TP2 FULL (+${tgtPct.toFixed(0)}%${selectedLev>1?` / ${selectedLev}x:+${(tgtPct*selectedLev).toFixed(0)}%`:''})</div>
                 <div class="pval pos">$${fmtPrice(s.target_price)}</div>
                 <div class="pinr">₹${Number(s.target_price_inr||0).toFixed(2)}</div>
               </div>
@@ -820,7 +825,7 @@ function renderDashboard(data) {
               <div class="canvas-box"><canvas id="canvas-${sym}"></canvas></div>
               <div class="ohlc-bar" id="ohlc-${sym}">Loading exact exchange candles...</div>
               <div class="chart-foot">
-                <span>BMP Zones • EMA9 • Fit-Screen • LIVE/ENT/SL/TGT</span>
+                <span>BMP Zones • EMA9 • TP1/TP2 +20% • 1s Live</span>
                 <span>Tap/Hover candle</span>
               </div>
             </div>
