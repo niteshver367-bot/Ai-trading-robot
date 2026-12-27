@@ -1779,19 +1779,21 @@ def run_20ml_analysis(
     chg24 = ticker["change_24h"]
     is_sniper = (scan_mode == "sniper")
 
-    if chg24 > 8.5 or chg24 < -8.5:
+    # Soft filter (pehle hard 8.5% tha) - strong gainers bhi allow
+    max_allowed_chg = 18.0 if is_sniper else 15.5
+    if abs(chg24) > max_allowed_chg:
         return None
 
     c_1h_all = fetch_candles(sym, ex, raw_sym, "1H", limit=200)
-    c_15m_all = fetch_candles(sym, ex, raw_sym, "15m", limit=80)
-    if len(c_1h_all) < 90 or len(c_15m_all) < 25:
+    c_15m_all = fetch_candles(sym, ex, raw_sym, "15m", limit=100)
+    if len(c_1h_all) < 90 or len(c_15m_all) < 30:
         return None
 
     c_1h = c_1h_all[:-1]
     c_15m = c_15m_all[:-1]
     live_15m_bar = c_15m_all[-1]
 
-    c_4h_all = fetch_candles(sym, ex, raw_sym, "4H", limit=40)
+    c_4h_all = fetch_candles(sym, ex, raw_sym, "4H", limit=50)
     bull_4h = True
     bear_4h = True
     if len(c_4h_all) >= 14:
@@ -1799,8 +1801,8 @@ def run_20ml_analysis(
         c4h_closes = np.array([c["c"] for c in c_4h], dtype=np.float64)
         ema9_4h = float(calc_ema(c4h_closes, 9)[-1])
         ema21_4h = float(calc_ema(c4h_closes, 21)[-1])
-        bull_4h = c4h_closes[-1] >= ema9_4h * 0.996 and ema9_4h >= ema21_4h * 0.995
-        bear_4h = c4h_closes[-1] <= ema9_4h * 1.004 and ema9_4h <= ema21_4h * 1.005
+        bull_4h = c4h_closes[-1] >= ema9_4h * 0.995 and ema9_4h >= ema21_4h * 0.994
+        bear_4h = c4h_closes[-1] <= ema9_4h * 1.005 and ema9_4h <= ema21_4h * 1.006
     elif is_sniper:
         return None
 
@@ -1825,7 +1827,8 @@ def run_20ml_analysis(
     macd_bull = float(ema12_1h[-1]) > float(ema26_1h[-1])
     dist_ema21 = (live_price - latest_ema21) / latest_ema21
     dist_ema9 = (live_price - latest_ema9) / latest_ema9
-    vol_surge = vols_1h[-1] >= 1.15 * max(vol_sma_1h[-1], 1.0)
+    vol_surge = vols_1h[-1] >= 1.25 * max(vol_sma_1h[-1], 1.0)
+    atr_pct = float(atr_1h[-1]) / max(live_price, 1e-9)
 
     hi24 = float(np.max(highs_1h[-24:]))
     lo24 = float(np.min(lows_1h[-24:]))
@@ -1837,52 +1840,62 @@ def run_20ml_analysis(
     ema9_15m = float(calc_ema(c15_closes, 9)[-1])
 
     live_15m_open = safe_float(live_15m_bar.get("o"), live_price)
-    live_15m_ok_long = live_price >= live_15m_open * 0.996
-    live_15m_ok_short = live_price <= live_15m_open * 1.004
+    live_15m_ok_long = live_price >= live_15m_open * 0.997
+    live_15m_ok_short = live_price <= live_15m_open * 1.003
 
     smc_15m = detect_smc_analysis(c_15m)
-    smc_1h = detect_smc_analysis(c_1h[-60:])
+    smc_1h = detect_smc_analysis(c_1h[-70:])
 
     btc_2h = macro.get("btc_change_2h", 0.0)
     regime = macro.get("market_regime", "NEUTRAL")
     is_bear_regime = (regime == "BEAR")
 
-    candidate_dir: Optional[str] = None
+    candidate_dir = None
 
-    bull_15m = last_15m["c"] > last_15m["o"] and last_15m["c"] >= ema9_15m * 0.997 and last_15m["l"] >= prev_15m["l"] * 0.994 and live_15m_ok_long
-    bear_15m = last_15m["c"] < last_15m["o"] and last_15m["c"] <= ema9_15m * 1.003 and last_15m["h"] <= prev_15m["h"] * 1.006 and live_15m_ok_short
+    bull_15m = (
+        last_15m["c"] > last_15m["o"]
+        and last_15m["c"] >= ema9_15m * 0.997
+        and last_15m["l"] >= prev_15m["l"] * 0.993
+        and live_15m_ok_long
+    )
+    bear_15m = (
+        last_15m["c"] < last_15m["o"]
+        and last_15m["c"] <= ema9_15m * 1.003
+        and last_15m["h"] <= prev_15m["h"] * 1.007
+        and live_15m_ok_short
+    )
 
     bull_smc_strong = (smc_15m["bull_score"] + smc_1h["bull_score"]) >= 2
     bear_smc_strong = (smc_15m["bear_score"] + smc_1h["bear_score"]) >= 2
 
     if (
-        (not is_sniper or bear_4h)
-        and (not macd_bull or bear_smc_strong)
-        and latest_close < latest_ema21 * 1.008
-        and bear_15m
-        and 28.0 <= latest_rsi <= 62.0
-        and 0.15 <= pos24 <= 0.82
-        and -0.055 <= dist_ema21 <= 0.030
-        and btc_2h < 0.8
-    ):
-        candidate_dir = "SHORT"
-    elif (
-        (not is_bear_regime or (bull_4h and macd_bull) or bull_smc_strong)
+        (not is_bear_regime or bull_smc_strong or (bull_4h and macd_bull))
         and (not is_sniper or bull_4h)
         and (macd_bull or bull_smc_strong)
-        and latest_close > latest_ema21 * 0.990
+        and latest_close > latest_ema21 * 0.988
         and bull_15m
-        and 36.0 <= latest_rsi <= 68.0
-        and 0.18 <= pos24 <= 0.82
-        and -0.030 <= dist_ema21 <= 0.055
-        and btc_2h > -0.8
+        and 34.0 <= latest_rsi <= 72.0
+        and 0.12 <= pos24 <= 0.88
+        and -0.040 <= dist_ema21 <= 0.065
+        and btc_2h > -1.2
     ):
         candidate_dir = "LONG"
+    elif (
+        (not is_sniper or bear_4h)
+        and (not macd_bull or bear_smc_strong)
+        and latest_close < latest_ema21 * 1.012
+        and bear_15m
+        and 28.0 <= latest_rsi <= 66.0
+        and 0.12 <= pos24 <= 0.88
+        and -0.065 <= dist_ema21 <= 0.040
+        and btc_2h < 1.0
+    ):
+        candidate_dir = "SHORT"
 
     if not candidate_dir:
         return None
 
-    smc_tags: List[str] = []
+    smc_tags = []
     if candidate_dir == "LONG":
         for t in smc_15m["bull_tags"] + smc_1h["bull_tags"]:
             if t not in smc_tags:
@@ -1891,9 +1904,9 @@ def run_20ml_analysis(
         for t in smc_15m["bear_tags"] + smc_1h["bear_tags"]:
             if t not in smc_tags:
                 smc_tags.append(t)
-    smc_tags = smc_tags[:4]
+    smc_tags = smc_tags[:5]
 
-    if is_sniper and len(smc_tags) == 0:
+    if is_sniper and len(smc_tags) < 1:
         return None
 
     now = now_ts()
@@ -1903,51 +1916,56 @@ def run_20ml_analysis(
         recent_outcomes = list(STATE["recent_outcomes"][-6:])
 
     if is_sniper:
-        req_score = max(req_score, 62.0)
+        req_score = max(req_score, 61.0)
         req_trees = max(req_trees, 12)
-
     if is_bear_regime and candidate_dir == "LONG":
-        req_score = max(req_score, 65.0)
+        req_score = max(req_score, 64.0)
 
     dir_outcomes = [o for o in recent_outcomes if o.get("direction") == candidate_dir and (now - o.get("ts", 0)) < 6 * 3600]
     if len(dir_outcomes) >= 2 and all(o.get("outcome") == "LOSS" for o in dir_outcomes[-2:]):
-        req_score = min(66.0, req_score + 3.0)
+        req_score = min(67.0, req_score + 3.5)
 
+    # ========== SMART ENTRY ==========
     bmp_1h = detect_bmp_zones(c_1h)
+    fib_info = smc_15m.get("fib") or {}
+
     if candidate_dir == "LONG":
-        ob_ref = bmp_1h["demand_zones"][-1]["high"] if bmp_1h["demand_zones"] else latest_ema9
+        demand = bmp_1h["demand_zones"][-1] if bmp_1h["demand_zones"] else None
+        candidates_entry = [latest_ema9]
+        if demand:
+            candidates_entry.append(demand["high"])
+        if fib_info.get("f500"):
+            candidates_entry.append(float(fib_info["f500"]))
+        if fib_info.get("f618"):
+            candidates_entry.append(float(fib_info["f618"]))
+        ideal_entry = max(min(candidates_entry), live_price * 0.965)
+        ideal_entry = 0.58 * ideal_entry + 0.42 * live_price
     else:
-        ob_ref = bmp_1h["supply_zones"][-1]["low"] if bmp_1h["supply_zones"] else latest_ema9
+        supply = bmp_1h["supply_zones"][-1] if bmp_1h["supply_zones"] else None
+        candidates_entry = [latest_ema9]
+        if supply:
+            candidates_entry.append(supply["low"])
+        if fib_info.get("f500"):
+            candidates_entry.append(float(fib_info["f500"]))
+        if fib_info.get("f382"):
+            candidates_entry.append(float(fib_info["f382"]))
+        ideal_entry = min(max(candidates_entry), live_price * 1.035)
+        ideal_entry = 0.58 * ideal_entry + 0.42 * live_price
 
-    pullback_ref = 0.65 * latest_ema9 + 0.35 * ob_ref
-    dist_15m_ema9 = abs(live_price - ema9_15m) / live_price
-    dist_pb = abs(live_price - pullback_ref) / live_price
+    ideal_entry = round_price(ideal_entry)
+    dist_from_ideal = abs(live_price - ideal_entry) / max(live_price, 1e-9)
+    max_extension = 0.017 if is_sniper else 0.027
 
-    max_dist = 0.020 if is_sniper else 0.032
-    if dist_15m_ema9 > max_dist and dist_pb > max_dist and not vol_surge and len(smc_tags) == 0:
-        return None
+    entry_filled = True
+    entry_price = live_price
 
-    smc_label = f" + {'/'.join(smc_tags[:2])}" if smc_tags else ""
-    setup_type = ("SNIPER SMC" if is_sniper else f"EARLY 20% {candidate_dir}") + smc_label
+    if dist_from_ideal > max_extension:
+        entry_filled = False
+        entry_price = ideal_entry
+        if dist_from_ideal > 0.048:
+            return None
 
-    macro_bias = 0.0
-    if macro["btc_change_24h"] > 0.5:
-        macro_bias += 0.15
-    elif macro["btc_change_24h"] < -1.5:
-        macro_bias -= 0.15
-    if macro["btc_d"] < 55.0:
-        macro_bias += 0.10
-    if macro["usdt_d"] < 5.5:
-        macro_bias += 0.08
-    elif macro["usdt_d"] >= 7.0:
-        macro_bias -= 0.25
-    if macro["eth_btc"] > 0.034:
-        macro_bias += 0.07
-    macro_bias += macro.get("news_sentiment_score", 0.0) * 0.20
-    macro_bias += ((macro.get("fear_greed_value", 50) - 50) / 100.0) * 0.25
-
-    mem_align, matched_rules = match_memory_strategies(candidate_dir, latest_rsi, dist_ema9, macro)
-
+    # ========== ML Ensemble ==========
     X_all, y_win, y_move, y_hours, tb_tp, tb_sl = _build_feature_matrix(c_1h, candidate_dir)
     n_labeled = len(y_win)
     if n_labeled < 34 or len(np.unique(y_win)) < 2:
@@ -1976,57 +1994,57 @@ def run_20ml_analysis(
 
     for i in range(10):
         clf = RandomForestClassifier(
-            n_estimators=16 + (i % 4) * 2,
-            max_depth=3 + (i % 4),
-            min_samples_leaf=3,
-            max_features="sqrt",
-            class_weight="balanced",
-            random_state=100 + i,
-            n_jobs=1,
+            n_estimators=18 + (i % 4) * 2, max_depth=3 + (i % 4),
+            min_samples_leaf=3, max_features="sqrt", class_weight="balanced",
+            random_state=100 + i, n_jobs=1,
         )
         clf.fit(X_base_s, y_base)
-        p_val = clf.predict_proba(X_meta_s)[:, 1]
-        p_live = float(clf.predict_proba(X_live_s)[0, 1])
-        meta_features_val.append(p_val)
-        rf_probs_live.append(p_live)
+        meta_features_val.append(clf.predict_proba(X_meta_s)[:, 1])
+        rf_probs_live.append(float(clf.predict_proba(X_live_s)[0, 1]))
 
     for i in range(10):
         clf = ExtraTreesClassifier(
-            n_estimators=16 + (i % 4) * 2,
-            max_depth=3 + (i % 4),
-            min_samples_leaf=3,
-            max_features="sqrt",
-            class_weight="balanced",
-            random_state=200 + i,
-            n_jobs=1,
+            n_estimators=18 + (i % 4) * 2, max_depth=3 + (i % 4),
+            min_samples_leaf=3, max_features="sqrt", class_weight="balanced",
+            random_state=200 + i, n_jobs=1,
         )
         clf.fit(X_base_s, y_base)
-        p_val = clf.predict_proba(X_meta_s)[:, 1]
-        p_live = float(clf.predict_proba(X_live_s)[0, 1])
-        meta_features_val.append(p_val)
-        et_probs_live.append(p_live)
+        meta_features_val.append(clf.predict_proba(X_meta_s)[:, 1])
+        et_probs_live.append(float(clf.predict_proba(X_live_s)[0, 1]))
 
     all_live_probs = np.array(rf_probs_live + et_probs_live).reshape(1, -1)
     if len(np.unique(y_meta)) >= 2 and len(y_meta) >= 8:
-        meta_X = np.column_stack(meta_features_val)
-        meta_clf = LogisticRegression(C=0.6, max_iter=300, class_weight="balanced", random_state=42)
-        meta_clf.fit(meta_X, y_meta)
+        meta_clf = LogisticRegression(C=0.55, max_iter=400, class_weight="balanced", random_state=42)
+        meta_clf.fit(np.column_stack(meta_features_val), y_meta)
         meta_prob_win = float(meta_clf.predict_proba(all_live_probs)[0, 1])
     else:
         meta_prob_win = float(np.mean(all_live_probs))
 
     raw_ensemble_win = float(np.mean(all_live_probs))
-    smc_bonus = clamp(len(smc_tags) * 0.015, 0.0, 0.045)
-    regime_adj = 0.04 if (is_bear_regime and candidate_dir == "SHORT") else (-0.05 if (is_bear_regime and candidate_dir == "LONG") else 0.0)
-    dir_macro_adj = macro_bias * 0.08 if candidate_dir == "LONG" else -macro_bias * 0.08
+    proximity_bonus = clamp(0.035 - dist_from_ideal * 1.15, 0.0, 0.035)
+    smc_bonus = clamp(len(smc_tags) * 0.012, 0.0, 0.05)
+    vol_bonus = 0.018 if vol_surge else 0.0
+
+    macro_bias = 0.0
+    if macro["btc_change_24h"] > 0.4: macro_bias += 0.12
+    elif macro["btc_change_24h"] < -1.2: macro_bias -= 0.14
+    if macro["btc_d"] < 54.5: macro_bias += 0.09
+    if macro["usdt_d"] < 5.4: macro_bias += 0.07
+    elif macro["usdt_d"] >= 6.8: macro_bias -= 0.22
+    macro_bias += macro.get("news_sentiment_score", 0.0) * 0.18
+    macro_bias += ((macro.get("fear_greed_value", 50) - 50) / 100.0) * 0.22
+
+    mem_align, matched_rules = match_memory_strategies(candidate_dir, latest_rsi, dist_ema9, macro)
+    regime_adj = 0.035 if (is_bear_regime and candidate_dir == "SHORT") else (-0.045 if (is_bear_regime and candidate_dir == "LONG") else 0.0)
+    dir_macro_adj = macro_bias * 0.07 if candidate_dir == "LONG" else -macro_bias * 0.07
+
     calibrated_win = clamp(
-        0.58 * meta_prob_win + 0.42 * raw_ensemble_win + dir_macro_adj + mem_align + regime_adj + smc_bonus,
-        0.05,
-        0.95,
+        0.55 * meta_prob_win + 0.45 * raw_ensemble_win + dir_macro_adj + mem_align + regime_adj + smc_bonus + proximity_bonus + vol_bonus,
+        0.05, 0.95
     )
     ml_score = round(calibrated_win * 100.0, 1)
 
-    tree_cut = 0.49 if is_sniper else 0.47
+    tree_cut = 0.48 if is_sniper else 0.46
     rf_agree = sum(1 for p in rf_probs_live if p >= tree_cut)
     et_agree = sum(1 for p in et_probs_live if p >= tree_cut)
 
@@ -2035,72 +2053,77 @@ def run_20ml_analysis(
 
     X_full_s = scaler.transform(X_train_full)
     win_mask = y_win == 1
-    if int(np.sum(win_mask)) >= 8:
-        X_reg, y_hr_reg = X_full_s[win_mask], y_hours[win_mask]
-    else:
-        X_reg, y_hr_reg = X_full_s, y_hours
-
-    time_reg = RandomForestRegressor(n_estimators=20, max_depth=4, random_state=302, n_jobs=1)
+    X_reg = X_full_s[win_mask] if int(np.sum(win_mask)) >= 8 else X_full_s
+    y_hr_reg = y_hours[win_mask] if int(np.sum(win_mask)) >= 8 else y_hours
+    time_reg = RandomForestRegressor(n_estimators=22, max_depth=4, random_state=302, n_jobs=1)
     time_reg.fit(X_reg, y_hr_reg)
-    pred_hold_hours = round(clamp(float(time_reg.predict(X_live_s)[0]), 7.0, 12.0), 1)
+    pred_hold_hours = round(clamp(float(time_reg.predict(X_live_s)[0]), 6.5, 11.5), 1)
 
+    # ========== DYNAMIC SL + TP ==========
     atr_val = float(atr_1h[-1])
-    swing_low_12h = float(np.min(lows_1h[-12:]))
-    swing_high_12h = float(np.max(highs_1h[-12:]))
+    swing_low_12h = float(np.min(lows_1h[-14:]))
+    swing_high_12h = float(np.max(highs_1h[-14:]))
 
-    entry_price = live_price
-    entry_filled = True
-    filled_ts = now
+    base_tp_pct = clamp(atr_pct * 100 * 4.3, 13.0, 26.5)
+    if len(smc_tags) >= 3:
+        base_tp_pct = min(base_tp_pct + 3.0, 28.0)
+    if vol_surge:
+        base_tp_pct = min(base_tp_pct + 2.0, 28.0)
 
-    sl_lo = max(0.022, tb_sl * 0.95)
-    sl_hi = min(0.036, tb_sl * 1.15)
-    if sl_hi <= sl_lo:
-        sl_hi = sl_lo + 0.005
+    target_pct = round(clamp(base_tp_pct, 14.0, 28.0), 1)
+    tp1_pct = round(clamp(target_pct * 0.33, 5.0, 8.8), 2)
 
-    tp1_pct = round(clamp(tb_tp * 100.0, 5.0, 7.5), 2)
-    tgt_pct = 20.0
+    sl_lo = max(0.017, tb_sl * 0.88)
+    sl_hi = min(0.037, tb_sl * 1.22)
 
     if candidate_dir == "LONG":
-        struct_sl = min(swing_low_12h * 0.998, entry_price - 1.8 * atr_val)
+        struct_sl = min(swing_low_12h * 0.997, entry_price - 1.6 * atr_val)
+        if bmp_1h["demand_zones"]:
+            struct_sl = min(struct_sl, bmp_1h["demand_zones"][-1]["low"] * 0.998)
         sl_dist = clamp((entry_price - struct_sl) / entry_price, sl_lo, sl_hi)
         stop_loss = entry_price * (1.0 - sl_dist)
         tp1_price = entry_price * (1.0 + tp1_pct / 100.0)
-        target_price = entry_price * (1.0 + tgt_pct / 100.0)
+        target_price = entry_price * (1.0 + target_pct / 100.0)
     else:
-        struct_sl = max(swing_high_12h * 1.002, entry_price + 1.8 * atr_val)
+        struct_sl = max(swing_high_12h * 1.003, entry_price + 1.6 * atr_val)
+        if bmp_1h["supply_zones"]:
+            struct_sl = max(struct_sl, bmp_1h["supply_zones"][-1]["high"] * 1.002)
         sl_dist = clamp((struct_sl - entry_price) / entry_price, sl_lo, sl_hi)
         stop_loss = entry_price * (1.0 + sl_dist)
         tp1_price = entry_price * (1.0 - tp1_pct / 100.0)
-        target_price = entry_price * (1.0 - tgt_pct / 100.0)
+        target_price = entry_price * (1.0 - target_pct / 100.0)
 
     entry_price = round_price(entry_price)
     stop_loss = round_price(stop_loss)
     tp1_price = round_price(tp1_price)
     target_price = round_price(target_price)
     sl_pct = round(sl_dist * 100.0, 2)
-    target_pct = round(tgt_pct, 2)
     rr_ratio = round(target_pct / max(sl_pct, 0.1), 2)
+
+    if rr_ratio < 3.9:
+        return None
 
     usd_inr = macro["usd_inr"]
     exit_ts = now + pred_hold_hours * 3600.0
 
-    fib_info = smc_15m.get("fib") or {}
-    smc_summary = ", ".join(smc_tags) if smc_tags else "EMA9 + OB Structure"
+    smc_label = f" + {'/'.join(smc_tags[:2])}" if smc_tags else ""
+    setup_type = ("SNIPER SMC" if is_sniper else "SMART 20% ENTRY") + smc_label
 
     debate = {
-        "rf_consensus": f"{rf_agree}/10 Random Forest trees passed Triple-Barrier {candidate_dir}",
-        "et_consensus": f"{et_agree}/10 Extra Trees models confirmed {candidate_dir}",
-        "meta_brain": f"LogisticRegression Meta-Brain calibrated {ml_score}% (Min: {req_score}%, Trees: {req_trees}/20)",
-        "smc_judge": f"SMC Confluence: [{smc_summary}] | Fib 0.382-0.618: ${fib_info.get('f382','--')} - ${fib_info.get('f618','--')}",
-        "risk_judge": f"SL {sl_pct}% | TP1 +{tp1_pct}% (Moves SL to Entry) | TP2 +{target_pct}% ({rr_ratio}:1 R:R)",
-        "macro_news_judge": f"Regime {regime} | BTC 2H {btc_2h:+.2f}% | USDT.D {macro['usdt_d']}% | F&G {macro['fear_greed_value']}",
+        "rf_consensus": f"{rf_agree}/10 RF trees {candidate_dir}",
+        "et_consensus": f"{et_agree}/10 Extra Trees {candidate_dir}",
+        "meta_brain": f"Meta {ml_score}% (Min {req_score}%, Trees {req_trees}/20)",
+        "smc_judge": f"SMC [{', '.join(smc_tags)}] | Ideal ${ideal_entry} | Dist {dist_from_ideal*100:.1f}%",
+        "risk_judge": f"SL {sl_pct}% | TP1 +{tp1_pct}% | TP2 +{target_pct}% ({rr_ratio}:1)",
+        "macro_news_judge": f"{regime} | BTC2H {btc_2h:+.2f}% | USDT.D {macro['usdt_d']}% | F&G {macro['fear_greed_value']}",
         "memory_matched": matched_rules,
+        "entry_type": "LIMIT (waiting)" if not entry_filled else "MARKET (value zone)",
     }
 
     reasoning_text = (
-        f"[{setup_type}] 20-ML + SMC ({rf_agree+et_agree}/20 {candidate_dir} | {smc_summary}): "
-        f"Early move (24h {chg24:+.2f}%), RSI={round(latest_rsi,1)}. "
-        f"Entry ${entry_price}, SL {sl_pct}% (${stop_loss}), TP1 +{tp1_pct}% (${tp1_price} -> BE), TP2 +20% (${target_price})."
+        f"[{setup_type}] Entry ${entry_price} ({'LIMIT' if not entry_filled else 'LIVE'}). "
+        f"SMC [{', '.join(smc_tags[:3])}] RSI {round(latest_rsi,1)} | "
+        f"SL {sl_pct}% â†’ TP1 +{tp1_pct}% â†’ TP2 +{target_pct}% ({rr_ratio}:1)"
     )
 
     return {
@@ -2138,7 +2161,8 @@ def run_20ml_analysis(
         "locked_at_ts": now,
         "lock_expires_ts": now + LOCK_DURATION_SECONDS,
         "entry_filled": entry_filled,
-        "filled_at_ts": filled_ts,
+        "filled_at_ts": now if entry_filled else 0.0,
+        "ideal_entry": ideal_entry,
         "exit_price": None,
         "live_pnl_pct": 0.0,
         "outcome_status": "ACTIVE",
@@ -2315,7 +2339,7 @@ def update_live_prices_only() -> None:
                                 sig["sl_pct"] = 0.0
                                 sl = ent
                                 newly_changed = True
-                                add_learning_log("TP1 Lock", f"TP1 Hit: {sig['symbol']}", f"{d} locked +{sig.get('tp1_pct')}% — SL moved to Breakeven, trailing +20%")
+                                add_learning_log("TP1 Lock", f"TP1 Hit: {sig['symbol']}", f"{d} locked +{sig.get('tp1_pct')}% â€” SL moved to Breakeven, trailing +20%")
 
                         hit_win = (lp >= tgt) if d == "LONG" else (lp <= tgt)
                         hit_loss = (lp <= sl) if d == "LONG" else (lp >= sl)
@@ -2583,7 +2607,7 @@ def run_learning_cycle() -> int:
                 })
             for n in news[:1]:
                 extracted.append({
-                    "rule": f"News catalyst ({n['sentiment']}): '{n['title'][:95]}' — align 6H-12H direction with BTC.D & volume.",
+                    "rule": f"News catalyst ({n['sentiment']}): '{n['title'][:95]}' â€” align 6H-12H direction with BTC.D & volume.",
                     "bias": "LONG" if n["sentiment"] == "BULLISH" else ("SHORT" if n["sentiment"] == "BEARISH" else "BOTH"),
                     "source": f"RSS:{n['source']}",
                 })
