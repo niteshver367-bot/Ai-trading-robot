@@ -118,6 +118,8 @@
     .tag-gainer { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
     .tag-be { background: rgba(56, 189, 248, 0.2); color: #38bdf8; }
     .tag-smc { background: rgba(99, 102, 241, 0.2); color: #a5b4fc; border: 1px solid rgba(99, 102, 241, 0.35); }
+    .tag-limit { background: rgba(245, 183, 39, 0.22); color: #f5b727; }
+    .tag-market { background: rgba(22, 199, 132, 0.2); color: #16c784; }
 
     .price-right { text-align: right; }
     .live-px { font-size: 18px; font-weight: 800; }
@@ -584,7 +586,6 @@ function drawChart(sym) {
   const stepX = plotW / Math.max(candles.length, 1);
   const bodyW = Math.max(3, stepX * 0.65);
 
-  // Demand & Supply Order Blocks
   for (const z of (st.demand || [])) {
     if (z.high < pMin || z.low > pMax) continue;
     const y1 = clampY(yOf(z.high), padT, h - padB);
@@ -608,9 +609,7 @@ function drawChart(sym) {
     ctx.fillText("SUPPLY OB", padL + 75, Math.max(padT + 10, y1 + 10));
   }
 
-  // SMC Overlays (FVG, Fib 0.382-0.618, BOS, CHoCH, Liquidity Sweep)
   if (showSmc && st.smc) {
-    // 1. Fair Value Gaps (FVG)
     for (const f of (st.smc.fvgs || [])) {
       if (f.high < pMin || f.low > pMax) continue;
       const sx = xOfIdx(Math.max(0, f.idx - offset));
@@ -623,7 +622,6 @@ function drawChart(sym) {
       ctx.fillText("FVG", (w - padR) - 24, clampY((y1 + y2) / 2 + 3, padT + 9, h - padB - 3));
     }
 
-    // 2. Fibonacci Retracement 0.382 / 0.5 / 0.618
     const fib = st.smc.fib;
     if (fib) {
       [
@@ -648,7 +646,6 @@ function drawChart(sym) {
       });
     }
 
-    // 3. BOS & CHoCH structure lines
     const structItems = [...(st.smc.bos || []), ...(st.smc.choch || [])];
     structItems.forEach(item => {
       if (item.price < pMin || item.price > pMax) return;
@@ -673,7 +670,6 @@ function drawChart(sym) {
       ctx.fillText(item.label, (x1 + x2) / 2 - 12, sy - 3);
     });
 
-    // 4. Liquidity Sweeps (Sell-side / Buy-side)
     for (const lq of (st.smc.liquidity || [])) {
       if (lq.price < pMin || lq.price > pMax) continue;
       const sIdx = Math.max(0, lq.start_idx - offset);
@@ -696,7 +692,6 @@ function drawChart(sym) {
     }
   }
 
-  // Candlesticks
   candles.forEach((c, idx) => {
     const cx = xOfIdx(idx);
     const isUp = c.c >= c.o;
@@ -712,7 +707,6 @@ function drawChart(sym) {
     ctx.fillRect(cx - bodyW / 2, Math.min(yo, yc), bodyW, Math.max(1.5, Math.abs(yc - yo)));
   });
 
-  // EMA9
   if (emaVis.length === candles.length) {
     ctx.strokeStyle = "#38bdf8";
     ctx.lineWidth = 1.5;
@@ -726,7 +720,6 @@ function drawChart(sym) {
     ctx.stroke();
   }
 
-  // Pattern Callout Badges (Morning Star, Evening Star, Doji)
   if (showSmc && st.smc && st.smc.patterns) {
     for (const p of st.smc.patterns) {
       const vIdx = p.idx - offset;
@@ -866,11 +859,15 @@ function renderDashboard(data) {
         : `<span class="tag tag-gainer">🚀 EARLY 20%</span>`;
       const beBadge = s.tp1_hit ? `<span class="tag tag-be">🛡️ TP1 LOCKED (BE)</span>` : "";
       const smcBadges = (s.smc_tags || []).map(t => `<span class="tag tag-smc">${t}</span>`).join("");
+      const entryTypeBadge = s.entry_filled === false
+        ? `<span class="tag tag-limit">⏳ LIMIT</span>`
+        : `<span class="tag tag-market">✓ MARKET</span>`;
 
-      let bannerHtml = `<div class="audit-banner banner-active"><span>🟢 LIVE ENTRY READY (${s.setup_type || "EARLY 20% SMC"})</span><span>20-ML + SMC Verified</span></div>`;
+      let bannerHtml = `<div class="audit-banner banner-active"><span>🟢 LIVE ENTRY READY (${s.setup_type || "SMART 20% ENTRY"})</span><span>20-ML + SMC Verified</span></div>`;
       if (s.outcome_status === "WIN") bannerHtml = `<div class="audit-banner banner-win"><span>🎯 AUDITED WIN (TARGET HIT)</span><span>+${Number(s.live_pnl_pct||0).toFixed(2)}%${fmtLevSuffix(Number(s.live_pnl_pct||0))}</span></div>`;
       else if (s.outcome_status === "LOSS") bannerHtml = `<div class="audit-banner banner-loss"><span>🛑 AUDITED LOSS (SL HIT)</span><span>${Number(s.live_pnl_pct||0).toFixed(2)}%${fmtLevSuffix(Number(s.live_pnl_pct||0))}</span></div>`;
-      else if (s.tp1_hit) bannerHtml = `<div class="audit-banner banner-win"><span>🛡️ TP1 (+${Number(s.tp1_pct||6).toFixed(1)}%) HIT — SL AT ENTRY!</span><span>Trailing TP2 (+20%)</span></div>`;
+      else if (s.tp1_hit) bannerHtml = `<div class="audit-banner banner-win"><span>🛡️ TP1 (+${Number(s.tp1_pct||6).toFixed(1)}%) HIT — SL AT ENTRY!</span><span>Trailing TP2 (+${Number(s.target_pct||20).toFixed(0)}%)</span></div>`;
+      else if (s.entry_filled === false) bannerHtml = `<div class="audit-banner banner-wait"><span>⏳ WAITING FOR PULLBACK TO IDEAL ENTRY</span><span>Limit @ $${fmtPrice(s.entry_price)}</span></div>`;
 
       const chg24 = Number(s.change_24h || 0);
       const pnl = Number(s.live_pnl_pct || 0);
@@ -890,6 +887,7 @@ function renderDashboard(data) {
                   <span class="tag ${s.direction === 'SHORT' ? 'tag-short' : 'tag-long'}">${s.direction}</span>
                   <span class="tag">${s.exchange || 'OKX'}</span>
                   ${modeBadge}
+                  ${entryTypeBadge}
                   ${beBadge}
                 </div>
                 <div class="sym-wrap" style="margin-top:6px;">
@@ -915,9 +913,10 @@ function renderDashboard(data) {
 
             <div class="boxes-4">
               <div class="pbox">
-                <div class="plbl">ENTRY (LIVE)</div>
+                <div class="plbl">${s.entry_filled === false ? 'IDEAL ENTRY (LIMIT)' : 'ENTRY (LIVE)'}</div>
                 <div class="pval">$${fmtPrice(s.entry_price)}</div>
                 <div class="pinr">₹${Number(s.entry_price_inr||0).toFixed(2)}</div>
+                ${s.ideal_entry ? `<div class="pinr" style="color:#f5b727;font-size:10px;">Ideal: $${fmtPrice(s.ideal_entry)}</div>` : ''}
               </div>
               <div class="pbox">
                 <div class="plbl">${s.tp1_hit ? 'SL (BREAKEVEN 0%)' : `SL (-${slPct.toFixed(2)}%${selectedLev>1 ? ` / ${selectedLev}x:-${(slPct*selectedLev).toFixed(0)}%`:''})`}</div>
@@ -969,6 +968,7 @@ function renderDashboard(data) {
                 <div><b>Meta-Brain:</b> ${deb.meta_brain || ''}</div>
                 <div><b>Risk Judge:</b> ${deb.risk_judge || ''}</div>
                 <div><b>Macro/News:</b> ${deb.macro_news_judge || ''}</div>
+                <div><b>Entry Type:</b> ${deb.entry_type || ''}</div>
               </div>
             </details>
           </div>
