@@ -40,7 +40,7 @@ MAX_MEMORY_RULES_STORED = 900
 MAX_MISTAKES_STORED = 250
 
 HTTP_HEADERS = {
-    "User-Agent": "Mozilla/5.0 (compatible; CryptoFuturesAI/2.3)",
+    "User-Agent": "Mozilla/5.0 (compatible; CryptoFuturesAI/2.4)",
     "Accept": "application/json",
 }
 
@@ -185,7 +185,10 @@ def round_price(price: float) -> float:
 
 
 def normalize_symbol(raw: str) -> str:
-    s = raw.upper().replace("-USDT-SWAP", "USDT").replace("_USDT", "USDT").replace("-", "")
+    s = str(raw or "").upper().strip()
+    s = s.split(":")[0]
+    s = s.replace(".P", "").replace("/", "").replace(" ", "")
+    s = s.replace("-USDT-SWAP", "USDT").replace("_USDT", "USDT").replace("-", "")
     if not s.endswith("USDT"):
         s = re.sub(r"USDT.*$", "", s) + "USDT"
     return s
@@ -378,30 +381,100 @@ def _normalize_memory_rule(item: Any) -> Optional[Dict[str, Any]]:
     return None
 
 
+def _migrate_or_validate_signal(s: Any, usd_inr: float) -> Optional[Dict[str, Any]]:
+    if not isinstance(s, dict) or not s.get("symbol"):
+        return None
+
+    sym = normalize_symbol(str(s["symbol"]))
+    if len(sym) <= 4:
+        return None
+
+    entry_px = safe_float(s.get("entry_price") or s.get("entry") or s.get("buy_price") or s.get("open_price"))
+    target_px = safe_float(s.get("target_price") or s.get("target") or s.get("tp") or s.get("take_profit"))
+    sl_px = safe_float(s.get("stop_loss") or s.get("sl"))
+
+    if entry_px <= 0 or target_px <= 0 or sl_px <= 0:
+        return None
+
+    locked_at = safe_float(s.get("locked_at_ts") or s.get("timestamp"), 0.0)
+    if locked_at <= 0:
+        return None
+
+    hold_hrs = safe_float(s.get("hold_hours"), 8.0)
+    expires_at = safe_float(s.get("lock_expires_ts"), locked_at + LOCK_DURATION_SECONDS)
+    direction = str(s.get("direction") or ("LONG" if target_px > entry_px else "SHORT")).upper()
+    live_px = safe_float(s.get("live_price"), entry_px)
+
+    sl_pct = safe_float(
+        s.get("sl_pct") or s.get("sl_percent"),
+        round(abs(entry_px - sl_px) / entry_px * 100.0, 2),
+    )
+    target_pct = safe_float(
+        s.get("target_pct") or s.get("target_percent"),
+        round(abs(target_px - entry_px) / entry_px * 100.0, 2),
+    )
+
+    ex = str(s.get("exchange") or "OKX").upper()
+    if ex in ("UNDEFINED", "NULL", "NONE", ""):
+        ex = "OKX"
+    raw_sym = str(s.get("raw_symbol") or "")
+    if raw_sym.lower() in ("undefined", "null", "none", ""):
+        raw_sym = f"{sym[:-4]}-USDT-SWAP" if ex == "OKX" else f"{sym[:-4]}_USDT"
+
+    s["symbol"] = sym
+    s["raw_symbol"] = raw_sym
+    s["exchange"] = ex
+    s["direction"] = direction
+    s["ml_score"] = round(safe_float(s.get("ml_score"), 65.0), 1)
+    s["rf_votes"] = int(safe_float(s.get("rf_votes"), 6))
+    s["et_votes"] = int(safe_float(s.get("et_votes"), 6))
+    s["entry_price"] = round_price(entry_px)
+    s["target_price"] = round_price(target_px)
+    s["stop_loss"] = round_price(sl_px)
+    s["live_price"] = round_price(live_px)
+    s["entry_price_inr"] = safe_float(s.get("entry_price_inr"), round(entry_px * usd_inr, 2))
+    s["target_price_inr"] = safe_float(s.get("target_price_inr"), round(target_px * usd_inr, 2))
+    s["stop_loss_inr"] = safe_float(s.get("stop_loss_inr"), round(sl_px * usd_inr, 2))
+    s["live_price_inr"] = safe_float(s.get("live_price_inr"), round(live_px * usd_inr, 2))
+    s["sl_pct"] = round(sl_pct, 2)
+    s["target_pct"] = round(target_pct, 2)
+    s["rr_ratio"] = safe_float(s.get("rr_ratio"), round(target_pct / max(sl_pct, 0.1), 2))
+    s["hold_hours"] = hold_hrs
+    s["entry_time_ist"] = str(s.get("entry_time_ist") or format_ist(locked_at))
+    s["exit_time_ist"] = str(s.get("exit_time_ist") or format_ist(locked_at + hold_hrs * 3600.0))
+    s["locked_at_ts"] = locked_at
+    s["lock_expires_ts"] = expires_at
+    s.setdefault("outcome_status", "ACTIVE")
+    s.setdefault("audited", False)
+    s.setdefault("entry_filled", True)
+    s.setdefault("live_pnl_pct", 0.0)
+    return s
+
+
 def load_initial_github_state() -> None:
     trades_data, trades_sha, trades_status = github_read_json("live_trades.json")
     if trades_status == "ok" and trades_data is not None:
         raw_list = trades_data if isinstance(trades_data, list) else trades_data.get("signals", trades_data.get("trades", []))
         now = now_ts()
+        with STATE_LOCK:
+            usd_inr = STATE["macro"]["usd_inr"]
         loaded_signals = []
-        for s in raw_list:
-            if not isinstance(s, dict) or not s.get("symbol"):
+        had_corrupt = False
+        for raw_s in raw_list:
+            migrated = _migrate_or_validate_signal(raw_s, usd_inr)
+            if migrated is None:
+                had_corrupt = True
                 continue
-            locked_at = safe_float(s.get("locked_at_ts"), now)
-            expires_at = safe_float(s.get("lock_expires_ts"), locked_at + LOCK_DURATION_SECONDS)
-            s["locked_at_ts"] = locked_at
-            s["lock_expires_ts"] = expires_at
-            s.setdefault("outcome_status", "ACTIVE")
-            s.setdefault("audited", False)
-            s.setdefault("entry_filled", True)
-            if expires_at > now or not s["audited"]:
-                loaded_signals.append(s)
+            if migrated["lock_expires_ts"] > now or not migrated["audited"]:
+                loaded_signals.append(migrated)
         with STATE_LOCK:
             STATE["signals"] = loaded_signals[:MAX_ACTIVE_SIGNALS]
             STATE["github_loaded"]["live_trades"] = True
             STATE["github_safe_to_write"]["live_trades"] = True
             if trades_sha:
                 STATE["github_shas"]["live_trades.json"] = trades_sha
+        if had_corrupt:
+            threading.Thread(target=save_signals_to_github, daemon=True).start()
     elif trades_status == "not_found":
         with STATE_LOCK:
             STATE["github_safe_to_write"]["live_trades"] = True
@@ -423,7 +496,6 @@ def load_initial_github_state() -> None:
                 seen_ids.add(norm["id"])
                 parsed_rules.append(norm)
         with STATE_LOCK:
-            existing_ids = {r["id"] for r in STATE["memory_rules"]}
             merged_rules = parsed_rules + [r for r in STATE["memory_rules"] if r["id"] not in seen_ids]
             STATE["memory_rules"] = merged_rules[-MAX_MEMORY_RULES_STORED:]
             STATE["memory_raw_meta"] = meta
@@ -668,7 +740,14 @@ def _aggregate_candles(candles: List[Dict[str, float]], factor: int) -> List[Dic
 
 def fetch_candles(symbol: str, exchange: str, raw_symbol: str, tf: str, limit: int = 120) -> List[Dict[str, float]]:
     norm_sym = normalize_symbol(symbol)
-    cache_key = (norm_sym, exchange, tf, limit)
+    ex = str(exchange or "OKX").upper()
+    if ex in ("UNDEFINED", "NULL", "NONE", ""):
+        ex = "OKX"
+    raw_sym_clean = str(raw_symbol or "")
+    if raw_sym_clean.lower() in ("undefined", "null", "none"):
+        raw_sym_clean = ""
+
+    cache_key = (norm_sym, ex, tf, limit)
     ttl = 12 if tf == "00s" else (45 if tf in ("5m", "15m") else 180)
     now = now_ts()
 
@@ -726,6 +805,29 @@ def fetch_candles(symbol: str, exchange: str, raw_symbol: str, tf: str, limit: i
         except Exception:
             return []
 
+    def try_binance(sym_usdt: str, interval: str, req_limit: int) -> List[Dict[str, float]]:
+        url = f"https://fapi.binance.com/fapi/v1/klines?symbol={sym_usdt}&interval={interval}&limit={req_limit}"
+        try:
+            r = HTTP_SESSION.get(url, headers=HTTP_HEADERS, timeout=8)
+            if r.status_code != 200:
+                return []
+            rows = r.json()
+            if not isinstance(rows, list):
+                return []
+            parsed = []
+            for row in rows:
+                parsed.append({
+                    "t": int(safe_float(row[0]) / 1000.0),
+                    "o": safe_float(row[1]),
+                    "h": safe_float(row[2]),
+                    "l": safe_float(row[3]),
+                    "c": safe_float(row[4]),
+                    "v": safe_float(row[5]),
+                })
+            return [c for c in parsed if c["c"] > 0]
+        except Exception:
+            return []
+
     okx_bar_map = {
         "00s": ("1m", limit),
         "5m": ("5m", limit),
@@ -748,11 +850,22 @@ def fetch_candles(symbol: str, exchange: str, raw_symbol: str, tf: str, limit: i
         "1M": ("30d", 48),
         "1Y": ("30d", 60),
     }
+    bin_bar_map = {
+        "00s": ("1m", limit),
+        "5m": ("5m", limit),
+        "15m": ("15m", limit),
+        "1H": ("1h", limit),
+        "4H": ("4h", limit),
+        "1D": ("1d", limit),
+        "1W": ("1w", 104),
+        "1M": ("1M", 48),
+        "1Y": ("1M", 60),
+    }
 
-    okx_sym = raw_symbol if exchange == "OKX" and "-SWAP" in raw_symbol else f"{norm_sym[:-4]}-USDT-SWAP"
-    gate_sym = raw_symbol if exchange == "GATE" and "_USDT" in raw_symbol else f"{norm_sym[:-4]}_USDT"
+    okx_sym = raw_sym_clean if ex == "OKX" and "-SWAP" in raw_sym_clean else f"{norm_sym[:-4]}-USDT-SWAP"
+    gate_sym = raw_sym_clean if ex == "GATE" and "_USDT" in raw_sym_clean else f"{norm_sym[:-4]}_USDT"
 
-    if exchange == "OKX":
+    if ex == "OKX":
         bar, lim = okx_bar_map.get(tf, ("1H", limit))
         candles = try_okx(okx_sym, bar, lim)
         if not candles:
@@ -765,8 +878,16 @@ def fetch_candles(symbol: str, exchange: str, raw_symbol: str, tf: str, limit: i
             bar, lim = okx_bar_map.get(tf, ("1H", limit))
             candles = try_okx(okx_sym, bar, lim)
 
+    if not candles:
+        bbar, blim = bin_bar_map.get(tf, ("1h", limit))
+        candles = try_binance(norm_sym, bbar, blim)
+
     if tf in ("1W", "1M", "1Y") and len(candles) < 6:
-        daily = try_okx(okx_sym, "1Dutc", 300) or try_gate(gate_sym, "1d", 300)
+        daily = (
+            try_okx(okx_sym, "1Dutc", 300)
+            or try_gate(gate_sym, "1d", 300)
+            or try_binance(norm_sym, "1d", 300)
+        )
         if daily:
             if tf == "1W":
                 candles = _aggregate_candles(daily, 7)
@@ -801,7 +922,7 @@ def fetch_news_rss() -> Tuple[List[Dict[str, Any]], float]:
 
     for source_name, rss_url in RSS_SOURCES:
         try:
-            r = HTTP_SESSION.get(rss_url, headers={"User-Agent": "CryptoAI-Bot/2.3"}, timeout=7)
+            r = HTTP_SESSION.get(rss_url, headers={"User-Agent": "CryptoAI-Bot/2.4"}, timeout=7)
             if r.status_code != 200:
                 continue
             root = ET.fromstring(r.content)
@@ -1273,7 +1394,7 @@ def run_20ml_analysis(
     with STATE_LOCK:
         req_score = float(STATE["robot_stats"].get("active_min_ml_score", BASE_MIN_ML_SCORE))
         req_trees = int(STATE["robot_stats"].get("active_min_trees", 12))
-        recent_outcomes = list(STATE["recent_outcomes"][-4:])
+        recent_outcomes = list(STATE["recent_outcomes"][-6:])
 
     dir_outcomes = [o for o in recent_outcomes if o.get("direction") == candidate_dir and (now - o.get("ts", 0)) < 6 * 3600]
     if len(dir_outcomes) >= 2 and all(o.get("outcome") == "LOSS" for o in dir_outcomes[-2:]):
@@ -1551,27 +1672,26 @@ def update_live_prices_only() -> None:
                 sig["change_24h"] = round(tk["change_24h"], 2)
 
             lp = safe_float(sig.get("live_price"))
-            ent = safe_float(sig.get("entry_price"), lp)
+            ent = safe_float(sig.get("entry_price"))
+            tgt = safe_float(sig.get("target_price"))
+            sl = safe_float(sig.get("stop_loss"))
             d = sig.get("direction", "LONG")
             expired = sig.get("lock_expires_ts", 0) <= now
 
-            if not sig.get("audited", False):
+            if not sig.get("audited", False) and lp > 0 and ent > 0 and tgt > 0 and sl > 0:
                 if not sig.get("entry_filled", True):
                     filled_now = (lp <= ent) if d == "LONG" else (lp >= ent)
-                    if filled_now and lp > 0:
+                    if filled_now:
                         sig["entry_filled"] = True
                         sig["filled_at_ts"] = now
                         newly_filled = True
 
                 if sig.get("entry_filled", True):
-                    if ent > 0 and lp > 0:
-                        if d == "SHORT":
-                            sig["live_pnl_pct"] = round(((ent - lp) / ent) * 100.0, 2)
-                        else:
-                            sig["live_pnl_pct"] = round(((lp - ent) / ent) * 100.0, 2)
+                    if d == "SHORT":
+                        sig["live_pnl_pct"] = round(((ent - lp) / ent) * 100.0, 2)
+                    else:
+                        sig["live_pnl_pct"] = round(((lp - ent) / ent) * 100.0, 2)
 
-                    tgt = safe_float(sig.get("target_price"))
-                    sl = safe_float(sig.get("stop_loss"))
                     hit_win = (lp >= tgt) if d == "LONG" else (lp <= tgt)
                     hit_loss = (lp <= sl) if d == "LONG" else (lp >= sl)
 
@@ -1579,7 +1699,7 @@ def update_live_prices_only() -> None:
                         sig["outcome_status"] = "WIN"
                         sig["audited"] = True
                         sig["exit_price"] = tgt
-                        sig["live_pnl_pct"] = round(abs((tgt - ent) / ent) * 100.0, 2) if ent > 0 else sig.get("target_pct", 0.0)
+                        sig["live_pnl_pct"] = round(abs((tgt - ent) / ent) * 100.0, 2)
                         STATE["robot_stats"]["audit_wins"] += 1
                         STATE["recent_outcomes"].append({"direction": d, "outcome": "WIN", "ts": now})
                         STATE["recent_outcomes"] = STATE["recent_outcomes"][-20:]
@@ -1589,7 +1709,7 @@ def update_live_prices_only() -> None:
                         sig["outcome_status"] = "LOSS"
                         sig["audited"] = True
                         sig["exit_price"] = sl
-                        sig["live_pnl_pct"] = round(-abs((sl - ent) / ent) * 100.0, 2) if ent > 0 else -abs(sig.get("sl_pct", 0.0))
+                        sig["live_pnl_pct"] = round(-abs((sl - ent) / ent) * 100.0, 2)
                         STATE["robot_stats"]["audit_losses"] += 1
                         STATE["recent_outcomes"].append({"direction": d, "outcome": "LOSS", "ts": now})
                         STATE["recent_outcomes"] = STATE["recent_outcomes"][-20:]
@@ -1691,7 +1811,7 @@ def fetch_youtube_candidates() -> List[Dict[str, str]]:
     for ch_name, ch_id in YOUTUBE_CHANNELS:
         url = f"https://www.youtube.com/feeds/videos.xml?channel_id={ch_id}"
         try:
-            r = HTTP_SESSION.get(url, headers={"User-Agent": "CryptoAI-Bot/2.3"}, timeout=7)
+            r = HTTP_SESSION.get(url, headers={"User-Agent": "CryptoAI-Bot/2.4"}, timeout=7)
             if r.status_code != 200:
                 continue
             root = ET.fromstring(r.content)
@@ -1967,7 +2087,7 @@ def get_candles(
 ):
     if tf not in TIMEFRAME_LIST:
         tf = "1H"
-    candles = fetch_candles(symbol, exchange.upper(), raw_symbol, tf, limit=100)
+    candles = fetch_candles(symbol, exchange, raw_symbol, tf, limit=100)
     bmp = detect_bmp_zones(candles)
     return {
         "symbol": normalize_symbol(symbol),
