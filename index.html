@@ -46,6 +46,28 @@
       padding: 5px 12px; font-size: 12px; font-weight: 600;
     }
     .pill b { color: #38bdf8; }
+    .controls-row {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+    .mode-switch {
+      display: inline-flex; background: #090d16; border: 1px solid var(--border);
+      border-radius: 10px; padding: 3px; gap: 4px;
+    }
+    .mode-btn {
+      padding: 7px 12px; font-size: 12px; font-weight: 700; border-radius: 8px;
+      background: transparent; color: var(--muted); border: none; cursor: pointer;
+    }
+    .mode-btn.active-gainers { background: linear-gradient(135deg, #ea580c, #f59e0b); color: #fff; }
+    .mode-btn.active-sniper { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+    .lev-bar {
+      display: inline-flex; align-items: center; gap: 4px; background: var(--card2);
+      border: 1px solid var(--border); border-radius: 10px; padding: 4px 8px; font-size: 11px; color: var(--muted);
+    }
+    .lev-btn {
+      padding: 3px 7px; font-size: 11px; font-weight: 700; border-radius: 6px;
+      background: #172033; color: var(--muted); border: none; cursor: pointer;
+    }
+    .lev-btn.active { background: var(--blue); color: #fff; }
     .actions { display: flex; gap: 8px; flex-wrap: wrap; }
     button {
       border: none; border-radius: 10px; padding: 9px 15px; font-size: 13px;
@@ -72,7 +94,7 @@
     }
     .audit-banner {
       padding: 7px 14px; font-size: 12px; font-weight: 700;
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
     }
     .banner-win { background: rgba(22, 199, 132, 0.16); color: var(--green); border-bottom: 1px solid rgba(22, 199, 132, 0.3); }
     .banner-loss { background: rgba(234, 57, 67, 0.16); color: var(--red); border-bottom: 1px solid rgba(234, 57, 67, 0.3); }
@@ -91,6 +113,8 @@
     .tag-short { background: rgba(234, 57, 67, 0.18); color: var(--red); }
     .tag-ml { background: rgba(139, 92, 246, 0.2); color: #c4b5fd; }
     .tag-lock { background: rgba(245, 183, 39, 0.16); color: var(--yellow); }
+    .tag-sniper { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .tag-gainer { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
 
     .price-right { text-align: right; }
     .live-px { font-size: 18px; font-weight: 800; }
@@ -175,10 +199,26 @@
         <div class="sub-ist" id="headerClock">Syncing exact server IST...</div>
       </div>
       <div class="actions">
-        <button class="btn-scan" id="btnScan" onclick="triggerScan(true)">Scan Gainers Now</button>
+        <button class="btn-scan" id="btnScan" onclick="triggerScan(true)">Scan Now</button>
         <button class="btn-learn" id="btnLearn" onclick="triggerLearn()">Learn Now</button>
       </div>
     </div>
+
+    <div class="controls-row">
+      <div class="mode-switch">
+        <button class="mode-btn active-gainers" id="modeGainers" onclick="switchMode('gainers')">🔥 Gainers Mode</button>
+        <button class="mode-btn" id="modeSniper" onclick="switchMode('sniper')">🎯 Sniper Mode (65%+ ML)</button>
+      </div>
+      <div class="lev-bar">
+        <span>Lev:</span>
+        <button class="lev-btn active" data-lev="1" onclick="setLev(1)">1x</button>
+        <button class="lev-btn" data-lev="3" onclick="setLev(3)">3x</button>
+        <button class="lev-btn" data-lev="5" onclick="setLev(5)">5x</button>
+        <button class="lev-btn" data-lev="10" onclick="setLev(10)">10x</button>
+        <button class="lev-btn" data-lev="20" onclick="setLev(20)">20x</button>
+      </div>
+    </div>
+
     <div class="pills">
       <div class="pill">Strategies Learned: <b id="statStrategies">0</b></div>
       <div class="pill">Live Signals: <b id="statSignals">0</b></div>
@@ -207,6 +247,8 @@ const TF_SEC = { "00s": 60, "5m": 300, "15m": 900, "1H": 3600, "4H": 14400, "1D"
 let serverOffsetMs = 0;
 let dashboardData = null;
 let scanPollTimer = null;
+let currentMode = "gainers";
+let selectedLev = 1;
 const chartStates = {};
 const wsConnections = {};
 const wsSubscriptions = {};
@@ -240,11 +282,39 @@ function fmtDuration(sec) {
   return `${h}H ${String(m).padStart(2, "0")}M ${String(r).padStart(2, "0")}S`;
 }
 
-async function triggerScan(fresh = true) {
+function fmtLevSuffix(pct1x) {
+  if (selectedLev <= 1) return "";
+  const roe = pct1x * selectedLev;
+  return ` (${selectedLev}x: ${roe >= 0 ? "+" : ""}${roe.toFixed(1)}%)`;
+}
+
+function setLev(lev) {
+  selectedLev = lev;
+  document.querySelectorAll(".lev-btn").forEach(b => {
+    b.classList.toggle("active", Number(b.dataset.lev) === lev);
+  });
+  if (dashboardData) renderDashboard(dashboardData);
+}
+
+function updateModeButtons(mode) {
+  currentMode = mode === "sniper" ? "sniper" : "gainers";
+  const gBtn = document.getElementById("modeGainers");
+  const sBtn = document.getElementById("modeSniper");
+  gBtn.className = "mode-btn" + (currentMode === "gainers" ? " active-gainers" : "");
+  sBtn.className = "mode-btn" + (currentMode === "sniper" ? " active-sniper" : "");
+}
+
+function switchMode(mode) {
+  updateModeButtons(mode);
+  triggerScan(true, mode);
+}
+
+async function triggerScan(fresh = true, modeOverride = "") {
+  const modeToUse = modeOverride || currentMode;
   const b = document.getElementById("btnScan");
   b.disabled = true;
-  b.textContent = "Scanning Gainers...";
-  try { await fetch(`/api/scan?fresh=${fresh}`, { method: "POST" }); } catch (e) {}
+  b.textContent = modeToUse === "sniper" ? "Scanning Sniper..." : "Scanning Gainers...";
+  try { await fetch(`/api/scan?fresh=${fresh}&mode=${modeToUse}`, { method: "POST" }); } catch (e) {}
 
   if (scanPollTimer) clearInterval(scanPollTimer);
   let tries = 0;
@@ -256,7 +326,7 @@ async function triggerScan(fresh = true) {
       clearInterval(scanPollTimer);
       scanPollTimer = null;
       b.disabled = false;
-      b.textContent = "Scan Gainers Now";
+      b.textContent = "Scan Now";
     }
   }, 2000);
 }
@@ -308,7 +378,7 @@ function applyLivePriceTick(sym, price, tsMs) {
       } else {
         const ent = Number(st.sig.entry_price || price);
         const pct = st.sig.direction === "SHORT" ? ((ent - price) / ent) * 100 : ((price - ent) / ent) * 100;
-        pnlEl.textContent = `Live vs Entry: ${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%`;
+        pnlEl.textContent = `Live vs Entry: ${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%${fmtLevSuffix(pct)}`;
         pnlEl.className = `pnl-txt ${pct >= 0 ? "pos" : "neg"}`;
       }
     }
@@ -318,7 +388,7 @@ function applyLivePriceTick(sym, price, tsMs) {
 }
 
 function connectExchangeWebSockets(signals) {
-  const byEx = { OKX: [], GATE: [], BINANCE: [] };
+  const byEx = { OKX: [], GATE: [], BINANCE: [], BYBIT: [] };
   for (const s of signals) {
     const ex = (s.exchange || "OKX").toUpperCase();
     if (byEx[ex]) byEx[ex].push(s);
@@ -403,6 +473,32 @@ function connectExchangeWebSockets(signals) {
       } catch (e) {}
     }
   }
+
+  if (byEx.BYBIT.length) {
+    const args = byEx.BYBIT.map(s => `tickers.${s.symbol}`);
+    const key = args.slice().sort().join(",");
+    if (wsSubscriptions.BYBIT !== key) {
+      wsSubscriptions.BYBIT = key;
+      if (wsConnections.BYBIT) { try { wsConnections.BYBIT.close(); } catch (e) {} }
+      try {
+        const ws = new WebSocket("wss://stream.bybit.com/v5/public/linear");
+        wsConnections.BYBIT = ws;
+        ws.onopen = () => {
+          for (let i = 0; i < args.length; i += 10) {
+            ws.send(JSON.stringify({ op: "subscribe", args: args.slice(i, i + 10) }));
+          }
+        };
+        ws.onmessage = (ev) => {
+          try {
+            const msg = JSON.parse(ev.data);
+            if (msg.data && msg.data.symbol && msg.data.lastPrice) {
+              applyLivePriceTick(msg.data.symbol.toUpperCase(), parseFloat(msg.data.lastPrice), msg.ts || exactNowMs());
+            }
+          } catch (e) {}
+        };
+      } catch (e) {}
+    }
+  }
 }
 
 async function fetchCandles(sym, tf) {
@@ -458,7 +554,6 @@ function drawChart(sym) {
   ctx.fillStyle = "#090d16";
   ctx.fillRect(0, 0, w, h);
 
-  // Show last 55 candles so candlesticks are wide, crisp and fit the screen
   const allCandles = st.candles;
   const visCount = 55;
   const offset = Math.max(0, allCandles.length - visCount);
@@ -475,7 +570,6 @@ function drawChart(sym) {
   for (const c of candles) { visPrices.push(c.h, c.l); }
   for (const e of emaVis) { if (isFinite(e) && e > 0) visPrices.push(e); }
 
-  // 100% Fit-to-Screen Y-axis strictly around visible candles
   let pMin = Math.min(...visPrices);
   let pMax = Math.max(...visPrices);
   const span = Math.max(pMax - pMin, livePx * 0.003);
@@ -486,7 +580,6 @@ function drawChart(sym) {
   const stepX = plotW / Math.max(candles.length, 1);
   const bodyW = Math.max(3, stepX * 0.65);
 
-  // Draw Demand & Supply BMP Zones cleanly without overlapping text
   for (const z of (st.demand || [])) {
     if (z.high < pMin || z.low > pMax) continue;
     const y1 = clampY(yOf(z.high), padT, h - padB);
@@ -510,7 +603,6 @@ function drawChart(sym) {
     ctx.fillText("SUPPLY BMP", padL + 82, Math.max(padT + 10, y1 + 10));
   }
 
-  // Candlesticks
   candles.forEach((c, idx) => {
     const cx = padL + idx * stepX + stepX / 2;
     const isUp = c.c >= c.o;
@@ -526,7 +618,6 @@ function drawChart(sym) {
     ctx.fillRect(cx - bodyW / 2, Math.min(yo, yc), bodyW, Math.max(1.5, Math.abs(yc - yo)));
   });
 
-  // EMA9
   if (emaVis.length === candles.length) {
     ctx.strokeStyle = "#38bdf8";
     ctx.lineWidth = 1.6;
@@ -625,6 +716,7 @@ function bindCanvasEvents(sym) {
 function renderDashboard(data) {
   dashboardData = data;
   if (data.server_ts_ms) serverOffsetMs = data.server_ts_ms - Date.now();
+  if (data.scan_mode) updateModeButtons(data.scan_mode);
 
   const rs = data.robot_stats || {};
   const m = data.macro || {};
@@ -646,7 +738,7 @@ function renderDashboard(data) {
   const container = document.getElementById("signalsContainer");
   const signals = data.signals || [];
   if (!signals.length) {
-    container.innerHTML = `<div class="section-card">No active setups right now. Click <b>Scan Gainers Now</b> to scan top gainers & movers.</div>`;
+    container.innerHTML = `<div class="section-card">No setups found in <b>${currentMode.toUpperCase()}</b> mode right now. Click <b>Scan Now</b> or switch mode!</div>`;
   } else {
     container.innerHTML = signals.map(s => {
       const sym = s.symbol;
@@ -654,13 +746,20 @@ function renderDashboard(data) {
       chartStates[sym] = chartStates[sym] || { tf: prevTf, candles: [], ema9: [], demand: [], supply: [], hoverIdx: null, lastWsTs: 0 };
       chartStates[sym].sig = s;
 
-      let bannerHtml = `<div class="audit-banner banner-active"><span>🟢 LIVE ENTRY READY (${s.setup_type || "LIVE MOMENTUM"})</span><span>20-ML Verified</span></div>`;
-      if (s.outcome_status === "WIN") bannerHtml = `<div class="audit-banner banner-win"><span>🎯 AUDITED WIN (TARGET HIT)</span><span>+${Number(s.live_pnl_pct||0).toFixed(2)}% Verified</span></div>`;
-      else if (s.outcome_status === "LOSS") bannerHtml = `<div class="audit-banner banner-loss"><span>🛑 AUDITED LOSS (SL HIT)</span><span>${Number(s.live_pnl_pct||0).toFixed(2)}% Logged</span></div>`;
-      else if (!s.entry_filled) bannerHtml = `<div class="audit-banner banner-wait"><span>⏳ PULLBACK ENTRY (${s.setup_type || "PULLBACK"})</span><span>Fills at $${fmtPrice(s.entry_price)}</span></div>`;
+      const isSniperCard = s.scan_mode === "sniper";
+      const modeBadge = isSniperCard
+        ? `<span class="tag tag-sniper">🎯 SNIPER</span>`
+        : `<span class="tag tag-gainer">🔥 GAINER</span>`;
+
+      let bannerHtml = `<div class="audit-banner banner-active"><span>🟢 LIVE ENTRY READY (${s.setup_type || "TOP GAINER LIVE"})</span><span>20-ML Verified</span></div>`;
+      if (s.outcome_status === "WIN") bannerHtml = `<div class="audit-banner banner-win"><span>🎯 AUDITED WIN (TARGET HIT)</span><span>+${Number(s.live_pnl_pct||0).toFixed(2)}%${fmtLevSuffix(Number(s.live_pnl_pct||0))}</span></div>`;
+      else if (s.outcome_status === "LOSS") bannerHtml = `<div class="audit-banner banner-loss"><span>🛑 AUDITED LOSS (SL HIT)</span><span>${Number(s.live_pnl_pct||0).toFixed(2)}%${fmtLevSuffix(Number(s.live_pnl_pct||0))}</span></div>`;
+      else if (!s.entry_filled) bannerHtml = `<div class="audit-banner banner-wait"><span>⏳ PULLBACK ENTRY (${s.setup_type || "SNIPER PULLBACK"})</span><span>Fills at $${fmtPrice(s.entry_price)}</span></div>`;
 
       const chg24 = Number(s.change_24h || 0);
       const pnl = Number(s.live_pnl_pct || 0);
+      const slPct = Number(s.sl_pct || 0);
+      const tgtPct = Number(s.target_pct || 0);
       const deb = s.peer_debate || {};
 
       return `
@@ -673,6 +772,7 @@ function renderDashboard(data) {
                   <span class="sym">${sym}</span>
                   <span class="tag ${s.direction === 'SHORT' ? 'tag-short' : 'tag-long'}">${s.direction}</span>
                   <span class="tag">${s.exchange || 'OKX'}</span>
+                  ${modeBadge}
                 </div>
                 <div class="sym-wrap" style="margin-top:6px;">
                   <span class="tag tag-ml">${Number(s.ml_score||0).toFixed(0)}% ML</span>
@@ -683,7 +783,7 @@ function renderDashboard(data) {
                 <div class="live-px" id="livepx-${sym}">$${fmtPrice(s.live_price)}</div>
                 <div class="inr-px" id="liveinr-${sym}">₹${Number(s.live_price_inr||0).toFixed(2)}</div>
                 <div class="pnl-txt ${pnl>=0?'pos':'neg'}" id="livepnl-${sym}">
-                  ${!s.entry_filled && !s.audited ? "Waiting Pullback Entry" : `Live vs Entry: ${pnl>=0?'+':''}${pnl.toFixed(2)}%`}
+                  ${!s.entry_filled && !s.audited ? "Waiting Pullback Entry" : `Live vs Entry: ${pnl>=0?'+':''}${pnl.toFixed(2)}%${fmtLevSuffix(pnl)}`}
                 </div>
               </div>
             </div>
@@ -701,12 +801,12 @@ function renderDashboard(data) {
                 <div class="pinr">₹${Number(s.entry_price_inr||0).toFixed(2)}</div>
               </div>
               <div class="pbox">
-                <div class="plbl">STOP-LOSS (-${Number(s.sl_pct||0).toFixed(2)}%)</div>
+                <div class="plbl">STOP-LOSS (-${slPct.toFixed(2)}%${selectedLev>1 ? ` / ${selectedLev}x: -${(slPct*selectedLev).toFixed(1)}%` : ''})</div>
                 <div class="pval neg">$${fmtPrice(s.stop_loss)}</div>
                 <div class="pinr">₹${Number(s.stop_loss_inr||0).toFixed(2)}</div>
               </div>
               <div class="pbox">
-                <div class="plbl">TARGET (+${Number(s.target_pct||0).toFixed(2)}%)</div>
+                <div class="plbl">TARGET (+${tgtPct.toFixed(2)}%${selectedLev>1 ? ` / ${selectedLev}x: +${(tgtPct*selectedLev).toFixed(1)}%` : ''})</div>
                 <div class="pval pos">$${fmtPrice(s.target_price)}</div>
                 <div class="pinr">₹${Number(s.target_price_inr||0).toFixed(2)}</div>
               </div>
@@ -801,4 +901,4 @@ loadDashboard();
 setInterval(loadDashboard, 15000);
 </script>
 </body>
-</html>
+</html> 
