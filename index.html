@@ -70,11 +70,12 @@
     .lev-btn.active { background: var(--blue); color: #fff; }
     .actions { display: flex; gap: 8px; flex-wrap: wrap; }
     button {
-      border: none; border-radius: 10px; padding: 9px 15px; font-size: 13px;
+      border: none; border-radius: 10px; padding: 9px 14px; font-size: 13px;
       font-weight: 700; cursor: pointer; color: #fff; transition: 0.15s;
     }
     .btn-scan { background: linear-gradient(135deg, #6366f1, #8b5cf6); }
     .btn-learn { background: #1e293b; border: 1px solid var(--border); }
+    .btn-reset { background: #291820; border: 1px solid #522536; color: #fda4af; font-size: 12px; padding: 8px 11px; }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .macro-grid {
@@ -201,6 +202,7 @@
       <div class="actions">
         <button class="btn-scan" id="btnScan" onclick="triggerScan(true)">Scan Now</button>
         <button class="btn-learn" id="btnLearn" onclick="triggerLearn()">Learn Now</button>
+        <button class="btn-reset" id="btnReset" onclick="resetAudit()">Reset Audit</button>
       </div>
     </div>
 
@@ -224,6 +226,7 @@
       <div class="pill">Live Signals: <b id="statSignals">0</b></div>
       <div class="pill">Win Rate: <b id="statWinRate">0%</b> (<span id="statAccStatus">CALIBRATING</span>)</div>
       <div class="pill">Calibration: <b id="statCalib">58% ML • 11/20 Trees</b></div>
+      <div class="pill">Regime: <b id="statRegime">NEUTRAL</b></div>
       <div class="pill">Universe: <b id="statUniverse">250+</b> Coins</div>
     </div>
   </div>
@@ -318,7 +321,7 @@ async function triggerScan(fresh = true, modeOverride = "") {
   const modeToUse = modeOverride || currentMode;
   const b = document.getElementById("btnScan");
   b.disabled = true;
-  b.textContent = modeToUse === "sniper" ? "Scanning Sniper..." : "Scanning Gainers...";
+  b.textContent = modeToUse === "sniper" ? "Scanning Sniper..." : "Scanning...";
   try { await fetch(`/api/scan?fresh=${fresh}&mode=${modeToUse}`, { method: "POST" }); } catch (e) {}
 
   if (scanPollTimer) clearInterval(scanPollTimer);
@@ -341,6 +344,14 @@ async function triggerLearn() {
   b.disabled = true; b.textContent = "Learning...";
   try { await fetch("/api/learn", { method: "POST" }); } catch (e) {}
   setTimeout(() => { b.disabled = false; b.textContent = "Learn Now"; loadDashboard(); }, 3000);
+}
+
+async function resetAudit() {
+  const b = document.getElementById("btnReset");
+  b.disabled = true;
+  try { await fetch("/api/reset-audit", { method: "POST" }); } catch (e) {}
+  await loadDashboard();
+  b.disabled = false;
 }
 
 function applyLivePriceTick(sym, price, tsMs) {
@@ -699,11 +710,13 @@ function renderDashboard(data) {
 
   const rs = data.robot_stats || {};
   const m = data.macro || {};
+  const regime = m.market_regime || "NEUTRAL";
   document.getElementById("statStrategies").textContent = rs.total_strategies_learned ?? 0;
   document.getElementById("statSignals").textContent = (data.signals || []).length;
   document.getElementById("statWinRate").textContent = `${rs.win_rate_pct ?? 0}%`;
   document.getElementById("statAccStatus").textContent = rs.accuracy_status || "CALIBRATING";
   document.getElementById("statCalib").textContent = `${rs.active_min_ml_score ?? 58}% ML • ${rs.active_min_trees ?? 11}/20 Trees`;
+  document.getElementById("statRegime").textContent = regime === "BEAR" ? "BEAR (SHORT BIAS)" : (regime === "BULL" ? "BULL (LONG BIAS)" : "NEUTRAL");
   document.getElementById("statUniverse").textContent = rs.coins_scanned_universe || "250+";
 
   document.getElementById("macroGrid").innerHTML = `
@@ -718,7 +731,7 @@ function renderDashboard(data) {
   const container = document.getElementById("signalsContainer");
   const signals = data.signals || [];
   if (!signals.length) {
-    container.innerHTML = `<div class="section-card">No setups found in <b>${currentMode.toUpperCase()}</b> mode right now. Click <b>Scan Now</b> or switch modes!</div>`;
+    container.innerHTML = `<div class="section-card">No high-confidence setups found in <b>${regime}</b> regime right now. Click <b>Scan Now</b> or try switching modes!</div>`;
   } else {
     container.innerHTML = signals.map(s => {
       const sym = s.symbol;
@@ -731,7 +744,7 @@ function renderDashboard(data) {
         ? `<span class="tag tag-sniper">🎯 SNIPER</span>`
         : `<span class="tag tag-gainer">🔥 GAINER</span>`;
 
-      let bannerHtml = `<div class="audit-banner banner-active"><span>🟢 LIVE ENTRY READY (${s.setup_type || "LIVE MOMENTUM"})</span><span>20-ML Verified</span></div>`;
+      let bannerHtml = `<div class="audit-banner banner-active"><span>🟢 LIVE ENTRY READY (${s.setup_type || "REGIME ALIGNED"})</span><span>20-ML Verified</span></div>`;
       if (s.outcome_status === "WIN") bannerHtml = `<div class="audit-banner banner-win"><span>🎯 AUDITED WIN (TARGET HIT)</span><span>+${Number(s.live_pnl_pct||0).toFixed(2)}%${fmtLevSuffix(Number(s.live_pnl_pct||0))}</span></div>`;
       else if (s.outcome_status === "LOSS") bannerHtml = `<div class="audit-banner banner-loss"><span>🛑 AUDITED LOSS (SL HIT)</span><span>${Number(s.live_pnl_pct||0).toFixed(2)}%${fmtLevSuffix(Number(s.live_pnl_pct||0))}</span></div>`;
       else if (!s.entry_filled) bannerHtml = `<div class="audit-banner banner-wait"><span>⏳ PULLBACK ENTRY (${s.setup_type || "PULLBACK"})</span><span>Fills at $${fmtPrice(s.entry_price)}</span></div>`;
@@ -770,7 +783,7 @@ function renderDashboard(data) {
 
             <div class="meta-line">
               <span>24h Move: <b class="${chg24>=0?'pos':'neg'}">${chg24>=0?'+':''}${chg24.toFixed(2)}%</b></span>
-              <span>• R:R <b>${s.rr_ratio || 2.5}:1</b></span>
+              <span>• R:R <b>${s.rr_ratio || 2.0}:1</b></span>
               <span>• Hold <b>~${s.hold_hours || 8}h</b></span>
             </div>
 
