@@ -43,7 +43,7 @@ MAX_MEMORY_RULES_STORED = 900
 MAX_MISTAKES_STORED = 250
 
 HTTP_HEADERS = {
-    "User-Agent": "Mozilla/5.0 (compatible; CryptoFuturesAI/4.0)",
+    "User-Agent": "Mozilla/5.0 (compatible; CryptoFuturesAI/4.1-SMC)",
     "Accept": "application/json",
 }
 
@@ -413,6 +413,7 @@ def _extract_keywords(text: str) -> List[str]:
         "ema", "rsi", "macd", "atr", "order block", "supply", "demand", "liquidity",
         "btc.d", "usdt.d", "divergence", "volume", "breakout", "pullback", "funding",
         "support", "resistance", "fvg", "imbalance", "swing", "trend", "vwap",
+        "choch", "bos", "fibonacci", "morning star", "doji",
     ]
     low = text.lower()
     found = [k for k in vocab if k in low]
@@ -532,8 +533,9 @@ def _migrate_or_validate_signal(s: Any, usd_inr: float) -> Optional[Dict[str, An
     s["exit_time_ist"] = str(s.get("exit_time_ist") or format_ist(locked_at + hold_hrs * 3600.0))
     s["locked_at_ts"] = locked_at
     s["lock_expires_ts"] = expires_at
+    s.setdefault("smc_tags", [])
     s.setdefault("scan_mode", "gainers")
-    s.setdefault("setup_type", "EARLY 20% BREAKOUT")
+    s.setdefault("setup_type", "EARLY 20% SMC")
     s.setdefault("outcome_status", "ACTIVE")
     s.setdefault("audited", False)
     s.setdefault("entry_filled", True)
@@ -846,18 +848,15 @@ def fetch_top_futures_universe(scan_mode: str = "gainers", market_regime: str = 
 
     all_coins = list(merged.values())
 
-    # Catch coins BEFORE they hit +20% (early breakouts -8% to +8.5% with high liquidity & volatility)
     def _early_breakout_rank(x: Dict[str, Any]) -> float:
         chg = x["change_24h"]
         liq = min(math.log10(max(x["vol_usdt"], 1.0)), 10.0) * 3.0
         hi = max(x.get("high_24h", x["last"]), x["last"])
         lo = min(x.get("low_24h", x["last"]), x["last"])
         rng_pct = ((hi - lo) / max(lo, 1e-9)) * 100.0
-        # Sweet spot: coins moving 1% to 8.5% (NOT already +25% pumped!)
         if -8.5 <= chg <= 8.5:
             regime_bonus = 25.0 if (market_regime == "BEAR" and chg <= 0) or (market_regime != "BEAR" and chg >= 0) else 0.0
             return 120.0 + regime_bonus + min(rng_pct, 16.0) * 1.2 + liq
-        # Penalize coins that already pumped >12% or dumped >12%
         return liq - abs(chg) * 2.0
 
     return sorted(all_coins, key=_early_breakout_rank, reverse=True)[:MAX_SCAN_CANDIDATES]
@@ -1132,7 +1131,7 @@ def fetch_news_rss() -> Tuple[List[Dict[str, Any]], float]:
 
     for source_name, rss_url in RSS_SOURCES:
         try:
-            r = HTTP_SESSION.get(rss_url, headers={"User-Agent": "CryptoAI-Bot/4.0"}, timeout=7)
+            r = HTTP_SESSION.get(rss_url, headers={"User-Agent": "CryptoAI-Bot/4.1"}, timeout=7)
             if r.status_code != 200:
                 continue
             root = ET.fromstring(r.content)
@@ -1346,14 +1345,14 @@ def detect_bmp_zones(candles: List[Dict[str, float]]) -> Dict[str, Any]:
                 "low": round_price(lows[i]),
                 "high": round_price(max(opens[i], lows[i] + (highs[i] - lows[i]) * 0.6)),
                 "idx": i,
-                "label": "DEMAND BMP",
+                "label": "DEMAND OB",
             })
         if closes[i] > opens[i] and closes[i + 1] < opens[i + 1] and body > 1.15 * local_atr:
             supply_zones.append({
                 "low": round_price(min(opens[i], highs[i] - (highs[i] - lows[i]) * 0.6)),
                 "high": round_price(highs[i]),
                 "idx": i,
-                "label": "SUPPLY BMP",
+                "label": "SUPPLY OB",
             })
 
     if not demand_zones:
@@ -1362,7 +1361,7 @@ def detect_bmp_zones(candles: List[Dict[str, float]]) -> Dict[str, Any]:
             "low": round_price(lows[sl_idx]),
             "high": round_price(lows[sl_idx] * 1.006),
             "idx": sl_idx,
-            "label": "DEMAND BMP",
+            "label": "DEMAND OB",
         })
     if not supply_zones:
         sh_idx = int(np.argmax(highs[-24:])) + max(0, len(highs) - 24)
@@ -1370,13 +1369,246 @@ def detect_bmp_zones(candles: List[Dict[str, float]]) -> Dict[str, Any]:
             "low": round_price(highs[sh_idx] * 0.994),
             "high": round_price(highs[sh_idx]),
             "idx": sh_idx,
-            "label": "SUPPLY BMP",
+            "label": "SUPPLY OB",
         })
 
     return {
         "ema9": [round_price(float(x)) for x in ema9],
         "demand_zones": demand_zones[-1:],
         "supply_zones": supply_zones[-1:],
+    }
+
+
+def detect_smc_analysis(candles: List[Dict[str, float]]) -> Dict[str, Any]:
+    """Detects BOS, CHoCH, FVG, Sell/Buy-side Liquidity Sweeps, Fib Golden Zone, and Morning/Evening Star & Doji."""
+    n = len(candles)
+    if n < 20:
+        return {
+            "bos": [], "choch": [], "fvgs": [], "liquidity": [],
+            "fib": None, "patterns": [], "bull_score": 0, "bear_score": 0,
+            "bull_tags": [], "bear_tags": [],
+        }
+
+    opens = np.array([c["o"] for c in candles], dtype=np.float64)
+    highs = np.array([c["h"] for c in candles], dtype=np.float64)
+    lows = np.array([c["l"] for c in candles], dtype=np.float64)
+    closes = np.array([c["c"] for c in candles], dtype=np.float64)
+
+    swing_highs: List[Dict[str, Any]] = []
+    swing_lows: List[Dict[str, Any]] = []
+    for i in range(2, n - 2):
+        if highs[i] > highs[i - 1] and highs[i] > highs[i - 2] and highs[i] >= highs[i + 1] and highs[i] >= highs[i + 2]:
+            swing_highs.append({"idx": i, "price": float(highs[i])})
+        if lows[i] < lows[i - 1] and lows[i] < lows[i - 2] and lows[i] <= lows[i + 1] and lows[i] <= lows[i + 2]:
+            swing_lows.append({"idx": i, "price": float(lows[i])})
+
+    bos_list: List[Dict[str, Any]] = []
+    choch_list: List[Dict[str, Any]] = []
+    trend: Optional[str] = None
+    last_sh: Optional[Dict[str, Any]] = None
+    last_sl: Optional[Dict[str, Any]] = None
+    broken_sh = set()
+    broken_sl = set()
+
+    sh_map = {x["idx"]: x for x in swing_highs}
+    sl_map = {x["idx"]: x for x in swing_lows}
+
+    for i in range(2, n):
+        if i - 2 in sh_map:
+            last_sh = sh_map[i - 2]
+        if i - 2 in sl_map:
+            last_sl = sl_map[i - 2]
+
+        if last_sh and last_sh["idx"] not in broken_sh and closes[i] > last_sh["price"]:
+            broken_sh.add(last_sh["idx"])
+            item = {
+                "dir": "BULL",
+                "price": round_price(last_sh["price"]),
+                "start_idx": last_sh["idx"],
+                "end_idx": i,
+            }
+            if trend == "BEAR":
+                choch_list.append({**item, "label": "CHoCH"})
+            else:
+                bos_list.append({**item, "label": "BOS"})
+            trend = "BULL"
+        elif last_sl and last_sl["idx"] not in broken_sl and closes[i] < last_sl["price"]:
+            broken_sl.add(last_sl["idx"])
+            item = {
+                "dir": "BEAR",
+                "price": round_price(last_sl["price"]),
+                "start_idx": last_sl["idx"],
+                "end_idx": i,
+            }
+            if trend == "BULL":
+                choch_list.append({**item, "label": "CHoCH"})
+            else:
+                bos_list.append({**item, "label": "BOS"})
+            trend = "BEAR"
+
+    # Unmitigated Fair Value Gaps (FVG)
+    fvgs: List[Dict[str, Any]] = []
+    fvg_start = max(1, n - 40)
+    for i in range(fvg_start, n - 2):
+        if lows[i + 2] > highs[i] and (lows[i + 2] - highs[i]) / max(closes[i + 1], 1e-9) >= 0.0015:
+            mitigated = any(closes[j] < highs[i] for j in range(i + 3, n))
+            if not mitigated:
+                fvgs.append({
+                    "dir": "BULL",
+                    "low": round_price(float(highs[i])),
+                    "high": round_price(float(lows[i + 2])),
+                    "idx": i + 1,
+                    "label": "FVG",
+                })
+        elif highs[i + 2] < lows[i] and (lows[i] - highs[i + 2]) / max(closes[i + 1], 1e-9) >= 0.0015:
+            mitigated = any(closes[j] > lows[i] for j in range(i + 3, n))
+            if not mitigated:
+                fvgs.append({
+                    "dir": "BEAR",
+                    "low": round_price(float(highs[i + 2])),
+                    "high": round_price(float(lows[i])),
+                    "idx": i + 1,
+                    "label": "FVG",
+                })
+
+    # Liquidity Sweeps (SSL below swing low, BSL above swing high)
+    liquidity: List[Dict[str, Any]] = []
+    recent_start = max(0, n - 25)
+    for sl in swing_lows[-4:]:
+        if sl["idx"] < n - 3:
+            for j in range(max(sl["idx"] + 1, recent_start), n):
+                if lows[j] < sl["price"] and closes[j] > sl["price"]:
+                    liquidity.append({
+                        "dir": "BULL",
+                        "price": round_price(sl["price"]),
+                        "start_idx": sl["idx"],
+                        "end_idx": j,
+                        "label": "Sell-side Liq",
+                    })
+                    break
+    for sh in swing_highs[-4:]:
+        if sh["idx"] < n - 3:
+            for j in range(max(sh["idx"] + 1, recent_start), n):
+                if highs[j] > sh["price"] and closes[j] < sh["price"]:
+                    liquidity.append({
+                        "dir": "BEAR",
+                        "price": round_price(sh["price"]),
+                        "start_idx": sh["idx"],
+                        "end_idx": j,
+                        "label": "Buy-side Liq",
+                    })
+                    break
+
+    # Fibonacci Retracement (0.382 / 0.5 / 0.618 Golden Zone) on last 45 candles
+    look = min(45, n)
+    sub_h = highs[-look:]
+    sub_l = lows[-look:]
+    idx_hi = int(np.argmax(sub_h)) + (n - look)
+    idx_lo = int(np.argmin(sub_l)) + (n - look)
+    hi_val = float(highs[idx_hi])
+    lo_val = float(lows[idx_lo])
+    rng_val = max(hi_val - lo_val, 1e-9)
+    latest_c = float(closes[-1])
+
+    if idx_lo < idx_hi:
+        fib_dir = "BULL"
+        f382 = round_price(hi_val - 0.382 * rng_val)
+        f500 = round_price(hi_val - 0.500 * rng_val)
+        f618 = round_price(hi_val - 0.618 * rng_val)
+        in_golden = (f618 * 0.996 <= latest_c <= f382 * 1.004)
+    else:
+        fib_dir = "BEAR"
+        f382 = round_price(lo_val + 0.382 * rng_val)
+        f500 = round_price(lo_val + 0.500 * rng_val)
+        f618 = round_price(lo_val + 0.618 * rng_val)
+        in_golden = (f382 * 0.996 <= latest_c <= f618 * 1.004)
+
+    fib_obj = {
+        "dir": fib_dir,
+        "high": round_price(hi_val),
+        "low": round_price(lo_val),
+        "f382": f382,
+        "f500": f500,
+        "f618": f618,
+        "in_golden": in_golden,
+    }
+
+    # Candlestick Reversal Patterns (Morning Star, Evening Star, Doji) in last 10 bars
+    patterns: List[Dict[str, Any]] = []
+    for i in range(max(2, n - 10), n):
+        b0_body = abs(closes[i - 2] - opens[i - 2])
+        b0_rng = max(highs[i - 2] - lows[i - 2], 1e-9)
+        b1_body = abs(closes[i - 1] - opens[i - 1])
+        b_curr_body = abs(closes[i] - opens[i])
+        b_curr_rng = max(highs[i] - lows[i], 1e-9)
+
+        # Morning Star
+        if (
+            closes[i - 2] < opens[i - 2]
+            and b0_body >= 0.45 * b0_rng
+            and b1_body <= 0.40 * b0_body
+            and closes[i] > opens[i]
+            and closes[i] >= (opens[i - 2] + closes[i - 2]) / 2.0
+        ):
+            patterns.append({"idx": i, "price": round_price(float(lows[i - 1])), "label": "Morning Star", "dir": "BULL"})
+        # Evening Star
+        elif (
+            closes[i - 2] > opens[i - 2]
+            and b0_body >= 0.45 * b0_rng
+            and b1_body <= 0.40 * b0_body
+            and closes[i] < opens[i]
+            and closes[i] <= (opens[i - 2] + closes[i - 2]) / 2.0
+        ):
+            patterns.append({"idx": i, "price": round_price(float(highs[i - 1])), "label": "Evening Star", "dir": "BEAR"})
+        # Doji at extreme
+        elif b_curr_body <= 0.14 * b_curr_rng:
+            pos = (closes[i] - lo_val) / rng_val
+            if pos >= 0.75:
+                patterns.append({"idx": i, "price": round_price(float(highs[i])), "label": "Doji Bearish", "dir": "BEAR"})
+            elif pos <= 0.25:
+                patterns.append({"idx": i, "price": round_price(float(lows[i])), "label": "Doji Bullish", "dir": "BULL"})
+
+    bull_tags: List[str] = []
+    bear_tags: List[str] = []
+    if any(b["dir"] == "BULL" for b in bos_list[-2:]):
+        bull_tags.append("BOS")
+    if any(c["dir"] == "BULL" for c in choch_list[-2:]):
+        bull_tags.append("CHoCH")
+    if any(l["dir"] == "BULL" for l in liquidity[-2:]):
+        bull_tags.append("SSL Sweep")
+    if any(f["dir"] == "BULL" for f in fvgs[-2:]):
+        bull_tags.append("Bull FVG")
+    if fib_dir == "BULL" and in_golden:
+        bull_tags.append("Fib 0.5-0.618")
+    for p in patterns[-2:]:
+        if p["dir"] == "BULL" and p["label"] not in bull_tags:
+            bull_tags.append(p["label"])
+
+    if any(b["dir"] == "BEAR" for b in bos_list[-2:]):
+        bear_tags.append("BOS")
+    if any(c["dir"] == "BEAR" for c in choch_list[-2:]):
+        bear_tags.append("CHoCH")
+    if any(l["dir"] == "BEAR" for l in liquidity[-2:]):
+        bear_tags.append("BSL Sweep")
+    if any(f["dir"] == "BEAR" for f in fvgs[-2:]):
+        bear_tags.append("Bear FVG")
+    if fib_dir == "BEAR" and in_golden:
+        bear_tags.append("Fib 0.5-0.618")
+    for p in patterns[-2:]:
+        if p["dir"] == "BEAR" and p["label"] not in bear_tags:
+            bear_tags.append(p["label"])
+
+    return {
+        "bos": bos_list[-2:],
+        "choch": choch_list[-2:],
+        "fvgs": fvgs[-3:],
+        "liquidity": liquidity[-2:],
+        "fib": fib_obj,
+        "patterns": patterns[-3:],
+        "bull_score": len(bull_tags),
+        "bear_score": len(bear_tags),
+        "bull_tags": bull_tags[:4],
+        "bear_tags": bear_tags[:4],
     }
 
 
@@ -1507,20 +1739,18 @@ def match_memory_strategies(
         rules = list(STATE["memory_rules"])
 
     if not rules:
-        return 0.02, ["Early-Breakout EMA-9 + Volume Surge + TP1/TP2 Trailing Rule"]
+        return 0.02, ["SMC CHoCH/BOS + FVG + Fib Golden Zone + Morning/Evening Star Rule"]
 
     matched = []
-    tags_active = set()
+    tags_active = {"choch", "bos", "fvg", "fibonacci", "order block", "liquidity"}
     if abs(ema9_dist) < 0.02:
-        tags_active.update(["ema", "pullback", "order block", "vwap"])
+        tags_active.update(["ema", "pullback", "vwap"])
     if rsi_val > 58 or rsi_val < 42:
         tags_active.update(["rsi", "momentum", "divergence"])
     if macro.get("btc_d", 55) < 55:
         tags_active.add("btc.d")
     if macro.get("usdt_d", 5.5) < 5.3:
         tags_active.add("usdt.d")
-    if not tags_active:
-        tags_active.update(["trend", "swing", "breakout"])
 
     for r in reversed(rules[-200:]):
         r_bias = r.get("bias", "BOTH")
@@ -1549,13 +1779,12 @@ def run_20ml_analysis(
     chg24 = ticker["change_24h"]
     is_sniper = (scan_mode == "sniper")
 
-    # Block coins whose 20% move ALREADY happened today (avoid buying top / shorting bottom)
     if chg24 > 8.5 or chg24 < -8.5:
         return None
 
     c_1h_all = fetch_candles(sym, ex, raw_sym, "1H", limit=200)
-    c_15m_all = fetch_candles(sym, ex, raw_sym, "15m", limit=50)
-    if len(c_1h_all) < 90 or len(c_15m_all) < 18:
+    c_15m_all = fetch_candles(sym, ex, raw_sym, "15m", limit=80)
+    if len(c_1h_all) < 90 or len(c_15m_all) < 25:
         return None
 
     c_1h = c_1h_all[:-1]
@@ -1611,6 +1840,9 @@ def run_20ml_analysis(
     live_15m_ok_long = live_price >= live_15m_open * 0.996
     live_15m_ok_short = live_price <= live_15m_open * 1.004
 
+    smc_15m = detect_smc_analysis(c_15m)
+    smc_1h = detect_smc_analysis(c_1h[-60:])
+
     btc_2h = macro.get("btc_change_2h", 0.0)
     regime = macro.get("market_regime", "NEUTRAL")
     is_bear_regime = (regime == "BEAR")
@@ -1620,32 +1852,48 @@ def run_20ml_analysis(
     bull_15m = last_15m["c"] > last_15m["o"] and last_15m["c"] >= ema9_15m * 0.997 and last_15m["l"] >= prev_15m["l"] * 0.994 and live_15m_ok_long
     bear_15m = last_15m["c"] < last_15m["o"] and last_15m["c"] <= ema9_15m * 1.003 and last_15m["h"] <= prev_15m["h"] * 1.006 and live_15m_ok_short
 
-    # Early Breakout / Breakdown (catch coins at the START of move, never after already hitting target)
+    bull_smc_strong = (smc_15m["bull_score"] + smc_1h["bull_score"]) >= 2
+    bear_smc_strong = (smc_15m["bear_score"] + smc_1h["bear_score"]) >= 2
+
     if (
         (not is_sniper or bear_4h)
-        and not macd_bull
-        and latest_close < latest_ema21 * 1.005
+        and (not macd_bull or bear_smc_strong)
+        and latest_close < latest_ema21 * 1.008
         and bear_15m
-        and 28.0 <= latest_rsi <= 58.0
-        and 0.15 <= pos24 <= 0.78
-        and -0.055 <= dist_ema21 <= 0.025
+        and 28.0 <= latest_rsi <= 62.0
+        and 0.15 <= pos24 <= 0.82
+        and -0.055 <= dist_ema21 <= 0.030
         and btc_2h < 0.8
     ):
         candidate_dir = "SHORT"
     elif (
-        (not is_bear_regime or (bull_4h and macd_bull))
+        (not is_bear_regime or (bull_4h and macd_bull) or bull_smc_strong)
         and (not is_sniper or bull_4h)
-        and macd_bull
-        and latest_close > latest_ema21 * 0.995
+        and (macd_bull or bull_smc_strong)
+        and latest_close > latest_ema21 * 0.990
         and bull_15m
-        and 42.0 <= latest_rsi <= 68.0
-        and 0.22 <= pos24 <= 0.82
-        and -0.025 <= dist_ema21 <= 0.055
+        and 36.0 <= latest_rsi <= 68.0
+        and 0.18 <= pos24 <= 0.82
+        and -0.030 <= dist_ema21 <= 0.055
         and btc_2h > -0.8
     ):
         candidate_dir = "LONG"
 
     if not candidate_dir:
+        return None
+
+    smc_tags: List[str] = []
+    if candidate_dir == "LONG":
+        for t in smc_15m["bull_tags"] + smc_1h["bull_tags"]:
+            if t not in smc_tags:
+                smc_tags.append(t)
+    else:
+        for t in smc_15m["bear_tags"] + smc_1h["bear_tags"]:
+            if t not in smc_tags:
+                smc_tags.append(t)
+    smc_tags = smc_tags[:4]
+
+    if is_sniper and len(smc_tags) == 0:
         return None
 
     now = now_ts()
@@ -1659,7 +1907,7 @@ def run_20ml_analysis(
         req_trees = max(req_trees, 12)
 
     if is_bear_regime and candidate_dir == "LONG":
-        req_score = max(req_score, 66.0)
+        req_score = max(req_score, 65.0)
 
     dir_outcomes = [o for o in recent_outcomes if o.get("direction") == candidate_dir and (now - o.get("ts", 0)) < 6 * 3600]
     if len(dir_outcomes) >= 2 and all(o.get("outcome") == "LOSS" for o in dir_outcomes[-2:]):
@@ -1675,11 +1923,12 @@ def run_20ml_analysis(
     dist_15m_ema9 = abs(live_price - ema9_15m) / live_price
     dist_pb = abs(live_price - pullback_ref) / live_price
 
-    max_dist = 0.018 if is_sniper else 0.032
-    if dist_15m_ema9 > max_dist and dist_pb > max_dist and not vol_surge:
+    max_dist = 0.020 if is_sniper else 0.032
+    if dist_15m_ema9 > max_dist and dist_pb > max_dist and not vol_surge and len(smc_tags) == 0:
         return None
 
-    setup_type = "SNIPER EARLY SETUP" if is_sniper else f"EARLY 20% {candidate_dir}"
+    smc_label = f" + {'/'.join(smc_tags[:2])}" if smc_tags else ""
+    setup_type = ("SNIPER SMC" if is_sniper else f"EARLY 20% {candidate_dir}") + smc_label
 
     macro_bias = 0.0
     if macro["btc_change_24h"] > 0.5:
@@ -1767,10 +2016,11 @@ def run_20ml_analysis(
         meta_prob_win = float(np.mean(all_live_probs))
 
     raw_ensemble_win = float(np.mean(all_live_probs))
-    regime_adj = 0.04 if (is_bear_regime and candidate_dir == "SHORT") else (-0.06 if (is_bear_regime and candidate_dir == "LONG") else 0.0)
+    smc_bonus = clamp(len(smc_tags) * 0.015, 0.0, 0.045)
+    regime_adj = 0.04 if (is_bear_regime and candidate_dir == "SHORT") else (-0.05 if (is_bear_regime and candidate_dir == "LONG") else 0.0)
     dir_macro_adj = macro_bias * 0.08 if candidate_dir == "LONG" else -macro_bias * 0.08
     calibrated_win = clamp(
-        0.58 * meta_prob_win + 0.42 * raw_ensemble_win + dir_macro_adj + mem_align + regime_adj,
+        0.58 * meta_prob_win + 0.42 * raw_ensemble_win + dir_macro_adj + mem_align + regime_adj + smc_bonus,
         0.05,
         0.95,
     )
@@ -1808,7 +2058,7 @@ def run_20ml_analysis(
         sl_hi = sl_lo + 0.005
 
     tp1_pct = round(clamp(tb_tp * 100.0, 5.0, 7.5), 2)
-    tgt_pct = 20.0  # Full 1x 20% target as requested
+    tgt_pct = 20.0
 
     if candidate_dir == "LONG":
         struct_sl = min(swing_low_12h * 0.998, entry_price - 1.8 * atr_val)
@@ -1834,19 +2084,23 @@ def run_20ml_analysis(
     usd_inr = macro["usd_inr"]
     exit_ts = now + pred_hold_hours * 3600.0
 
+    fib_info = smc_15m.get("fib") or {}
+    smc_summary = ", ".join(smc_tags) if smc_tags else "EMA9 + OB Structure"
+
     debate = {
         "rf_consensus": f"{rf_agree}/10 Random Forest trees passed Triple-Barrier {candidate_dir}",
         "et_consensus": f"{et_agree}/10 Extra Trees models confirmed {candidate_dir}",
-        "meta_brain": f"LogisticRegression Meta-Brain calibrated {ml_score}% (Min required: {req_score}%, Trees: {req_trees}/20)",
-        "risk_judge": f"Early Entry (24h {chg24:+.2f}%) | SL {sl_pct}% | TP1 +{tp1_pct}% (Moves SL to Entry) | TP2 +{target_pct}% ({rr_ratio}:1 R:R)",
-        "macro_news_judge": f"Regime {regime} | BTC 2H {btc_2h:+.2f}% | USDT.D {macro['usdt_d']}% | F&G {macro['fear_greed_value']} | News: {macro['news_sentiment_label']}",
+        "meta_brain": f"LogisticRegression Meta-Brain calibrated {ml_score}% (Min: {req_score}%, Trees: {req_trees}/20)",
+        "smc_judge": f"SMC Confluence: [{smc_summary}] | Fib 0.382-0.618: ${fib_info.get('f382','--')} - ${fib_info.get('f618','--')}",
+        "risk_judge": f"SL {sl_pct}% | TP1 +{tp1_pct}% (Moves SL to Entry) | TP2 +{target_pct}% ({rr_ratio}:1 R:R)",
+        "macro_news_judge": f"Regime {regime} | BTC 2H {btc_2h:+.2f}% | USDT.D {macro['usdt_d']}% | F&G {macro['fear_greed_value']}",
         "memory_matched": matched_rules,
     }
 
     reasoning_text = (
-        f"[{setup_type}] 20-ML Debate ({rf_agree+et_agree}/20 {candidate_dir} | Regime: {regime}): "
-        f"Early move (24h {chg24:+.2f}%, not yet extended), RSI={round(latest_rsi,1)}. "
-        f"Entry ${entry_price}, SL {sl_pct}% (${stop_loss}), TP1 +{tp1_pct}% (${tp1_price} -> SL moves to BE), TP2 +20% (${target_price})."
+        f"[{setup_type}] 20-ML + SMC ({rf_agree+et_agree}/20 {candidate_dir} | {smc_summary}): "
+        f"Early move (24h {chg24:+.2f}%), RSI={round(latest_rsi,1)}. "
+        f"Entry ${entry_price}, SL {sl_pct}% (${stop_loss}), TP1 +{tp1_pct}% (${tp1_price} -> BE), TP2 +20% (${target_price})."
     )
 
     return {
@@ -1856,6 +2110,7 @@ def run_20ml_analysis(
         "direction": candidate_dir,
         "scan_mode": scan_mode,
         "setup_type": setup_type,
+        "smc_tags": smc_tags,
         "ml_score": ml_score,
         "rf_votes": rf_agree,
         "et_votes": et_agree,
@@ -2180,7 +2435,7 @@ def run_full_market_scan(fresh: bool = False, mode: str = "") -> int:
                     except Exception:
                         continue
 
-            new_candidates.sort(key=lambda x: x["ml_score"] * x["rr_ratio"], reverse=True)
+            new_candidates.sort(key=lambda x: (len(x.get("smc_tags", [])) + 1) * x["ml_score"], reverse=True)
 
             picked = []
             for sig in new_candidates:
@@ -2216,7 +2471,7 @@ def fetch_youtube_candidates() -> List[Dict[str, str]]:
     for ch_name, ch_id in YOUTUBE_CHANNELS:
         url = f"https://www.youtube.com/feeds/videos.xml?channel_id={ch_id}"
         try:
-            r = HTTP_SESSION.get(url, headers={"User-Agent": "CryptoAI-Bot/4.0"}, timeout=7)
+            r = HTTP_SESSION.get(url, headers={"User-Agent": "CryptoAI-Bot/4.1"}, timeout=7)
             if r.status_code != 200:
                 continue
             root = ET.fromstring(r.content)
@@ -2519,6 +2774,7 @@ def get_candles(
         candles[-1]["h"] = max(candles[-1]["h"], live_px)
         candles[-1]["l"] = min(candles[-1]["l"], live_px)
     bmp = detect_bmp_zones(candles)
+    smc = detect_smc_analysis(candles)
     return {
         "symbol": normalize_symbol(symbol),
         "tf": tf,
@@ -2528,6 +2784,7 @@ def get_candles(
         "ema9": bmp["ema9"],
         "demand_zones": bmp["demand_zones"],
         "supply_zones": bmp["supply_zones"],
+        "smc": smc,
     }
 
 
