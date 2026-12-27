@@ -77,7 +77,7 @@
     .banner-win { background: rgba(22, 199, 132, 0.16); color: var(--green); border-bottom: 1px solid rgba(22, 199, 132, 0.3); }
     .banner-loss { background: rgba(234, 57, 67, 0.16); color: var(--red); border-bottom: 1px solid rgba(234, 57, 67, 0.3); }
     .banner-wait { background: rgba(245, 183, 39, 0.12); color: var(--yellow); border-bottom: 1px solid rgba(245, 183, 39, 0.25); }
-    .banner-active { background: rgba(59, 130, 246, 0.12); color: #60a5fa; border-bottom: 1px solid rgba(59, 130, 246, 0.25); }
+    .banner-active { background: rgba(22, 199, 132, 0.12); color: var(--green); border-bottom: 1px solid rgba(22, 199, 132, 0.25); }
 
     .card-body { padding: 14px; }
     .sig-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
@@ -131,7 +131,7 @@
     }
     .tf-btn.active { background: var(--blue); color: #fff; }
     .ws-badge { font-size: 10px; font-weight: 700; color: var(--green); display: flex; align-items: center; gap: 5px; }
-    .canvas-box { position: relative; width: 100%; height: 260px; }
+    .canvas-box { position: relative; width: 100%; height: 290px; }
     canvas { width: 100%; height: 100%; display: block; touch-action: pan-y; }
     .ohlc-bar {
       margin-top: 6px; font-size: 11px; color: var(--muted);
@@ -162,7 +162,7 @@
     .neg { color: var(--red); }
     @media (max-width: 520px) {
       .boxes-3 { grid-template-columns: 1fr; }
-      .canvas-box { height: 230px; }
+      .canvas-box { height: 270px; }
     }
   </style>
 </head>
@@ -175,13 +175,13 @@
         <div class="sub-ist" id="headerClock">Syncing exact server IST...</div>
       </div>
       <div class="actions">
-        <button class="btn-scan" id="btnScan" onclick="triggerScan()">Scan 250+ Coins</button>
+        <button class="btn-scan" id="btnScan" onclick="triggerScan(true)">Scan Gainers Now</button>
         <button class="btn-learn" id="btnLearn" onclick="triggerLearn()">Learn Now</button>
       </div>
     </div>
     <div class="pills">
       <div class="pill">Strategies Learned: <b id="statStrategies">0</b></div>
-      <div class="pill">Locked Signals: <b id="statSignals">0</b></div>
+      <div class="pill">Live Signals: <b id="statSignals">0</b></div>
       <div class="pill">Win Rate: <b id="statWinRate">0%</b> (<span id="statAccStatus">CALIBRATING</span>)</div>
       <div class="pill">Universe: <b id="statUniverse">250+</b> Coins</div>
     </div>
@@ -240,11 +240,11 @@ function fmtDuration(sec) {
   return `${h}H ${String(m).padStart(2, "0")}M ${String(r).padStart(2, "0")}S`;
 }
 
-async function triggerScan() {
+async function triggerScan(fresh = true) {
   const b = document.getElementById("btnScan");
   b.disabled = true;
-  b.textContent = "Scanning 250+...";
-  try { await fetch("/api/scan", { method: "POST" }); } catch (e) {}
+  b.textContent = "Scanning Gainers...";
+  try { await fetch(`/api/scan?fresh=${fresh}`, { method: "POST" }); } catch (e) {}
 
   if (scanPollTimer) clearInterval(scanPollTimer);
   let tries = 0;
@@ -256,7 +256,7 @@ async function triggerScan() {
       clearInterval(scanPollTimer);
       scanPollTimer = null;
       b.disabled = false;
-      b.textContent = "Scan 250+ Coins";
+      b.textContent = "Scan Gainers Now";
     }
   }, 2000);
 }
@@ -303,7 +303,7 @@ function applyLivePriceTick(sym, price, tsMs) {
     if (inrEl) inrEl.textContent = `₹${(price * inrRate).toFixed(2)}`;
     if (pnlEl && !st.sig.audited) {
       if (!st.sig.entry_filled) {
-        pnlEl.textContent = "Waiting Exact Entry Fill";
+        pnlEl.textContent = "Waiting Pullback Entry";
         pnlEl.className = "pnl-txt";
       } else {
         const ent = Number(st.sig.entry_price || price);
@@ -447,7 +447,7 @@ function drawChart(sym) {
   const rect = canvas.getBoundingClientRect();
   const dpr = window.devicePixelRatio || 1;
   const w = Math.max(300, Math.floor(rect.width));
-  const h = Math.max(180, Math.floor(rect.height));
+  const h = Math.max(200, Math.floor(rect.height));
   if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
     canvas.width = w * dpr;
     canvas.height = h * dpr;
@@ -458,66 +458,65 @@ function drawChart(sym) {
   ctx.fillStyle = "#090d16";
   ctx.fillRect(0, 0, w, h);
 
-  const candles = st.candles;
+  // Show last 55 candles so candlesticks are wide, crisp and fit the screen
+  const allCandles = st.candles;
+  const visCount = 55;
+  const offset = Math.max(0, allCandles.length - visCount);
+  const candles = allCandles.slice(offset);
+  const emaVis = (st.ema9 && st.ema9.length === allCandles.length) ? st.ema9.slice(offset) : [];
   const sig = st.sig;
-  const padR = 78, padL = 8, padT = 16, padB = 18;
+
+  const padR = 80, padL = 8, padT = 18, padB = 18;
   const plotW = w - padL - padR;
   const plotH = h - padT - padB;
 
   const livePx = candles[candles.length - 1].c;
-  const candlePrices = [livePx];
-  for (const c of candles) { candlePrices.push(c.h, c.l); }
-  const cMin = Math.min(...candlePrices);
-  const cMax = Math.max(...candlePrices);
-  const cSpan = Math.max(cMax - cMin, livePx * 0.004);
+  const visPrices = [livePx];
+  for (const c of candles) { visPrices.push(c.h, c.l); }
+  for (const e of emaVis) { if (isFinite(e) && e > 0) visPrices.push(e); }
 
-  const zoomPrices = [cMin, cMax];
-  const maxReach = Math.max(cSpan * 2.2, livePx * 0.035);
-  [Number(sig.entry_price), Number(sig.stop_loss), Number(sig.target_price)].forEach(lvl => {
-    if (isFinite(lvl) && lvl > 0 && Math.abs(lvl - livePx) <= maxReach) {
-      zoomPrices.push(lvl);
-    }
-  });
-
-  let pMin = Math.min(...zoomPrices);
-  let pMax = Math.max(...zoomPrices);
+  // 100% Fit-to-Screen Y-axis strictly around visible candles
+  let pMin = Math.min(...visPrices);
+  let pMax = Math.max(...visPrices);
   const span = Math.max(pMax - pMin, livePx * 0.003);
-  pMin -= span * 0.10;
-  pMax += span * 0.10;
+  pMin -= span * 0.08;
+  pMax += span * 0.08;
 
   const yOf = (p) => padT + ((pMax - p) / (pMax - pMin)) * plotH;
   const stepX = plotW / Math.max(candles.length, 1);
-  const bodyW = Math.max(2, stepX * 0.62);
+  const bodyW = Math.max(3, stepX * 0.65);
 
+  // Draw Demand & Supply BMP Zones cleanly without overlapping text
   for (const z of (st.demand || [])) {
     if (z.high < pMin || z.low > pMax) continue;
     const y1 = clampY(yOf(z.high), padT, h - padB);
     const y2 = clampY(yOf(z.low), padT, h - padB);
     ctx.fillStyle = "rgba(22, 199, 132, 0.14)";
-    ctx.fillRect(padL, y1, plotW, Math.max(2, y2 - y1));
+    ctx.fillRect(padL, y1, plotW, Math.max(3, y2 - y1));
     ctx.strokeStyle = "rgba(22, 199, 132, 0.45)";
-    ctx.strokeRect(padL, y1, plotW, Math.max(2, y2 - y1));
-    ctx.fillStyle = "#16c784"; ctx.font = "10px sans-serif";
-    ctx.fillText("DEMAND BMP", padL + 4, Math.max(padT + 10, y1 - 3));
+    ctx.strokeRect(padL, y1, plotW, Math.max(3, y2 - y1));
+    ctx.fillStyle = "#16c784"; ctx.font = "bold 9px sans-serif";
+    ctx.fillText("DEMAND BMP", padL + 4, Math.min(h - padB - 3, Math.max(padT + 10, y2 - 3)));
   }
   for (const z of (st.supply || [])) {
     if (z.high < pMin || z.low > pMax) continue;
     const y1 = clampY(yOf(z.high), padT, h - padB);
     const y2 = clampY(yOf(z.low), padT, h - padB);
     ctx.fillStyle = "rgba(245, 158, 11, 0.14)";
-    ctx.fillRect(padL, y1, plotW, Math.max(2, y2 - y1));
+    ctx.fillRect(padL, y1, plotW, Math.max(3, y2 - y1));
     ctx.strokeStyle = "rgba(245, 158, 11, 0.45)";
-    ctx.strokeRect(padL, y1, plotW, Math.max(2, y2 - y1));
-    ctx.fillStyle = "#f59e0b"; ctx.font = "10px sans-serif";
-    ctx.fillText("SUPPLY BMP", padL + 4, Math.min(h - padB - 4, y2 + 10));
+    ctx.strokeRect(padL, y1, plotW, Math.max(3, y2 - y1));
+    ctx.fillStyle = "#f59e0b"; ctx.font = "bold 9px sans-serif";
+    ctx.fillText("SUPPLY BMP", padL + 82, Math.max(padT + 10, y1 + 10));
   }
 
+  // Candlesticks
   candles.forEach((c, idx) => {
     const cx = padL + idx * stepX + stepX / 2;
     const isUp = c.c >= c.o;
     ctx.strokeStyle = isUp ? "#16c784" : "#ea3943";
     ctx.fillStyle = isUp ? "#16c784" : "#ea3943";
-    ctx.lineWidth = 1;
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
     ctx.moveTo(cx, yOf(c.h));
     ctx.lineTo(cx, yOf(c.l));
@@ -527,11 +526,12 @@ function drawChart(sym) {
     ctx.fillRect(cx - bodyW / 2, Math.min(yo, yc), bodyW, Math.max(1.5, Math.abs(yc - yo)));
   });
 
-  if (st.ema9 && st.ema9.length === candles.length) {
+  // EMA9
+  if (emaVis.length === candles.length) {
     ctx.strokeStyle = "#38bdf8";
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    st.ema9.forEach((ev, idx) => {
+    emaVis.forEach((ev, idx) => {
       const cx = padL + idx * stepX + stepX / 2;
       const cy = clampY(yOf(ev), padT, h - padB);
       if (idx === 0) ctx.moveTo(cx, cy);
@@ -609,10 +609,11 @@ function bindCanvasEvents(sym) {
   const handle = (clientX) => {
     const st = chartStates[sym];
     if (!st || !st.candles || !st.candles.length) return;
+    const visLen = Math.min(55, st.candles.length);
     const rect = canvas.getBoundingClientRect();
-    const plotW = Math.max(100, rect.width - 86);
+    const plotW = Math.max(100, rect.width - 88);
     const x = Math.max(0, Math.min(plotW, clientX - rect.left - 8));
-    st.hoverIdx = Math.min(st.candles.length - 1, Math.floor((x / plotW) * st.candles.length));
+    st.hoverIdx = Math.min(visLen - 1, Math.floor((x / plotW) * visLen));
     drawChart(sym);
   };
   canvas.addEventListener("mousemove", e => handle(e.clientX));
@@ -645,7 +646,7 @@ function renderDashboard(data) {
   const container = document.getElementById("signalsContainer");
   const signals = data.signals || [];
   if (!signals.length) {
-    container.innerHTML = `<div class="section-card">No active setups right now. Click <b>Scan 250+ Coins</b> to scan the market.</div>`;
+    container.innerHTML = `<div class="section-card">No active setups right now. Click <b>Scan Gainers Now</b> to scan top gainers & movers.</div>`;
   } else {
     container.innerHTML = signals.map(s => {
       const sym = s.symbol;
@@ -653,10 +654,10 @@ function renderDashboard(data) {
       chartStates[sym] = chartStates[sym] || { tf: prevTf, candles: [], ema9: [], demand: [], supply: [], hoverIdx: null, lastWsTs: 0 };
       chartStates[sym].sig = s;
 
-      let bannerHtml = `<div class="audit-banner banner-active"><span>🟢 ACTIVE POSITION (${s.setup_type || "PULLBACK"})</span><span>20-ML Verified</span></div>`;
+      let bannerHtml = `<div class="audit-banner banner-active"><span>🟢 LIVE ENTRY READY (${s.setup_type || "LIVE MOMENTUM"})</span><span>20-ML Verified</span></div>`;
       if (s.outcome_status === "WIN") bannerHtml = `<div class="audit-banner banner-win"><span>🎯 AUDITED WIN (TARGET HIT)</span><span>+${Number(s.live_pnl_pct||0).toFixed(2)}% Verified</span></div>`;
       else if (s.outcome_status === "LOSS") bannerHtml = `<div class="audit-banner banner-loss"><span>🛑 AUDITED LOSS (SL HIT)</span><span>${Number(s.live_pnl_pct||0).toFixed(2)}% Logged</span></div>`;
-      else if (!s.entry_filled) bannerHtml = `<div class="audit-banner banner-wait"><span>⏳ WAITING EXACT ENTRY (${s.setup_type || "PULLBACK"})</span><span>Auto-Fills at $${fmtPrice(s.entry_price)}</span></div>`;
+      else if (!s.entry_filled) bannerHtml = `<div class="audit-banner banner-wait"><span>⏳ PULLBACK ENTRY (${s.setup_type || "PULLBACK"})</span><span>Fills at $${fmtPrice(s.entry_price)}</span></div>`;
 
       const chg24 = Number(s.change_24h || 0);
       const pnl = Number(s.live_pnl_pct || 0);
@@ -682,7 +683,7 @@ function renderDashboard(data) {
                 <div class="live-px" id="livepx-${sym}">$${fmtPrice(s.live_price)}</div>
                 <div class="inr-px" id="liveinr-${sym}">₹${Number(s.live_price_inr||0).toFixed(2)}</div>
                 <div class="pnl-txt ${pnl>=0?'pos':'neg'}" id="livepnl-${sym}">
-                  ${!s.entry_filled && !s.audited ? "Waiting Exact Entry Fill" : `Live vs Entry: ${pnl>=0?'+':''}${pnl.toFixed(2)}%`}
+                  ${!s.entry_filled && !s.audited ? "Waiting Pullback Entry" : `Live vs Entry: ${pnl>=0?'+':''}${pnl.toFixed(2)}%`}
                 </div>
               </div>
             </div>
@@ -695,7 +696,7 @@ function renderDashboard(data) {
 
             <div class="boxes-3">
               <div class="pbox">
-                <div class="plbl">ENTRY (${s.setup_type === 'BREAKOUT MOMENTUM' ? 'BREAKOUT' : 'OB / EMA9'})</div>
+                <div class="plbl">ENTRY (${s.entry_filled ? 'LIVE NOW' : 'PULLBACK'})</div>
                 <div class="pval">$${fmtPrice(s.entry_price)}</div>
                 <div class="pinr">₹${Number(s.entry_price_inr||0).toFixed(2)}</div>
               </div>
@@ -726,7 +727,7 @@ function renderDashboard(data) {
               <div class="canvas-box"><canvas id="canvas-${sym}"></canvas></div>
               <div class="ohlc-bar" id="ohlc-${sym}">Loading exact exchange candles...</div>
               <div class="chart-foot">
-                <span>BMP Zones • EMA9 • Risk/Reward • LIVE/ENT/SL/TGT</span>
+                <span>BMP Zones • EMA9 • Fit-Screen • LIVE/ENT/SL/TGT</span>
                 <span>Tap/Hover candle</span>
               </div>
             </div>
