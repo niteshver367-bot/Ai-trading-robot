@@ -124,14 +124,14 @@
     .chart-head {
       display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;
     }
-    .tf-row { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px; }
+    .tf-row { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 4px; max-width: 100%; scrollbar-width: none; }
     .tf-btn {
-      padding: 4px 9px; font-size: 11px; border-radius: 6px;
+      padding: 5px 10px; font-size: 11px; border-radius: 6px; white-space: nowrap; flex-shrink: 0;
       background: #172033; color: var(--muted); border: 1px solid transparent;
     }
     .tf-btn.active { background: var(--blue); color: #fff; }
     .ws-badge { font-size: 10px; font-weight: 700; color: var(--green); display: flex; align-items: center; gap: 5px; }
-    .canvas-box { position: relative; width: 100%; height: 250px; }
+    .canvas-box { position: relative; width: 100%; height: 260px; }
     canvas { width: 100%; height: 100%; display: block; touch-action: pan-y; }
     .ohlc-bar {
       margin-top: 6px; font-size: 11px; color: var(--muted);
@@ -162,7 +162,7 @@
     .neg { color: var(--red); }
     @media (max-width: 520px) {
       .boxes-3 { grid-template-columns: 1fr; }
-      .canvas-box { height: 220px; }
+      .canvas-box { height: 230px; }
     }
   </style>
 </head>
@@ -206,9 +206,10 @@ const TF_SEC = { "00s": 60, "5m": 300, "15m": 900, "1H": 3600, "4H": 14400, "1D"
 
 let serverOffsetMs = 0;
 let dashboardData = null;
-const chartStates = {};      // sym -> { tf, candles, ema9, demand, supply, hoverIdx, lastWsTs, sig }
-const wsConnections = {};    // exchange -> WebSocket
-const wsSubscriptions = {};  // exchange -> Set(rawKey)
+let scanPollTimer = null;
+const chartStates = {};
+const wsConnections = {};
+const wsSubscriptions = {};
 
 function exactNowMs() { return Date.now() + serverOffsetMs; }
 function exactNowSec() { return Math.floor(exactNowMs() / 1000); }
@@ -241,16 +242,30 @@ function fmtDuration(sec) {
 
 async function triggerScan() {
   const b = document.getElementById("btnScan");
-  b.disabled = true; b.textContent = "Scanning 250+...";
+  b.disabled = true;
+  b.textContent = "Scanning 250+...";
   try { await fetch("/api/scan", { method: "POST" }); } catch (e) {}
-  setTimeout(() => { b.disabled = false; b.textContent = "Scan 250+ Coins"; loadDashboard(); }, 2500);
+
+  if (scanPollTimer) clearInterval(scanPollTimer);
+  let tries = 0;
+  scanPollTimer = setInterval(async () => {
+    tries++;
+    await loadDashboard();
+    const stillScanning = dashboardData && dashboardData.is_scanning;
+    if (!stillScanning || tries >= 25) {
+      clearInterval(scanPollTimer);
+      scanPollTimer = null;
+      b.disabled = false;
+      b.textContent = "Scan 250+ Coins";
+    }
+  }, 2000);
 }
 
 async function triggerLearn() {
   const b = document.getElementById("btnLearn");
   b.disabled = true; b.textContent = "Learning...";
   try { await fetch("/api/learn", { method: "POST" }); } catch (e) {}
-  setTimeout(() => { b.disabled = false; b.textContent = "Learn Now"; loadDashboard(); }, 2500);
+  setTimeout(() => { b.disabled = false; b.textContent = "Learn Now"; loadDashboard(); }, 3000);
 }
 
 function applyLivePriceTick(sym, price, tsMs) {
@@ -310,7 +325,6 @@ function connectExchangeWebSockets(signals) {
     else byEx.OKX.push(s);
   }
 
-  // 1. OKX WebSocket
   if (byEx.OKX.length) {
     const key = byEx.OKX.map(s => s.raw_symbol || `${s.symbol.slice(0,-4)}-USDT-SWAP`).sort().join(",");
     if (wsSubscriptions.OKX !== key) {
@@ -337,7 +351,6 @@ function connectExchangeWebSockets(signals) {
     }
   }
 
-  // 2. GATE WebSocket
   if (byEx.GATE.length) {
     const contracts = byEx.GATE.map(s => s.raw_symbol || `${s.symbol.slice(0,-4)}_USDT`);
     const key = contracts.slice().sort().join(",");
@@ -371,7 +384,6 @@ function connectExchangeWebSockets(signals) {
     }
   }
 
-  // 3. BINANCE Futures WebSocket
   if (byEx.BINANCE.length) {
     const streams = byEx.BINANCE.map(s => `${s.symbol.toLowerCase()}@miniTicker`).join("/");
     if (wsSubscriptions.BINANCE !== streams) {
@@ -425,6 +437,8 @@ async function fetchCandles(sym, tf) {
   } catch (e) {}
 }
 
+function clampY(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
 function drawChart(sym) {
   const st = chartStates[sym];
   const canvas = document.getElementById(`canvas-${sym}`);
@@ -446,45 +460,58 @@ function drawChart(sym) {
 
   const candles = st.candles;
   const sig = st.sig;
-  const padR = 72, padL = 8, padT = 14, padB = 18;
+  const padR = 78, padL = 8, padT = 16, padB = 18;
   const plotW = w - padL - padR;
   const plotH = h - padT - padB;
 
   const livePx = candles[candles.length - 1].c;
-  const prices = [livePx, Number(sig.entry_price), Number(sig.stop_loss), Number(sig.target_price)];
-  for (const c of candles) { prices.push(c.h, c.l); }
-  const validPrices = prices.filter(p => isFinite(p) && p > 0);
-  let pMin = Math.min(...validPrices);
-  let pMax = Math.max(...validPrices);
-  const span = Math.max(pMax - pMin, pMin * 0.005);
-  pMin -= span * 0.08;
-  pMax += span * 0.08;
+  const candlePrices = [livePx];
+  for (const c of candles) { candlePrices.push(c.h, c.l); }
+  const cMin = Math.min(...candlePrices);
+  const cMax = Math.max(...candlePrices);
+  const cSpan = Math.max(cMax - cMin, livePx * 0.004);
+
+  const zoomPrices = [cMin, cMax];
+  const maxReach = Math.max(cSpan * 2.2, livePx * 0.035);
+  [Number(sig.entry_price), Number(sig.stop_loss), Number(sig.target_price)].forEach(lvl => {
+    if (isFinite(lvl) && lvl > 0 && Math.abs(lvl - livePx) <= maxReach) {
+      zoomPrices.push(lvl);
+    }
+  });
+
+  let pMin = Math.min(...zoomPrices);
+  let pMax = Math.max(...zoomPrices);
+  const span = Math.max(pMax - pMin, livePx * 0.003);
+  pMin -= span * 0.10;
+  pMax += span * 0.10;
 
   const yOf = (p) => padT + ((pMax - p) / (pMax - pMin)) * plotH;
   const stepX = plotW / Math.max(candles.length, 1);
   const bodyW = Math.max(2, stepX * 0.62);
 
-  // Demand & Supply BMP Zones
   for (const z of (st.demand || [])) {
-    const y1 = yOf(z.high), y2 = yOf(z.low);
+    if (z.high < pMin || z.low > pMax) continue;
+    const y1 = clampY(yOf(z.high), padT, h - padB);
+    const y2 = clampY(yOf(z.low), padT, h - padB);
     ctx.fillStyle = "rgba(22, 199, 132, 0.14)";
     ctx.fillRect(padL, y1, plotW, Math.max(2, y2 - y1));
-    ctx.strokeStyle = "rgba(22, 199, 132, 0.5)";
+    ctx.strokeStyle = "rgba(22, 199, 132, 0.45)";
     ctx.strokeRect(padL, y1, plotW, Math.max(2, y2 - y1));
     ctx.fillStyle = "#16c784"; ctx.font = "10px sans-serif";
     ctx.fillText("DEMAND BMP", padL + 4, Math.max(padT + 10, y1 - 3));
   }
   for (const z of (st.supply || [])) {
-    const y1 = yOf(z.high), y2 = yOf(z.low);
+    if (z.high < pMin || z.low > pMax) continue;
+    const y1 = clampY(yOf(z.high), padT, h - padB);
+    const y2 = clampY(yOf(z.low), padT, h - padB);
     ctx.fillStyle = "rgba(245, 158, 11, 0.14)";
     ctx.fillRect(padL, y1, plotW, Math.max(2, y2 - y1));
-    ctx.strokeStyle = "rgba(245, 158, 11, 0.5)";
+    ctx.strokeStyle = "rgba(245, 158, 11, 0.45)";
     ctx.strokeRect(padL, y1, plotW, Math.max(2, y2 - y1));
     ctx.fillStyle = "#f59e0b"; ctx.font = "10px sans-serif";
     ctx.fillText("SUPPLY BMP", padL + 4, Math.min(h - padB - 4, y2 + 10));
   }
 
-  // Candles
   candles.forEach((c, idx) => {
     const cx = padL + idx * stepX + stepX / 2;
     const isUp = c.c >= c.o;
@@ -500,48 +527,69 @@ function drawChart(sym) {
     ctx.fillRect(cx - bodyW / 2, Math.min(yo, yc), bodyW, Math.max(1.5, Math.abs(yc - yo)));
   });
 
-  // EMA9
   if (st.ema9 && st.ema9.length === candles.length) {
     ctx.strokeStyle = "#38bdf8";
-    ctx.lineWidth = 1.4;
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
     st.ema9.forEach((ev, idx) => {
       const cx = padL + idx * stepX + stepX / 2;
-      const cy = yOf(ev);
+      const cy = clampY(yOf(ev), padT, h - padB);
       if (idx === 0) ctx.moveTo(cx, cy);
       else ctx.lineTo(cx, cy);
     });
     ctx.stroke();
   }
 
-  // Price Levels: TGT, LIVE, ENT, SL
-  const levels = [
+  const rawLevels = [
     { lbl: "TGT", val: Number(sig.target_price), color: "#16c784", text: "#041b11" },
     { lbl: "LIVE", val: livePx, color: "#f5b727", text: "#1a1200" },
     { lbl: "ENT", val: Number(sig.entry_price), color: "#3b82f6", text: "#ffffff" },
     { lbl: "SL", val: Number(sig.stop_loss), color: "#ea3943", text: "#ffffff" },
-  ];
-  levels.forEach(lv => {
-    if (!isFinite(lv.val) || lv.val <= 0) return;
-    const y = clampY(yOf(lv.val), padT + 7, h - padB - 7);
+  ].filter(lv => isFinite(lv.val) && lv.val > 0);
+
+  rawLevels.forEach(lv => {
+    lv.offAbove = lv.val > pMax;
+    lv.offBelow = lv.val < pMin;
+    lv.lineY = clampY(yOf(lv.val), padT + 4, h - padB - 4);
+    lv.badgeY = clampY(lv.lineY, padT + 8, h - padB - 8);
+  });
+
+  rawLevels.sort((a, b) => a.badgeY - b.badgeY);
+  const minGap = 17;
+  for (let i = 1; i < rawLevels.length; i++) {
+    if (rawLevels[i].badgeY < rawLevels[i - 1].badgeY + minGap) {
+      rawLevels[i].badgeY = rawLevels[i - 1].badgeY + minGap;
+    }
+  }
+  const maxB = h - padB - 8;
+  if (rawLevels.length && rawLevels[rawLevels.length - 1].badgeY > maxB) {
+    rawLevels[rawLevels.length - 1].badgeY = maxB;
+    for (let i = rawLevels.length - 2; i >= 0; i--) {
+      if (rawLevels[i].badgeY > rawLevels[i + 1].badgeY - minGap) {
+        rawLevels[i].badgeY = Math.max(padT + 8, rawLevels[i + 1].badgeY - minGap);
+      }
+    }
+  }
+
+  rawLevels.forEach(lv => {
     ctx.save();
     ctx.setLineDash([4, 3]);
     ctx.strokeStyle = lv.color;
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(padL, y);
-    ctx.lineTo(w - padR, y);
+    ctx.moveTo(padL, lv.lineY);
+    ctx.lineTo(w - padR, lv.lineY);
     ctx.stroke();
     ctx.restore();
 
+    const prefix = lv.offAbove ? "▲" : (lv.offBelow ? "▼" : "");
     ctx.fillStyle = lv.color;
-    ctx.fillRect(w - padR + 2, y - 8, padR - 4, 16);
+    ctx.fillRect(w - padR + 2, lv.badgeY - 8, padR - 4, 15);
     ctx.fillStyle = lv.text;
     ctx.font = "bold 9px sans-serif";
-    ctx.fillText(`${lv.lbl} ${fmtPrice(lv.val)}`, w - padR + 5, y + 3);
+    ctx.fillText(`${prefix}${lv.lbl} ${fmtPrice(lv.val)}`, w - padR + 4, lv.badgeY + 3);
   });
 
-  // OHLC Inspect bar
   const inspectIdx = (st.hoverIdx !== null && st.hoverIdx >= 0 && st.hoverIdx < candles.length)
     ? st.hoverIdx : (candles.length - 1);
   const ic = candles[inspectIdx];
@@ -554,8 +602,6 @@ function drawChart(sym) {
   }
 }
 
-function clampY(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-
 function bindCanvasEvents(sym) {
   const canvas = document.getElementById(`canvas-${sym}`);
   if (!canvas || canvas.dataset.bound) return;
@@ -564,7 +610,7 @@ function bindCanvasEvents(sym) {
     const st = chartStates[sym];
     if (!st || !st.candles || !st.candles.length) return;
     const rect = canvas.getBoundingClientRect();
-    const plotW = Math.max(100, rect.width - 80);
+    const plotW = Math.max(100, rect.width - 86);
     const x = Math.max(0, Math.min(plotW, clientX - rect.left - 8));
     st.hoverIdx = Math.min(st.candles.length - 1, Math.floor((x / plotW) * st.candles.length));
     drawChart(sym);
@@ -727,7 +773,6 @@ async function loadDashboard() {
   } catch (e) {}
 }
 
-// Exact 1-second timer: clock + lock countdown + WS fallback tick if needed
 setInterval(async () => {
   const nowS = exactNowSec();
   document.getElementById("headerClock").textContent = `Exact IST: ${fmtIST(nowS)} • 1s Live WebSocket Active`;
