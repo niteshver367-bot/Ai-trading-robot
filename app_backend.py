@@ -17,6 +17,7 @@ import requests
 from fastapi import FastAPI, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
+from requests.adapters import HTTPAdapter
 from sklearn.ensemble import (
     ExtraTreesClassifier,
     ExtraTreesRegressor,
@@ -39,9 +40,13 @@ MAX_MEMORY_RULES_STORED = 900
 MAX_MISTAKES_STORED = 250
 
 HTTP_HEADERS = {
-    "User-Agent": "Mozilla/5.0 (compatible; CryptoFuturesAI/2.2)",
+    "User-Agent": "Mozilla/5.0 (compatible; CryptoFuturesAI/2.3)",
     "Accept": "application/json",
 }
+
+HTTP_SESSION = requests.Session()
+HTTP_SESSION.mount("https://", HTTPAdapter(pool_connections=16, pool_maxsize=32))
+HTTP_SESSION.mount("http://", HTTPAdapter(pool_connections=8, pool_maxsize=16))
 
 RSS_SOURCES = [
     ("Cointelegraph", "https://cointelegraph.com/rss"),
@@ -78,12 +83,14 @@ BEARISH_KW = {
 }
 
 STATE_LOCK = threading.RLock()
+GITHUB_LOCK = threading.Lock()
 
 STATE: Dict[str, Any] = {
     "signals": [],
     "memory_rules": [],
     "memory_raw_meta": {},
     "mistakes": [],
+    "recent_outcomes": [],
     "robot_stats": {
         "total_strategies_learned": 232,
         "last_learned_utc": "",
@@ -91,6 +98,7 @@ STATE: Dict[str, Any] = {
         "youtube_videos_analyzed": 0,
         "news_articles_analyzed": 0,
         "gemini_status": "standby",
+        "github_sync_ok": bool(GITHUB_TOKEN),
         "audit_wins": 0,
         "audit_losses": 0,
         "audit_neutral": 0,
@@ -116,7 +124,14 @@ STATE: Dict[str, Any] = {
     },
     "news": [],
     "learning_log": [],
+    "seen_media_ids": [],
     "github_loaded": {
+        "live_trades": False,
+        "memory": False,
+        "robot_stats": False,
+        "mistakes": False,
+    },
+    "github_safe_to_write": {
         "live_trades": False,
         "memory": False,
         "robot_stats": False,
@@ -127,6 +142,8 @@ STATE: Dict[str, Any] = {
     "is_learning": False,
     "last_ticker_map": {},
     "candle_cache": {},
+    "last_slow_macro_ts": 0.0,
+    "last_news_fetch_ts": 0.0,
 }
 
 
@@ -217,38 +234,42 @@ def recompute_calibration() -> None:
             rs["accuracy_status"] = "VERIFIED ACCURATE"
 
 
-def github_read_json(path: str) -> Tuple[Optional[Any], Optional[str]]:
+def github_read_json(path: str) -> Tuple[Optional[Any], Optional[str], str]:
     api_url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/{path}?ref={GITHUB_BRANCH}"
     headers = {"Accept": "application/vnd.github.v3+json", "User-Agent": "CryptoAI-Bot"}
     if GITHUB_TOKEN:
         headers["Authorization"] = f"Bearer {GITHUB_TOKEN}"
 
     try:
-        r = requests.get(api_url, headers=headers, timeout=8)
+        r = HTTP_SESSION.get(api_url, headers=headers, timeout=8)
         if r.status_code == 200:
             payload = r.json()
             sha = payload.get("sha")
             content_b64 = payload.get("content", "")
             if content_b64:
                 decoded = base64.b64decode(content_b64).decode("utf-8", errors="replace")
-                return json.loads(decoded), sha
+                return json.loads(decoded), sha, "ok"
             dl_url = payload.get("download_url")
             if dl_url:
-                r2 = requests.get(dl_url, headers=headers, timeout=8)
+                r2 = HTTP_SESSION.get(dl_url, headers=headers, timeout=8)
                 if r2.status_code == 200:
-                    return r2.json(), sha
+                    return r2.json(), sha, "ok"
+        elif r.status_code == 404:
+            return None, None, "not_found"
     except Exception:
         pass
 
     try:
         raw_url = f"https://raw.githubusercontent.com/{GITHUB_REPO}/{GITHUB_BRANCH}/{path}"
-        r = requests.get(raw_url, headers={"User-Agent": "CryptoAI-Bot"}, timeout=6)
+        r = HTTP_SESSION.get(raw_url, headers={"User-Agent": "CryptoAI-Bot"}, timeout=6)
         if r.status_code == 200:
-            return r.json(), None
+            return r.json(), None, "ok"
+        if r.status_code == 404:
+            return None, None, "not_found"
     except Exception:
         pass
 
-    return None, None
+    return None, None, "error"
 
 
 def github_write_json(path: str, data: Any, commit_msg: str) -> bool:
@@ -265,41 +286,43 @@ def github_write_json(path: str, data: Any, commit_msg: str) -> bool:
     serialized = json.dumps(data, separators=(",", ":"), ensure_ascii=False)
     b64_content = base64.b64encode(serialized.encode("utf-8")).decode("ascii")
 
-    for attempt in range(2):
-        with STATE_LOCK:
-            sha = STATE["github_shas"].get(path)
+    with GITHUB_LOCK:
+        for attempt in range(2):
+            with STATE_LOCK:
+                sha = STATE["github_shas"].get(path)
 
-        if not sha:
+            if not sha:
+                try:
+                    g = HTTP_SESSION.get(f"{api_url}?ref={GITHUB_BRANCH}", headers=headers, timeout=8)
+                    if g.status_code == 200:
+                        sha = g.json().get("sha")
+                except Exception:
+                    sha = None
+
+            body: Dict[str, Any] = {
+                "message": commit_msg,
+                "content": b64_content,
+                "branch": GITHUB_BRANCH,
+            }
+            if sha:
+                body["sha"] = sha
+
             try:
-                g = requests.get(f"{api_url}?ref={GITHUB_BRANCH}", headers=headers, timeout=8)
-                if g.status_code == 200:
-                    sha = g.json().get("sha")
-            except Exception:
-                sha = None
-
-        body: Dict[str, Any] = {
-            "message": commit_msg,
-            "content": b64_content,
-            "branch": GITHUB_BRANCH,
-        }
-        if sha:
-            body["sha"] = sha
-
-        try:
-            res = requests.put(api_url, headers=headers, json=body, timeout=12)
-            if res.status_code in (200, 201):
-                new_sha = res.json().get("content", {}).get("sha")
-                if new_sha:
+                res = HTTP_SESSION.put(api_url, headers=headers, json=body, timeout=12)
+                if res.status_code in (200, 201):
+                    new_sha = res.json().get("content", {}).get("sha")
+                    if new_sha:
+                        with STATE_LOCK:
+                            STATE["github_shas"][path] = new_sha
+                            STATE["robot_stats"]["github_sync_ok"] = True
+                    return True
+                if res.status_code == 409 and attempt == 0:
                     with STATE_LOCK:
-                        STATE["github_shas"][path] = new_sha
-                return True
-            if res.status_code == 409 and attempt == 0:
-                with STATE_LOCK:
-                    STATE["github_shas"].pop(path, None)
-                continue
-            return False
-        except Exception:
-            return False
+                        STATE["github_shas"].pop(path, None)
+                    continue
+                return False
+            except Exception:
+                return False
     return False
 
 
@@ -356,30 +379,35 @@ def _normalize_memory_rule(item: Any) -> Optional[Dict[str, Any]]:
 
 
 def load_initial_github_state() -> None:
-    trades_data, trades_sha = github_read_json("live_trades.json")
-    if trades_data is not None:
+    trades_data, trades_sha, trades_status = github_read_json("live_trades.json")
+    if trades_status == "ok" and trades_data is not None:
         raw_list = trades_data if isinstance(trades_data, list) else trades_data.get("signals", trades_data.get("trades", []))
         now = now_ts()
-        valid_signals = []
+        loaded_signals = []
         for s in raw_list:
             if not isinstance(s, dict) or not s.get("symbol"):
                 continue
             locked_at = safe_float(s.get("locked_at_ts"), now)
             expires_at = safe_float(s.get("lock_expires_ts"), locked_at + LOCK_DURATION_SECONDS)
-            if expires_at > now:
-                s["locked_at_ts"] = locked_at
-                s["lock_expires_ts"] = expires_at
-                s.setdefault("outcome_status", "ACTIVE")
-                s.setdefault("audited", False)
-                valid_signals.append(s)
+            s["locked_at_ts"] = locked_at
+            s["lock_expires_ts"] = expires_at
+            s.setdefault("outcome_status", "ACTIVE")
+            s.setdefault("audited", False)
+            s.setdefault("entry_filled", True)
+            if expires_at > now or not s["audited"]:
+                loaded_signals.append(s)
         with STATE_LOCK:
-            STATE["signals"] = valid_signals[:MAX_ACTIVE_SIGNALS]
+            STATE["signals"] = loaded_signals[:MAX_ACTIVE_SIGNALS]
             STATE["github_loaded"]["live_trades"] = True
+            STATE["github_safe_to_write"]["live_trades"] = True
             if trades_sha:
                 STATE["github_shas"]["live_trades.json"] = trades_sha
+    elif trades_status == "not_found":
+        with STATE_LOCK:
+            STATE["github_safe_to_write"]["live_trades"] = True
 
-    mem_data, mem_sha = github_read_json("memory.json")
-    if mem_data is not None:
+    mem_data, mem_sha, mem_status = github_read_json("memory.json")
+    if mem_status == "ok" and mem_data is not None:
         rules_raw = []
         meta = {}
         if isinstance(mem_data, list):
@@ -395,24 +423,34 @@ def load_initial_github_state() -> None:
                 seen_ids.add(norm["id"])
                 parsed_rules.append(norm)
         with STATE_LOCK:
-            STATE["memory_rules"] = parsed_rules[-MAX_MEMORY_RULES_STORED:]
+            existing_ids = {r["id"] for r in STATE["memory_rules"]}
+            merged_rules = parsed_rules + [r for r in STATE["memory_rules"] if r["id"] not in seen_ids]
+            STATE["memory_rules"] = merged_rules[-MAX_MEMORY_RULES_STORED:]
             STATE["memory_raw_meta"] = meta
             STATE["github_loaded"]["memory"] = True
+            STATE["github_safe_to_write"]["memory"] = True
             if mem_sha:
                 STATE["github_shas"]["memory.json"] = mem_sha
+    elif mem_status == "not_found":
+        with STATE_LOCK:
+            STATE["github_safe_to_write"]["memory"] = True
 
-    mis_data, mis_sha = github_read_json("mistakes.json")
-    if mis_data is not None:
+    mis_data, mis_sha, mis_status = github_read_json("mistakes.json")
+    if mis_status == "ok" and mis_data is not None:
         raw_mis = mis_data if isinstance(mis_data, list) else mis_data.get("mistakes", [])
         if isinstance(raw_mis, list):
             with STATE_LOCK:
                 STATE["mistakes"] = [m for m in raw_mis if isinstance(m, dict)][-MAX_MISTAKES_STORED:]
                 STATE["github_loaded"]["mistakes"] = True
+                STATE["github_safe_to_write"]["mistakes"] = True
                 if mis_sha:
                     STATE["github_shas"]["mistakes.json"] = mis_sha
+    elif mis_status == "not_found":
+        with STATE_LOCK:
+            STATE["github_safe_to_write"]["mistakes"] = True
 
-    stats_data, stats_sha = github_read_json("robot_stats.json")
-    if isinstance(stats_data, dict):
+    stats_data, stats_sha, stats_status = github_read_json("robot_stats.json")
+    if stats_status == "ok" and isinstance(stats_data, dict):
         with STATE_LOCK:
             existing_count = max(
                 int(safe_float(stats_data.get("total_strategies_learned"), 0)),
@@ -427,21 +465,34 @@ def load_initial_github_state() -> None:
                 "last_learned_utc": str(stats_data.get("last_learned_utc", "")),
                 "youtube_videos_analyzed": int(safe_float(stats_data.get("youtube_videos_analyzed"), 0)),
                 "news_articles_analyzed": int(safe_float(stats_data.get("news_articles_analyzed"), 0)),
-                "audit_wins": int(safe_float(stats_data.get("audit_wins"), 0)),
-                "audit_losses": int(safe_float(stats_data.get("audit_losses"), 0)),
-                "audit_neutral": int(safe_float(stats_data.get("audit_neutral"), 0)),
+                "audit_wins": max(STATE["robot_stats"]["audit_wins"], int(safe_float(stats_data.get("audit_wins"), 0))),
+                "audit_losses": max(STATE["robot_stats"]["audit_losses"], int(safe_float(stats_data.get("audit_losses"), 0))),
+                "audit_neutral": max(STATE["robot_stats"]["audit_neutral"], int(safe_float(stats_data.get("audit_neutral"), 0))),
             })
             STATE["github_loaded"]["robot_stats"] = True
+            STATE["github_safe_to_write"]["robot_stats"] = True
             if stats_sha:
                 STATE["github_shas"]["robot_stats.json"] = stats_sha
-    else:
+    elif stats_status == "not_found":
         with STATE_LOCK:
             STATE["robot_stats"]["total_strategies_learned"] = max(232, len(STATE["memory_rules"]))
+            STATE["github_safe_to_write"]["robot_stats"] = True
 
     recompute_calibration()
 
 
+def _ensure_github_loaded_before_write(key: str) -> bool:
+    with STATE_LOCK:
+        if STATE["github_safe_to_write"].get(key, False):
+            return True
+    load_initial_github_state()
+    with STATE_LOCK:
+        return STATE["github_safe_to_write"].get(key, False)
+
+
 def save_signals_to_github() -> None:
+    if not _ensure_github_loaded_before_write("live_trades"):
+        return
     with STATE_LOCK:
         payload = {
             "updated_utc": datetime.now(timezone.utc).isoformat(),
@@ -453,33 +504,42 @@ def save_signals_to_github() -> None:
 
 
 def save_memory_and_stats_to_github(commit_note: str) -> None:
+    can_write_mem = _ensure_github_loaded_before_write("memory")
+    can_write_stats = _ensure_github_loaded_before_write("robot_stats")
     with STATE_LOCK:
         rules_to_save = STATE["memory_rules"][-MAX_MEMORY_RULES_STORED:]
         stats = dict(STATE["robot_stats"])
         meta = dict(STATE["memory_raw_meta"])
 
-    mem_payload = {
-        **meta,
-        "updated_utc": datetime.now(timezone.utc).isoformat(),
-        "total_strategies_learned": stats["total_strategies_learned"],
-        "stored_count": len(rules_to_save),
-        "strategies": rules_to_save,
-    }
-    github_write_json("memory.json", mem_payload, commit_note)
-    github_write_json("robot_stats.json", stats, f"Stats update (WinRate: {stats['win_rate_pct']}%, Strategies: {stats['total_strategies_learned']})")
+    if can_write_mem:
+        mem_payload = {
+            **meta,
+            "updated_utc": datetime.now(timezone.utc).isoformat(),
+            "total_strategies_learned": stats["total_strategies_learned"],
+            "stored_count": len(rules_to_save),
+            "strategies": rules_to_save,
+        }
+        github_write_json("memory.json", mem_payload, commit_note)
+    if can_write_stats:
+        github_write_json("robot_stats.json", stats, f"Stats update (WinRate: {stats['win_rate_pct']}%, Strategies: {stats['total_strategies_learned']})")
 
 
 def save_audit_and_mistakes_to_github() -> None:
+    can_write_mis = _ensure_github_loaded_before_write("mistakes")
+    can_write_stats = _ensure_github_loaded_before_write("robot_stats")
     with STATE_LOCK:
         mistakes_copy = list(STATE["mistakes"][-MAX_MISTAKES_STORED:])
         stats = dict(STATE["robot_stats"])
-    mis_payload = {
-        "updated_utc": datetime.now(timezone.utc).isoformat(),
-        "count": len(mistakes_copy),
-        "mistakes": mistakes_copy,
-    }
-    github_write_json("mistakes.json", mis_payload, f"Self-audit update ({len(mistakes_copy)} mistakes logged)")
-    github_write_json("robot_stats.json", stats, f"Audit WinRate: {stats['win_rate_pct']}% ({stats['audit_wins']}W/{stats['audit_losses']}L)")
+
+    if can_write_mis:
+        mis_payload = {
+            "updated_utc": datetime.now(timezone.utc).isoformat(),
+            "count": len(mistakes_copy),
+            "mistakes": mistakes_copy,
+        }
+        github_write_json("mistakes.json", mis_payload, f"Self-audit update ({len(mistakes_copy)} mistakes logged)")
+    if can_write_stats:
+        github_write_json("robot_stats.json", stats, f"Audit WinRate: {stats['win_rate_pct']}% ({stats['audit_wins']}W/{stats['audit_losses']}L)")
     save_signals_to_github()
 
 
@@ -487,7 +547,7 @@ def fetch_okx_swap_tickers() -> List[Dict[str, Any]]:
     url = "https://www.okx.com/api/v5/market/tickers?instType=SWAP"
     out = []
     try:
-        r = requests.get(url, headers=HTTP_HEADERS, timeout=10)
+        r = HTTP_SESSION.get(url, headers=HTTP_HEADERS, timeout=10)
         if r.status_code != 200:
             return out
         data = r.json().get("data", [])
@@ -498,9 +558,9 @@ def fetch_okx_swap_tickers() -> List[Dict[str, Any]]:
             last = safe_float(row.get("last"))
             open24 = safe_float(row.get("open24h"))
             vol_ccy = safe_float(row.get("volCcy24h"))
-            if last <= 0 or open24 <= 0:
+            if last <= 0 or open24 <= 0 or vol_ccy <= 0:
                 continue
-            vol_usdt = vol_ccy * last if vol_ccy > 0 else safe_float(row.get("vol24h")) * last
+            vol_usdt = vol_ccy * last
             if vol_usdt < 1_500_000:
                 continue
             chg_pct = ((last - open24) / open24) * 100.0
@@ -523,7 +583,7 @@ def fetch_gate_futures_tickers() -> List[Dict[str, Any]]:
     url = "https://api.gateio.ws/api/v4/futures/usdt/tickers"
     out = []
     try:
-        r = requests.get(url, headers=HTTP_HEADERS, timeout=10)
+        r = HTTP_SESSION.get(url, headers=HTTP_HEADERS, timeout=10)
         if r.status_code != 200:
             return out
         data = r.json()
@@ -567,18 +627,24 @@ def fetch_top50_futures_gainers() -> List[Dict[str, Any]]:
         for sym, item in merged.items():
             STATE["last_ticker_map"][sym] = item
 
-    gainers = sorted(merged.values(), key=lambda x: x["change_24h"], reverse=True)[:50]
+    all_coins = list(merged.values())
+    top_gainers = sorted(all_coins, key=lambda x: x["change_24h"], reverse=True)[:35]
+    top_losers = sorted(all_coins, key=lambda x: x["change_24h"])[:20]
+
+    combined_map: Dict[str, Dict[str, Any]] = {}
+    for item in top_gainers + top_losers:
+        combined_map[item["symbol"]] = item
 
     def _quality_rank(x: Dict[str, Any]) -> float:
-        chg = x["change_24h"]
+        abs_chg = abs(x["change_24h"])
         liq_bonus = min(math.log10(max(x["vol_usdt"], 1.0)), 10.0)
-        if 2.0 <= chg <= 20.0:
-            return 100.0 + chg + liq_bonus
-        if chg > 20.0:
-            return 50.0 + liq_bonus - (chg - 20.0) * 0.5
-        return chg + liq_bonus
+        if 2.0 <= abs_chg <= 20.0:
+            return 100.0 + abs_chg + liq_bonus
+        if abs_chg > 20.0:
+            return 50.0 + liq_bonus - (abs_chg - 20.0) * 0.5
+        return abs_chg + liq_bonus
 
-    return sorted(gainers, key=_quality_rank, reverse=True)
+    return sorted(combined_map.values(), key=_quality_rank, reverse=True)
 
 
 def _aggregate_candles(candles: List[Dict[str, float]], factor: int) -> List[Dict[str, float]]:
@@ -616,7 +682,7 @@ def fetch_candles(symbol: str, exchange: str, raw_symbol: str, tf: str, limit: i
     def try_okx(okx_sym: str, bar: str, req_limit: int) -> List[Dict[str, float]]:
         url = f"https://www.okx.com/api/v5/market/candles?instId={okx_sym}&bar={bar}&limit={req_limit}"
         try:
-            r = requests.get(url, headers=HTTP_HEADERS, timeout=8)
+            r = HTTP_SESSION.get(url, headers=HTTP_HEADERS, timeout=8)
             if r.status_code != 200:
                 return []
             rows = r.json().get("data", [])
@@ -639,7 +705,7 @@ def fetch_candles(symbol: str, exchange: str, raw_symbol: str, tf: str, limit: i
     def try_gate(gate_sym: str, interval: str, req_limit: int) -> List[Dict[str, float]]:
         url = f"https://api.gateio.ws/api/v4/futures/usdt/candlesticks?contract={gate_sym}&interval={interval}&limit={req_limit}"
         try:
-            r = requests.get(url, headers=HTTP_HEADERS, timeout=8)
+            r = HTTP_SESSION.get(url, headers=HTTP_HEADERS, timeout=8)
             if r.status_code != 200:
                 return []
             rows = r.json()
@@ -707,7 +773,7 @@ def fetch_candles(symbol: str, exchange: str, raw_symbol: str, tf: str, limit: i
             elif tf == "1M":
                 candles = _aggregate_candles(daily, 30)
             else:
-                candles = _aggregate_candles(daily, 90)
+                candles = _aggregate_candles(daily, 300)
 
     if tf == "1Y" and len(candles) >= 12:
         candles = _aggregate_candles(candles, 12) or candles
@@ -735,7 +801,7 @@ def fetch_news_rss() -> Tuple[List[Dict[str, Any]], float]:
 
     for source_name, rss_url in RSS_SOURCES:
         try:
-            r = requests.get(rss_url, headers={"User-Agent": "CryptoAI-Bot/2.2"}, timeout=7)
+            r = HTTP_SESSION.get(rss_url, headers={"User-Agent": "CryptoAI-Bot/2.3"}, timeout=7)
             if r.status_code != 200:
                 continue
             root = ET.fromstring(r.content)
@@ -770,27 +836,32 @@ def fetch_news_rss() -> Tuple[List[Dict[str, Any]], float]:
 
 
 def refresh_macro_and_news() -> None:
-    btc_price = 0.0
-    btc_chg = 0.0
-    btc_chg_2h = 0.0
-    eth_btc = 0.036
-    btc_d = 54.5
-    usdt_d = 5.2
-    fng_val = 52
-    fng_lbl = "Neutral"
-    usd_inr = 85.2
+    now = now_ts()
+    with STATE_LOCK:
+        btc_price = STATE["macro"]["btc_price"]
+        btc_chg = STATE["macro"]["btc_change_24h"]
+        eth_btc = STATE["macro"]["eth_btc"]
+        btc_d = STATE["macro"]["btc_d"]
+        usdt_d = STATE["macro"]["usdt_d"]
+        fng_val = STATE["macro"]["fear_greed_value"]
+        fng_lbl = STATE["macro"]["fear_greed_label"]
+        usd_inr = STATE["macro"]["usd_inr"]
+        last_slow = STATE["last_slow_macro_ts"]
+        last_news = STATE["last_news_fetch_ts"]
+        news_score = STATE["macro"]["news_sentiment_score"]
 
+    btc_chg_2h = 0.0
     try:
-        r = requests.get("https://www.okx.com/api/v5/market/tickers?instType=SPOT", headers=HTTP_HEADERS, timeout=7)
+        r = HTTP_SESSION.get("https://www.okx.com/api/v5/market/tickers?instType=SPOT", headers=HTTP_HEADERS, timeout=7)
         if r.status_code == 200:
             by_id = {x.get("instId"): x for x in r.json().get("data", [])}
             if "BTC-USDT" in by_id:
-                btc_price = safe_float(by_id["BTC-USDT"].get("last"))
+                btc_price = safe_float(by_id["BTC-USDT"].get("last"), btc_price)
                 op = safe_float(by_id["BTC-USDT"].get("open24h"))
-                if op > 0:
+                if op > 0 and btc_price > 0:
                     btc_chg = ((btc_price - op) / op) * 100.0
             if "ETH-BTC" in by_id:
-                eth_btc = safe_float(by_id["ETH-BTC"].get("last"), 0.036)
+                eth_btc = safe_float(by_id["ETH-BTC"].get("last"), eth_btc)
             elif "ETH-USDT" in by_id and btc_price > 0:
                 eth_btc = safe_float(by_id["ETH-USDT"].get("last")) / btc_price
     except Exception:
@@ -798,44 +869,50 @@ def refresh_macro_and_news() -> None:
 
     try:
         btc_1h = fetch_candles("BTCUSDT", "OKX", "BTC-USDT-SWAP", "1H", limit=10)
-        if len(btc_1h) >= 4:
-            c_now = btc_1h[-1]["c"]
+        if len(btc_1h) >= 3:
+            c_now = btc_price if btc_price > 0 else btc_1h[-1]["c"]
             c_2h = btc_1h[-3]["c"]
             if c_2h > 0:
                 btc_chg_2h = ((c_now - c_2h) / c_2h) * 100.0
     except Exception:
         pass
 
-    try:
-        r = requests.get("https://api.coingecko.com/api/v3/global", headers=HTTP_HEADERS, timeout=7)
-        if r.status_code == 200:
-            mcap_pct = r.json().get("data", {}).get("market_cap_percentage", {})
-            if "btc" in mcap_pct:
-                btc_d = round(safe_float(mcap_pct["btc"], 54.5), 2)
-            if "usdt" in mcap_pct:
-                usdt_d = round(safe_float(mcap_pct["usdt"], 5.2), 2)
-    except Exception:
-        pass
+    if (now - last_slow) >= 300:
+        try:
+            r = HTTP_SESSION.get("https://api.coingecko.com/api/v3/global", headers=HTTP_HEADERS, timeout=7)
+            if r.status_code == 200:
+                mcap_pct = r.json().get("data", {}).get("market_cap_percentage", {})
+                if "btc" in mcap_pct:
+                    btc_d = round(safe_float(mcap_pct["btc"], btc_d), 2)
+                if "usdt" in mcap_pct:
+                    usdt_d = round(safe_float(mcap_pct["usdt"], usdt_d), 2)
+        except Exception:
+            pass
 
-    try:
-        r = requests.get("https://api.alternative.me/fng/?limit=1", headers=HTTP_HEADERS, timeout=6)
-        if r.status_code == 200:
-            d = r.json().get("data", [{}])[0]
-            fng_val = int(safe_float(d.get("value"), 52))
-            fng_lbl = str(d.get("value_classification") or "Neutral")
-    except Exception:
-        pass
+        try:
+            r = HTTP_SESSION.get("https://api.alternative.me/fng/?limit=1", headers=HTTP_HEADERS, timeout=6)
+            if r.status_code == 200:
+                d = r.json().get("data", [{}])[0]
+                fng_val = int(safe_float(d.get("value"), fng_val))
+                fng_lbl = str(d.get("value_classification") or fng_lbl)
+        except Exception:
+            pass
 
-    try:
-        r = requests.get("https://open.er-api.com/v6/latest/USD", headers=HTTP_HEADERS, timeout=6)
-        if r.status_code == 200:
-            inr = safe_float(r.json().get("rates", {}).get("INR"))
-            if 70.0 < inr < 110.0:
-                usd_inr = round(inr, 2)
-    except Exception:
-        pass
+        try:
+            r = HTTP_SESSION.get("https://open.er-api.com/v6/latest/USD", headers=HTTP_HEADERS, timeout=6)
+            if r.status_code == 200:
+                inr = safe_float(r.json().get("rates", {}).get("INR"))
+                if 70.0 < inr < 110.0:
+                    usd_inr = round(inr, 2)
+        except Exception:
+            pass
+        last_slow = now
 
-    news_items, news_score = fetch_news_rss()
+    news_items: List[Dict[str, Any]] = []
+    if (now - last_news) >= 300:
+        news_items, news_score = fetch_news_rss()
+        last_news = now
+
     news_label = "Bullish" if news_score > 0.15 else ("Bearish" if news_score < -0.15 else "Neutral")
 
     with STATE_LOCK:
@@ -851,7 +928,9 @@ def refresh_macro_and_news() -> None:
         STATE["macro"]["usd_inr"] = usd_inr
         STATE["macro"]["news_sentiment_score"] = news_score
         STATE["macro"]["news_sentiment_label"] = news_label
-        STATE["macro"]["updated_ist"] = format_ist()
+        STATE["macro"]["updated_ist"] = format_ist(now)
+        STATE["last_slow_macro_ts"] = last_slow
+        STATE["last_news_fetch_ts"] = last_news
         if news_items:
             STATE["news"] = news_items
 
@@ -903,7 +982,11 @@ def calc_atr(highs: np.ndarray, lows: np.ndarray, closes: np.ndarray, period: in
 
 def detect_bmp_zones(candles: List[Dict[str, float]]) -> Dict[str, Any]:
     if len(candles) < 12:
-        return {"ema9": [c["c"] for c in candles], "demand_zones": [], "supply_zones": []}
+        return {
+            "ema9": [round_price(c["c"]) for c in candles],
+            "demand_zones": [],
+            "supply_zones": [],
+        }
 
     closes = np.array([c["c"] for c in candles], dtype=np.float64)
     opens = np.array([c["o"] for c in candles], dtype=np.float64)
@@ -965,8 +1048,8 @@ def _triple_barrier_label(
     idx: int,
     horizon: int,
     direction: str,
-    tp_pct: float = 0.038,
-    sl_pct: float = 0.022,
+    tp_pct: float = 0.055,
+    sl_pct: float = 0.025,
 ) -> Tuple[int, float, float]:
     entry = closes[idx]
     up_max = 0.0
@@ -989,30 +1072,28 @@ def _triple_barrier_label(
 
         if direction == "LONG":
             if l <= entry * (1.0 - sl_pct):
-                return 0, clamp(up_max * 100.0, 4.0, 16.0), clamp(best_hr + 2.0, 6.0, 12.0)
+                return 0, clamp(up_max * 100.0, 1.5, 12.0), clamp(best_hr + 1.5, 6.0, 12.0)
             if h >= entry * (1.0 + tp_pct):
-                return 1, clamp(up_max * 100.0, 4.0, 16.0), clamp(best_hr + 2.0, 6.0, 12.0)
+                return 1, clamp(up_max * 100.0, 4.5, 12.0), clamp(float(k) + 1.0, 6.0, 12.0)
         else:
             if h >= entry * (1.0 + sl_pct):
-                return 0, clamp(dn_max * 100.0, 4.0, 16.0), clamp(best_hr + 2.0, 6.0, 12.0)
+                return 0, clamp(dn_max * 100.0, 1.5, 12.0), clamp(best_hr + 1.5, 6.0, 12.0)
             if l <= entry * (1.0 - tp_pct):
-                return 1, clamp(dn_max * 100.0, 4.0, 16.0), clamp(best_hr + 2.0, 6.0, 12.0)
+                return 1, clamp(dn_max * 100.0, 4.5, 12.0), clamp(float(k) + 1.0, 6.0, 12.0)
 
     end_ret = (closes[idx + horizon] - entry) / entry
     if direction == "LONG":
-        lbl = 1 if end_ret >= 0.015 else 0
+        lbl = 1 if end_ret >= 0.025 else 0
         move = up_max * 100.0
     else:
-        lbl = 1 if end_ret <= -0.015 else 0
+        lbl = 1 if end_ret <= -0.025 else 0
         move = dn_max * 100.0
-    return lbl, clamp(move, 4.0, 16.0), clamp(best_hr + 2.0, 6.0, 12.0)
+    return lbl, clamp(move, 2.0, 12.0), clamp(best_hr + 1.5, 6.0, 12.0)
 
 
 def _build_feature_matrix(
     candles_closed: List[Dict[str, float]],
     direction: str,
-    macro_bias: float,
-    memory_alignment: float,
 ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     n = len(candles_closed)
     opens = np.array([c["o"] for c in candles_closed], dtype=np.float64)
@@ -1060,7 +1141,6 @@ def _build_feature_matrix(
         row = [
             r1, r3, r6, r12, d_ema9, d_ema21, d_ema50, r_norm, atr_pct,
             v_ratio, body_r, up_wick, lo_wick, pos24, macd,
-            macro_bias, memory_alignment,
         ]
         feats.append(row)
 
@@ -1084,19 +1164,23 @@ def match_memory_strategies(
         rules = list(STATE["memory_rules"])
 
     if not rules:
-        return 0.05, ["Core EMA-9 Pullback + Triple-Barrier Order-Block Rule"]
+        return 0.02, ["Core EMA-9 Pullback + Triple-Barrier Order-Block Rule"]
 
     matched = []
     tags_active = set()
     if abs(ema9_dist) < 0.015:
-        tags_active.update(["ema", "pullback", "order block"])
+        tags_active.update(["ema", "pullback", "order block", "vwap"])
     if rsi_val > 60 or rsi_val < 40:
         tags_active.update(["rsi", "momentum", "divergence"])
     if macro.get("btc_d", 55) < 55:
         tags_active.add("btc.d")
-    tags_active.update(["trend", "volume", "liquidity", "support", "resistance", "atr"])
+    if macro.get("usdt_d", 5.5) < 5.3:
+        tags_active.add("usdt.d")
 
-    for r in reversed(rules[-180:]):
+    if not tags_active:
+        tags_active.update(["trend", "swing"])
+
+    for r in reversed(rules[-200:]):
         r_bias = r.get("bias", "BOTH")
         if r_bias in (direction_hint, "BOTH"):
             kws = set(r.get("keywords", []))
@@ -1108,7 +1192,7 @@ def match_memory_strategies(
     if not matched:
         matched = [rules[-1]["rule"]]
 
-    alignment = clamp(len(matched) * 0.08, 0.05, 0.25)
+    alignment = clamp(len(matched) * 0.015, 0.01, 0.045)
     return alignment, matched
 
 
@@ -1185,12 +1269,14 @@ def run_20ml_analysis(
     if not candidate_dir:
         return None
 
+    now = now_ts()
     with STATE_LOCK:
         req_score = float(STATE["robot_stats"].get("active_min_ml_score", BASE_MIN_ML_SCORE))
         req_trees = int(STATE["robot_stats"].get("active_min_trees", 12))
-        recent_mistakes = list(STATE["mistakes"][-3:])
+        recent_outcomes = list(STATE["recent_outcomes"][-4:])
 
-    if len(recent_mistakes) >= 2 and all(m.get("direction") == candidate_dir for m in recent_mistakes[-2:]):
+    dir_outcomes = [o for o in recent_outcomes if o.get("direction") == candidate_dir and (now - o.get("ts", 0)) < 6 * 3600]
+    if len(dir_outcomes) >= 2 and all(o.get("outcome") == "LOSS" for o in dir_outcomes[-2:]):
         req_score = min(78.0, req_score + 4.0)
 
     bmp_1h = detect_bmp_zones(c_1h)
@@ -1220,16 +1306,18 @@ def run_20ml_analysis(
     ema9_dist = (live_price - latest_ema9) / live_price
     mem_align, matched_rules = match_memory_strategies(candidate_dir, latest_rsi, ema9_dist, macro)
 
-    X_all, y_win, y_move, y_hours = _build_feature_matrix(c_1h, candidate_dir, macro_bias, mem_align)
+    X_all, y_win, y_move, y_hours = _build_feature_matrix(c_1h, candidate_dir)
     n_labeled = len(y_win)
-    if n_labeled < 45 or len(np.unique(y_win)) < 2:
+    if n_labeled < 55 or len(np.unique(y_win)) < 2:
         return None
 
     X_train_full = X_all[:n_labeled]
     X_live = X_all[-1:].copy()
 
-    split = max(30, int(n_labeled * 0.75))
-    X_base, y_base = X_train_full[:split], y_win[:split]
+    purge = 10
+    split = max(35, int(n_labeled * 0.72))
+    base_end = max(30, split - purge)
+    X_base, y_base = X_train_full[:base_end], y_win[:base_end]
     X_meta, y_meta = X_train_full[split:], y_win[split:]
 
     if len(np.unique(y_base)) < 2:
@@ -1284,23 +1372,33 @@ def run_20ml_analysis(
         meta_prob_win = float(np.mean(all_live_probs))
 
     raw_ensemble_win = float(np.mean(all_live_probs))
-    dir_macro_adj = macro_bias * 0.05 if candidate_dir == "LONG" else -macro_bias * 0.05
-    calibrated_win = clamp(0.65 * meta_prob_win + 0.35 * raw_ensemble_win + dir_macro_adj, 0.05, 0.95)
+    dir_macro_adj = macro_bias * 0.06 if candidate_dir == "LONG" else -macro_bias * 0.06
+    calibrated_win = clamp(
+        0.65 * meta_prob_win + 0.35 * raw_ensemble_win + dir_macro_adj + mem_align,
+        0.05,
+        0.95,
+    )
     ml_score = round(calibrated_win * 100.0, 1)
 
-    rf_agree = sum(1 for p in rf_probs_live if p >= 0.52)
-    et_agree = sum(1 for p in et_probs_live if p >= 0.52)
+    rf_agree = sum(1 for p in rf_probs_live if p >= 0.50)
+    et_agree = sum(1 for p in et_probs_live if p >= 0.50)
 
     if ml_score < req_score or (rf_agree + et_agree) < req_trees:
         return None
 
     X_full_s = scaler.transform(X_train_full)
+    win_mask = y_win == 1
+    if int(np.sum(win_mask)) >= 8:
+        X_reg, y_mv_reg, y_hr_reg = X_full_s[win_mask], y_move[win_mask], y_hours[win_mask]
+    else:
+        X_reg, y_mv_reg, y_hr_reg = X_full_s, y_move, y_hours
+
     price_reg = ExtraTreesRegressor(n_estimators=20, max_depth=5, random_state=301, n_jobs=1)
-    price_reg.fit(X_full_s, y_move)
+    price_reg.fit(X_reg, y_mv_reg)
     pred_move_pct = float(price_reg.predict(X_live_s)[0])
 
     time_reg = RandomForestRegressor(n_estimators=20, max_depth=4, random_state=302, n_jobs=1)
-    time_reg.fit(X_full_s, y_hours)
+    time_reg.fit(X_reg, y_hr_reg)
     pred_hold_hours = round(clamp(float(time_reg.predict(X_live_s)[0]), 6.0, 12.0), 1)
 
     atr_val = float(atr_1h[-1])
@@ -1313,8 +1411,8 @@ def run_20ml_analysis(
         sl_dist = clamp((entry_price - struct_sl) / entry_price, 0.020, 0.032)
         stop_loss = entry_price * (1.0 - sl_dist)
 
-        atr_target_pct = (atr_val * 5.0 / entry_price) * 100.0
-        tgt_pct = clamp(0.6 * pred_move_pct + 0.4 * atr_target_pct, 6.0, 15.0)
+        atr_target_pct = (atr_val * 4.5 / entry_price) * 100.0
+        tgt_pct = clamp(0.6 * pred_move_pct + 0.4 * atr_target_pct, 4.8, 12.0)
         target_price = entry_price * (1.0 + tgt_pct / 100.0)
     else:
         entry_price = max(live_price * 1.003, min(pullback_ref, live_price * 1.014))
@@ -1322,8 +1420,8 @@ def run_20ml_analysis(
         sl_dist = clamp((struct_sl - entry_price) / entry_price, 0.020, 0.032)
         stop_loss = entry_price * (1.0 + sl_dist)
 
-        atr_target_pct = (atr_val * 5.0 / entry_price) * 100.0
-        tgt_pct = clamp(0.6 * pred_move_pct + 0.4 * atr_target_pct, 6.0, 15.0)
+        atr_target_pct = (atr_val * 4.5 / entry_price) * 100.0
+        tgt_pct = clamp(0.6 * pred_move_pct + 0.4 * atr_target_pct, 4.8, 12.0)
         target_price = entry_price * (1.0 - tgt_pct / 100.0)
 
     entry_price = round_price(entry_price)
@@ -1333,7 +1431,6 @@ def run_20ml_analysis(
     target_pct = round(tgt_pct, 2)
     rr_ratio = round(target_pct / max(sl_pct, 0.1), 2)
 
-    now = now_ts()
     usd_inr = macro["usd_inr"]
     exit_ts = now + pred_hold_hours * 3600.0
 
@@ -1350,7 +1447,7 @@ def run_20ml_analysis(
         f"Triple-Barrier 20-ML Debate ({rf_agree+et_agree}/20 passed {candidate_dir}): "
         f"RSI(1H)={round(latest_rsi,1)}, 15m candle & 4H structure confirmed. "
         f"Enter at EMA-9 / {'Demand' if candidate_dir=='LONG' else 'Supply'} Order-Block pullback (${entry_price}). "
-        f"Safe SL {sl_pct}% (${stop_loss}) vs +{target_pct}% full-day target over ~{pred_hold_hours}h. "
+        f"Safe SL {sl_pct}% (${stop_loss}) vs +{target_pct}% target over ~{pred_hold_hours}h. "
         f"BTC 2H Guard: {btc_2h:+.2f}%. Applied rule: \"{matched_rules[0][:110]}\""
     )
 
@@ -1381,6 +1478,9 @@ def run_20ml_analysis(
         "exit_time_ist": format_ist(exit_ts),
         "locked_at_ts": now,
         "lock_expires_ts": now + LOCK_DURATION_SECONDS,
+        "entry_filled": False,
+        "filled_at_ts": None,
+        "exit_price": None,
         "live_pnl_pct": 0.0,
         "outcome_status": "ACTIVE",
         "audited": False,
@@ -1434,6 +1534,7 @@ def update_live_prices_only() -> None:
 
     now = now_ts()
     newly_audited = 0
+    newly_filled = False
 
     with STATE_LOCK:
         usd_inr = STATE["macro"]["usd_inr"]
@@ -1448,49 +1549,77 @@ def update_live_prices_only() -> None:
                 sig["live_price"] = lp
                 sig["live_price_inr"] = round(lp * usd_inr, 2)
                 sig["change_24h"] = round(tk["change_24h"], 2)
-                ent = safe_float(sig.get("entry_price"), lp)
-                if ent > 0:
-                    if sig.get("direction") == "SHORT":
-                        sig["live_pnl_pct"] = round(((ent - lp) / ent) * 100.0, 2)
-                    else:
-                        sig["live_pnl_pct"] = round(((lp - ent) / ent) * 100.0, 2)
+
+            lp = safe_float(sig.get("live_price"))
+            ent = safe_float(sig.get("entry_price"), lp)
+            d = sig.get("direction", "LONG")
+            expired = sig.get("lock_expires_ts", 0) <= now
 
             if not sig.get("audited", False):
-                lp = safe_float(sig.get("live_price"))
-                tgt = safe_float(sig.get("target_price"))
-                sl = safe_float(sig.get("stop_loss"))
-                d = sig.get("direction", "LONG")
-                expired = sig.get("lock_expires_ts", 0) <= now
+                if not sig.get("entry_filled", True):
+                    filled_now = (lp <= ent) if d == "LONG" else (lp >= ent)
+                    if filled_now and lp > 0:
+                        sig["entry_filled"] = True
+                        sig["filled_at_ts"] = now
+                        newly_filled = True
 
-                hit_win = (lp >= tgt) if d == "LONG" else (lp <= tgt)
-                hit_loss = (lp <= sl) if d == "LONG" else (lp >= sl)
+                if sig.get("entry_filled", True):
+                    if ent > 0 and lp > 0:
+                        if d == "SHORT":
+                            sig["live_pnl_pct"] = round(((ent - lp) / ent) * 100.0, 2)
+                        else:
+                            sig["live_pnl_pct"] = round(((lp - ent) / ent) * 100.0, 2)
 
-                if hit_win:
-                    sig["outcome_status"] = "WIN"
-                    sig["audited"] = True
-                    STATE["robot_stats"]["audit_wins"] += 1
-                    newly_audited += 1
-                    add_learning_log("Self-Audit", f"WIN: {sig['symbol']}", f"{d} hit Target ${tgt} (+{sig.get('target_pct')}%)")
-                elif hit_loss:
-                    sig["outcome_status"] = "LOSS"
-                    sig["audited"] = True
-                    STATE["robot_stats"]["audit_losses"] += 1
-                    _record_mistake_and_rule(sig, lp, sig.get("live_pnl_pct", 0.0))
-                    newly_audited += 1
-                elif expired:
-                    pnl = safe_float(sig.get("live_pnl_pct"), 0.0)
-                    sig["audited"] = True
-                    if pnl >= 1.5:
+                    tgt = safe_float(sig.get("target_price"))
+                    sl = safe_float(sig.get("stop_loss"))
+                    hit_win = (lp >= tgt) if d == "LONG" else (lp <= tgt)
+                    hit_loss = (lp <= sl) if d == "LONG" else (lp >= sl)
+
+                    if hit_win:
                         sig["outcome_status"] = "WIN"
+                        sig["audited"] = True
+                        sig["exit_price"] = tgt
+                        sig["live_pnl_pct"] = round(abs((tgt - ent) / ent) * 100.0, 2) if ent > 0 else sig.get("target_pct", 0.0)
                         STATE["robot_stats"]["audit_wins"] += 1
-                    elif pnl <= -1.0:
+                        STATE["recent_outcomes"].append({"direction": d, "outcome": "WIN", "ts": now})
+                        STATE["recent_outcomes"] = STATE["recent_outcomes"][-20:]
+                        newly_audited += 1
+                        add_learning_log("Self-Audit", f"WIN: {sig['symbol']}", f"{d} hit Target ${tgt} (+{sig.get('target_pct')}%)")
+                    elif hit_loss:
                         sig["outcome_status"] = "LOSS"
+                        sig["audited"] = True
+                        sig["exit_price"] = sl
+                        sig["live_pnl_pct"] = round(-abs((sl - ent) / ent) * 100.0, 2) if ent > 0 else -abs(sig.get("sl_pct", 0.0))
                         STATE["robot_stats"]["audit_losses"] += 1
-                        _record_mistake_and_rule(sig, lp, pnl)
-                    else:
+                        STATE["recent_outcomes"].append({"direction": d, "outcome": "LOSS", "ts": now})
+                        STATE["recent_outcomes"] = STATE["recent_outcomes"][-20:]
+                        _record_mistake_and_rule(sig, sl, sig["live_pnl_pct"])
+                        newly_audited += 1
+                    elif expired:
+                        pnl = safe_float(sig.get("live_pnl_pct"), 0.0)
+                        sig["audited"] = True
+                        sig["exit_price"] = lp
+                        if pnl >= 1.5:
+                            sig["outcome_status"] = "WIN"
+                            STATE["robot_stats"]["audit_wins"] += 1
+                            STATE["recent_outcomes"].append({"direction": d, "outcome": "WIN", "ts": now})
+                        elif pnl <= -1.0:
+                            sig["outcome_status"] = "LOSS"
+                            STATE["robot_stats"]["audit_losses"] += 1
+                            STATE["recent_outcomes"].append({"direction": d, "outcome": "LOSS", "ts": now})
+                            _record_mistake_and_rule(sig, lp, pnl)
+                        else:
+                            sig["outcome_status"] = "NEUTRAL"
+                            STATE["robot_stats"]["audit_neutral"] += 1
+                        STATE["recent_outcomes"] = STATE["recent_outcomes"][-20:]
+                        newly_audited += 1
+                else:
+                    sig["live_pnl_pct"] = 0.0
+                    if expired:
                         sig["outcome_status"] = "NEUTRAL"
+                        sig["audited"] = True
                         STATE["robot_stats"]["audit_neutral"] += 1
-                    newly_audited += 1
+                        newly_audited += 1
 
             if sig.get("lock_expires_ts", 0) > now:
                 kept.append(sig)
@@ -1500,6 +1629,8 @@ def update_live_prices_only() -> None:
     if newly_audited > 0:
         recompute_calibration()
         threading.Thread(target=save_audit_and_mistakes_to_github, daemon=True).start()
+    elif newly_filled:
+        threading.Thread(target=save_signals_to_github, daemon=True).start()
 
 
 def run_full_market_scan() -> int:
@@ -1511,18 +1642,18 @@ def run_full_market_scan() -> int:
     added_count = 0
     try:
         refresh_macro_and_news()
-        top50 = fetch_top50_futures_gainers()
+        top_candidates = fetch_top50_futures_gainers()
         now = now_ts()
 
         with STATE_LOCK:
-            active = [s for s in STATE["signals"] if s.get("lock_expires_ts", 0) > now]
+            active = [s for s in STATE["signals"] if s.get("lock_expires_ts", 0) > now or not s.get("audited", False)]
             STATE["signals"] = active
             locked_symbols = {s["symbol"] for s in active}
             macro_snap = dict(STATE["macro"])
             req_score = float(STATE["robot_stats"].get("active_min_ml_score", BASE_MIN_ML_SCORE))
 
         new_candidates = []
-        for ticker in top50:
+        for ticker in top_candidates:
             if ticker["symbol"] in locked_symbols:
                 continue
             if len(locked_symbols) + len(new_candidates) >= MAX_ACTIVE_SIGNALS:
@@ -1560,7 +1691,7 @@ def fetch_youtube_candidates() -> List[Dict[str, str]]:
     for ch_name, ch_id in YOUTUBE_CHANNELS:
         url = f"https://www.youtube.com/feeds/videos.xml?channel_id={ch_id}"
         try:
-            r = requests.get(url, headers={"User-Agent": "CryptoAI-Bot/2.2"}, timeout=7)
+            r = HTTP_SESSION.get(url, headers={"User-Agent": "CryptoAI-Bot/2.3"}, timeout=7)
             if r.status_code != 200:
                 continue
             root = ET.fromstring(r.content)
@@ -1593,9 +1724,9 @@ def call_gemini_extract_rules(items_text: str) -> List[Dict[str, str]]:
         "You are an institutional crypto futures quantitative researcher.\n"
         "Extract 3 concise, high-signal intraday futures trading rules (6H-12H hold) from the following "
         "live YouTube crypto analysis videos and crypto news headlines.\n"
-        "Return ONLY valid JSON array of objects with keys: "
-        '\"rule\" (max 180 chars, actionable trigger), \"bias\" (\"LONG\", \"SHORT\", or \"BOTH\"), '
-        '\"source\" (short channel or news outlet name).\n\n'
+        "Return ONLY a valid JSON array of objects with keys: "
+        '"rule" (max 180 chars, actionable trigger), "bias" ("LONG", "SHORT", or "BOTH"), '
+        '"source" (short channel or news outlet name).\n\n'
         f"INPUT DATA:\n{items_text[:3500]}"
     )
 
@@ -1603,14 +1734,19 @@ def call_gemini_extract_rules(items_text: str) -> List[Dict[str, str]]:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={GEMINI_API_KEY}"
         body = {
             "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": 0.35, "maxOutputTokens": 500},
+            "generationConfig": {
+                "temperature": 0.35,
+                "maxOutputTokens": 2048,
+                "responseMimeType": "application/json",
+            },
         }
         try:
-            r = requests.post(url, json=body, timeout=14)
+            r = HTTP_SESSION.post(url, json=body, timeout=18)
             if r.status_code != 200:
                 continue
             data = r.json()
             text = data["candidates"][0]["content"]["parts"][0]["text"]
+            text = re.sub(r"```(?:json)?", "", text).strip()
             match = re.search(r"\[[\s\S]*\]", text)
             if not match:
                 continue
@@ -1638,8 +1774,14 @@ def run_learning_cycle() -> int:
         videos = fetch_youtube_candidates()
         with STATE_LOCK:
             news = list(STATE["news"])
-        if not news:
-            news, _ = fetch_news_rss()
+            last_news_ts = STATE["last_news_fetch_ts"]
+        if not news or (now_ts() - last_news_ts) >= 600:
+            fresh_news, _ = fetch_news_rss()
+            if fresh_news:
+                news = fresh_news
+                with STATE_LOCK:
+                    STATE["news"] = fresh_news
+                    STATE["last_news_fetch_ts"] = now_ts()
 
         digest_lines = []
         for v in videos[:6]:
@@ -1668,6 +1810,25 @@ def run_learning_cycle() -> int:
 
         utc_now = datetime.now(timezone.utc).isoformat()
         with STATE_LOCK:
+            seen_set = set(STATE["seen_media_ids"])
+            new_vids = 0
+            for v in videos:
+                vid_key = hashlib.md5((v.get("url") or v["title"]).encode()).hexdigest()[:12]
+                if vid_key not in seen_set:
+                    seen_set.add(vid_key)
+                    STATE["seen_media_ids"].append(vid_key)
+                    new_vids += 1
+
+            new_news = 0
+            for n in news:
+                n_key = hashlib.md5((n.get("link") or n["title"]).encode()).hexdigest()[:12]
+                if n_key not in seen_set:
+                    seen_set.add(n_key)
+                    STATE["seen_media_ids"].append(n_key)
+                    new_news += 1
+
+            STATE["seen_media_ids"] = STATE["seen_media_ids"][-400:]
+
             existing_ids = {r["id"] for r in STATE["memory_rules"]}
             for item in extracted:
                 norm = _normalize_memory_rule({
@@ -1689,12 +1850,12 @@ def run_learning_cycle() -> int:
                 232,
                 STATE["robot_stats"]["total_strategies_learned"] + learned_now,
             )
-            STATE["robot_stats"]["youtube_videos_analyzed"] += len(videos)
-            STATE["robot_stats"]["news_articles_analyzed"] += len(news)
+            STATE["robot_stats"]["youtube_videos_analyzed"] += new_vids
+            STATE["robot_stats"]["news_articles_analyzed"] += new_news
             STATE["robot_stats"]["last_learned_utc"] = utc_now
             total_s = STATE["robot_stats"]["total_strategies_learned"]
 
-        if learned_now > 0:
+        if learned_now > 0 or new_vids > 0 or new_news > 0:
             save_memory_and_stats_to_github(f"Learn +{learned_now} crypto strategies (Total: {total_s})")
     finally:
         with STATE_LOCK:
@@ -1754,7 +1915,7 @@ app.add_middleware(
 def serve_home():
     if os.path.exists("index.html"):
         return FileResponse("index.html", media_type="text/html")
-    return JSONResponse({"status": "ok", "message": "Place index.html alongside app_backend.py"})
+    return JSONResponse({"status": "ok", "message": "Place index.html alongside backend script"})
 
 
 @app.get("/api/health")
@@ -1766,6 +1927,7 @@ def health():
             "total_strategies_learned": STATE["robot_stats"]["total_strategies_learned"],
             "win_rate_pct": STATE["robot_stats"]["win_rate_pct"],
             "accuracy_status": STATE["robot_stats"]["accuracy_status"],
+            "github_sync_ok": STATE["robot_stats"]["github_sync_ok"],
             "is_scanning": STATE["is_scanning"],
             "is_learning": STATE["is_learning"],
         }
@@ -1839,9 +2001,4 @@ if __name__ == "__main__":
     import uvicorn
 
     port = int(os.getenv("PORT", "8000"))
-    uvicorn.run("app_backend:app", host="0.0.0.0", port=port)
-
-        
-      
-      
-      
+    uvicorn.run(app, host="0.0.0.0", port=port)
