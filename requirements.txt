@@ -6,3 +6,16 @@ ta
 scikit-learn
 youtube-transcript-api
 google-genai
+--extra-index-url https://pytorch.org
+fastapi
+uvicorn
+jinja2
+smartapi-python
+pyotp
+logzero
+websocket-client
+pandas
+numpy
+torch
+google-genai
+requests
