@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Unified India + 250 Crypto AI Auto-Trading Terminal</title>
+    <title>Unified India + Crypto AI Trading Terminal</title>
     <script src="https://tailwindcss.com"></script>
     <script src="https://unpkg.com"></script>
 </head>
@@ -20,21 +20,23 @@
                 </div>
                 <div class="flex flex-col items-end gap-1">
                     <span class="text-[11px] bg-purple-950 text-purple-300 border border-purple-700 px-2.5 py-0.5 rounded-full font-bold">● Railway 24/7 Live</span>
-                    <input type="password" id="geminiKey" placeholder="Paste Gemini API Key"
-                        class="bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1 text-xs w-44 focus:outline-none focus:border-emerald-500">
+                    <span id="latencyBadge" class="text-[11px] text-emerald-400 font-semibold">⚡ Speed: -- ms</span>
                 </div>
             </div>
 
             <div class="flex flex-wrap gap-2">
                 <span id="botBadge" class="text-xs bg-sky-500/20 text-sky-300 border border-sky-500/40 px-3 py-1 rounded-full font-semibold">🤖 Robot Active</span>
-                <span class="text-xs bg-slate-800 text-slate-300 px-3 py-1 rounded-full">🔊 Hinglish Voice ON</span>
+                <label class="flex items-center gap-1.5 text-xs bg-slate-800 text-slate-300 px-3 py-1 rounded-full cursor-pointer">
+                    <input type="checkbox" id="voiceToggle" checked class="accent-emerald-500">
+                    <span>🔊 Hinglish Voice</span>
+                </label>
                 <span class="text-xs bg-emerald-950 text-emerald-400 border border-emerald-800 px-2.5 py-1 rounded-full font-semibold">🇮🇳 India + 🪙 250 Crypto</span>
             </div>
 
             <div class="flex justify-between items-center pt-2 border-t border-slate-800">
                 <div>
                     <h2 class="font-bold text-sm text-white">AUTO-TRADE ON/OFF</h2>
-                    <p class="text-[11px] text-slate-400">Angel One (India) + Binance (Crypto) Auto Execution</p>
+                    <p class="text-[11px] text-slate-400">Angel One (India) + Global Crypto Auto Execution</p>
                 </div>
                 <label class="relative inline-flex items-center cursor-pointer">
                     <input type="checkbox" id="autoSwitch" checked onchange="toggleAuto()" class="sr-only peer">
@@ -43,15 +45,15 @@
             </div>
 
             <div class="grid grid-cols-2 bg-slate-800 p-1 rounded-xl text-xs font-bold">
-                <button id="paperBtn" onclick="setMode(false)" class="py-1.5 rounded-lg bg-sky-400 text-slate-950">Paper Mode</button>
-                <button id="liveBtn" onclick="setMode(true)" class="py-1.5 rounded-lg text-slate-300">Live Mode</button>
+                <button id="paperBtn" onclick="setMode(false)" class="py-1.5 rounded-lg bg-sky-400 text-slate-950 transition">Paper Mode</button>
+                <button id="liveBtn" onclick="setMode(true)" class="py-1.5 rounded-lg text-slate-300 transition">Live Mode</button>
             </div>
 
             <div class="flex items-center justify-between bg-slate-950/70 p-2.5 rounded-xl border border-slate-800">
                 <div class="text-xs">
                     <span class="text-slate-400">Max Daily Loss:</span> <b class="text-white">₹5,000</b>
                 </div>
-                <button onclick="closeAll()" class="bg-rose-500/20 border border-rose-500/50 text-rose-300 text-xs font-bold px-3 py-1.5 rounded-lg">
+                <button onclick="closeAll()" class="bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/50 text-rose-300 text-xs font-bold px-3 py-1.5 rounded-lg">
                     🛑 Sabhi Position Band Karein
                 </button>
             </div>
@@ -72,7 +74,7 @@
                         <option value="ETHUSDT">🪙 ETHEREUM (ETH/USDT)</option>
                         <option value="SOLUSDT">🪙 SOLANA (SOL/USDT)</option>
                     </datalist>
-                    <button onclick="runScan(true)" id="scanBtn" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3 py-1.5 rounded-lg text-xs">
+                    <button onclick="runScan(true)" id="scanBtn" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3.5 py-1.5 rounded-lg text-xs shadow">
                         🚀 Scan
                     </button>
                 </div>
@@ -81,7 +83,7 @@
                 </span>
             </div>
 
-            <div id="candleBox" class="w-full h-[250px] rounded-xl overflow-hidden"></div>
+            <div id="candleBox" class="w-full h-[260px] rounded-xl overflow-hidden bg-[#090d16]"></div>
 
             <div class="grid grid-cols-3 gap-2 text-center bg-slate-950 p-2.5 rounded-xl border border-slate-800 text-xs">
                 <div><span class="text-slate-400 block text-[10px]">PyTorch Signal</span><b id="sigVal" class="text-emerald-400">Buy 91.4%</b></div>
@@ -93,9 +95,9 @@
         <!-- 3. A+ SETUP SCANNER (INDIAN MARKETS + TOP 250 CRYPTO TOGETHER) -->
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
             <div class="flex justify-between items-center">
-                <h3 class="font-bold text-sm text-white">🔍 A+ Setups (Indian Market + Top 250 Crypto)</h3>
+                <h3 class="font-bold text-sm text-white">🔍 A+ Setups (Indian Market + Crypto)</h3>
                 <button onclick="runScan(true)" class="bg-sky-500/20 border border-sky-500/40 text-sky-300 text-xs font-bold px-3 py-1 rounded-lg">
-                    Scan All (India + 250 Crypto)
+                    Refresh Live
                 </button>
             </div>
 
@@ -104,36 +106,44 @@
                     <div>
                         <div class="flex items-center gap-2">
                             <b class="text-white">🇮🇳 NIFTY 50</b>
-                            <span class="bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded font-bold text-[10px]">Buy 89.8%</span>
+                            <span class="bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded font-bold text-[10px]">NSE Index</span>
                         </div>
-                        <p class="text-slate-400 text-[11px] mt-0.5">Bullish CHoCH + VWAP + OI Support (PCR 1.24)</p>
-                        <p class="text-slate-300 mt-1">Entry: <b>₹25,275</b> | SL: <b>₹25,210</b> | TP: <b>₹25,410</b></p>
+                        <p class="text-slate-400 text-[11px] mt-0.5">Bullish CHoCH + VWAP + OI Support</p>
                     </div>
-                    <span class="text-emerald-400 font-bold">Load →</span>
+                    <span class="text-emerald-400 font-bold">Scan →</span>
+                </div>
+
+                <div onclick="selectMarket('BANKNIFTY')" class="cursor-pointer bg-slate-950 hover:border-emerald-500/50 border border-slate-800 p-3 rounded-xl flex justify-between items-center">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <b class="text-white">🇮🇳 BANKNIFTY</b>
+                            <span class="bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded font-bold text-[10px]">NSE Index</span>
+                        </div>
+                        <p class="text-slate-400 text-[11px] mt-0.5">Order Block + Momentum Breakout</p>
+                    </div>
+                    <span class="text-emerald-400 font-bold">Scan →</span>
                 </div>
 
                 <div onclick="selectMarket('GOLD')" class="cursor-pointer bg-slate-950 hover:border-emerald-500/50 border border-slate-800 p-3 rounded-xl flex justify-between items-center">
                     <div>
                         <div class="flex items-center gap-2">
                             <b class="text-white">🇮🇳 MCX GOLD</b>
-                            <span class="bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded font-bold text-[10px]">Buy 87.5%</span>
+                            <span class="bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded font-bold text-[10px]">Commodity</span>
                         </div>
                         <p class="text-slate-400 text-[11px] mt-0.5">Demand Zone + Morning Star Reversal</p>
-                        <p class="text-slate-300 mt-1">Entry: <b>₹78,650</b> | SL: <b>₹78,420</b> | TP: <b>₹79,225</b></p>
                     </div>
-                    <span class="text-emerald-400 font-bold">Load →</span>
+                    <span class="text-emerald-400 font-bold">Scan →</span>
                 </div>
 
                 <div onclick="selectMarket('BTCUSDT')" class="cursor-pointer bg-slate-950 hover:border-emerald-500/50 border border-slate-800 p-3 rounded-xl flex justify-between items-center">
                     <div>
                         <div class="flex items-center gap-2">
-                            <b class="text-white">🪙 BTCUSDT</b>
-                            <span class="bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded font-bold text-[10px]">Buy 91.4%</span>
+                            <b class="text-white">🪙 BITCOIN (BTCUSDT)</b>
+                            <span class="bg-sky-500/20 text-sky-400 px-2 py-0.5 rounded font-bold text-[10px]">24/7 Crypto</span>
                         </div>
                         <p class="text-slate-400 text-[11px] mt-0.5">Sell-Side Liquidity Sweep + Bullish FVG</p>
-                        <p class="text-slate-300 mt-1">Entry: <b>$94,250</b> | SL: <b>$93,680</b> | TP: <b>$95,960</b></p>
                     </div>
-                    <span class="text-emerald-400 font-bold">Load →</span>
+                    <span class="text-emerald-400 font-bold">Scan →</span>
                 </div>
             </div>
         </div>
@@ -159,21 +169,21 @@
         <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl p-4">
             <div class="flex justify-between items-center mb-2">
                 <h3 class="font-bold text-sm text-emerald-400">● Hinglish AI Mentor</h3>
-                <span class="text-[11px] bg-slate-800 text-indigo-300 px-2 py-0.5 rounded">PyTorch + SMC Active</span>
+                <span class="text-[11px] bg-slate-800 text-indigo-300 px-2 py-0.5 rounded">PyTorch + SMC Connected</span>
             </div>
 
-            <div id="chatFeed" class="bg-slate-950 border border-slate-800 rounded-xl p-3 h-36 overflow-y-auto space-y-2 text-xs mb-2.5">
+            <div id="chatFeed" class="bg-slate-950 border border-slate-800 rounded-xl p-3 h-40 overflow-y-auto space-y-2 text-xs mb-2.5">
                 <div class="text-slate-200">
-                    Namaste! Indian Markets (<b>Nifty, BankNifty, MCX Gold</b>) aur <b>250 Crypto Coins</b> dono ek hi terminal mein jud gaye hain. Kisi bhi setup par click karein ya mujhse Hinglish mein poochein!
+                    Namaste! Railway cloud aur Gemini AI dono connect ho gaye hain. Kisi bhi market par tap karein ya mujhse Hinglish mein sawaal poochein!
                 </div>
             </div>
 
             <div class="flex gap-2">
-                <button onclick="startMic()" id="micBtn" class="bg-slate-800 px-3 py-2 rounded-xl text-amber-400 text-sm">🎤</button>
+                <button onclick="startMic()" id="micBtn" class="bg-slate-800 hover:bg-slate-700 px-3 py-2 rounded-xl text-amber-400 text-sm">🎤</button>
                 <input type="text" id="chatInput" onkeypress="if(event.key==='Enter') askAI()"
                     placeholder="Hinglish mein sawaal poochein..."
                     class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-emerald-500">
-                <button onclick="askAI()" class="bg-emerald-600 text-white font-bold px-4 py-2 rounded-xl text-xs">➤</button>
+                <button onclick="askAI()" id="sendBtn" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2 rounded-xl text-xs">➤</button>
             </div>
         </div>
 
@@ -184,7 +194,10 @@
         let isLiveMode = false;
 
         function initChart() {
-            chart = LightweightCharts.createChart(document.getElementById('candleBox'), {
+            const box = document.getElementById('candleBox');
+            chart = LightweightCharts.createChart(box, {
+                width: box.clientWidth,
+                height: 260,
                 layout: { background: { color: '#090d16' }, textColor: '#94a3b8' },
                 grid: { vertLines: { color: '#1e293b' }, horzLines: { color: '#1e293b' } },
                 timeScale: { timeVisible: true }
@@ -206,6 +219,10 @@
             lines.push(series.createPriceLine({ price: 25235, color: '#f59e0b', lineWidth: 1, lineStyle: 2, title: 'Soft-SL' }));
             lines.push(series.createPriceLine({ price: 25210, color: '#f43f5e', lineWidth: 2, title: 'Hard-SL' }));
             chart.timeScale().fitContent();
+
+            window.addEventListener('resize', () => {
+                chart.applyOptions({ width: box.clientWidth });
+            });
         }
         initChart();
 
@@ -233,8 +250,8 @@
         function setMode(live) {
             isLiveMode = live;
             document.getElementById('modeText').innerText = live ? "Live Mode" : "Paper Mode";
-            document.getElementById('paperBtn').className = !live ? "py-1.5 rounded-lg bg-sky-400 text-slate-950" : "py-1.5 rounded-lg text-slate-300";
-            document.getElementById('liveBtn').className = live ? "py-1.5 rounded-lg bg-rose-500 text-white" : "py-1.5 rounded-lg text-slate-300";
+            document.getElementById('paperBtn').className = !live ? "py-1.5 rounded-lg bg-sky-400 text-slate-950 transition" : "py-1.5 rounded-lg text-slate-300 transition";
+            document.getElementById('liveBtn').className = live ? "py-1.5 rounded-lg bg-rose-500 text-white transition" : "py-1.5 rounded-lg text-slate-300 transition";
             toggleAuto();
         }
 
@@ -255,6 +272,7 @@
         }
 
         function speakHinglish(text) {
+            if (!document.getElementById('voiceToggle').checked) return;
             window.speechSynthesis.cancel();
             const u = new SpeechSynthesisUtterance(text);
             u.lang = 'hi-IN';
@@ -266,11 +284,12 @@
             const btn = document.getElementById('scanBtn');
             const mkt = document.getElementById('marketSelect').value;
             btn.innerText = "⏳";
+            btn.disabled = true;
             try {
                 const res = await fetch('/api/scan', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ market: mkt, gemini_key: document.getElementById('geminiKey').value })
+                    body: JSON.stringify({ market: mkt })
                 });
                 const data = await res.json();
                 if (data.error) {
@@ -279,6 +298,7 @@
                     const a = data.ai1;
                     latestData = a;
                     const c = a.currency;
+                    document.getElementById('latencyBadge').innerText = `⚡ Speed: ${a.latency_ms} ms`;
                     document.getElementById('smcTag').innerText = a.smc_pattern;
                     document.getElementById('sigVal').innerText = `Buy ${a.buy_prob}% | Sell ${a.sell_prob}%`;
                     document.getElementById('entryTgtVal').innerText = `${c}${a.entry} → ${c}${a.target || '--'}`;
@@ -305,15 +325,18 @@
                 }
             } finally {
                 btn.innerText = "🚀 Scan";
+                btn.disabled = false;
             }
         }
 
         function startMic() {
             const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-            if (!SR) return;
+            if (!SR) return alert("Chrome browser use karein.");
             const r = new SR();
             r.lang = 'hi-IN';
+            document.getElementById('micBtn').innerText = "🔴";
             r.onresult = (e) => { document.getElementById('chatInput').value = e.results[0][0].transcript; askAI(); };
+            r.onend = () => { document.getElementById('micBtn').innerText = "🎤"; };
             r.start();
         }
 
@@ -324,20 +347,23 @@
             const feed = document.getElementById('chatFeed');
             feed.innerHTML += `<div class="text-emerald-300 text-right"><b>Aap:</b> ${msg}</div>`;
             inp.value = "";
-            const res = await fetch('/api/chat', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    message: msg,
-                    market: document.getElementById('marketSelect').value,
-                    market_data: latestData,
-                    gemini_key: document.getElementById('geminiKey').value
-                })
-            });
-            const data = await res.json();
-            feed.innerHTML += `<div class="bg-slate-900 p-2 rounded-lg border border-slate-800"><b>AI:</b> ${data.reply}</div>`;
-            feed.scrollTop = feed.scrollHeight;
-            speakHinglish(data.reply);
+            try {
+                const res = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: msg,
+                        market: document.getElementById('marketSelect').value,
+                        market_data: latestData
+                    })
+                });
+                const data = await res.json();
+                feed.innerHTML += `<div class="bg-slate-900 p-2 rounded-lg border border-slate-800"><b>AI:</b> ${data.reply}</div>`;
+                feed.scrollTop = feed.scrollHeight;
+                speakHinglish(data.reply);
+            } catch (e) {
+                feed.innerHTML += `<div class="text-rose-400">Connection error.</div>`;
+            }
         }
     </script>
 </body>
