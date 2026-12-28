@@ -1,11 +1,3 @@
-fastapi
-uvicorn
-requests
-pandas
-ta
-scikit-learn
-youtube-transcript-api
-google-genai
 --extra-index-url https://pytorch.org
 fastapi
 uvicorn
