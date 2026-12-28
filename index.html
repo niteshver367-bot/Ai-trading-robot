@@ -63,7 +63,7 @@
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
             <div class="flex flex-wrap justify-between items-center gap-2">
                 <div class="flex items-center gap-2">
-                    <input list="unifiedMarkets" id="marketSelect" value="NIFTY" onchange="runScan(true)"
+                    <input list="unifiedMarkets" id="marketSelect" value="BTCUSDT" onchange="runScan(true)"
                         placeholder="Search NIFTY, GOLD, BTCUSDT..."
                         class="bg-slate-800 border border-emerald-500/50 rounded-lg px-3 py-1.5 text-xs font-bold text-white w-48 focus:outline-none">
                     <datalist id="unifiedMarkets">
@@ -87,8 +87,8 @@
 
             <div class="grid grid-cols-3 gap-2 text-center bg-slate-950 p-2.5 rounded-xl border border-slate-800 text-xs">
                 <div><span class="text-slate-400 block text-[10px]">PyTorch Signal</span><b id="sigVal" class="text-emerald-400">Buy 91.4%</b></div>
-                <div><span class="text-slate-400 block text-[10px]">Entry / Target</span><b id="entryTgtVal" class="text-white">₹25,275 → ₹25,410</b></div>
-                <div><span class="text-slate-400 block text-[10px]">Soft / Hard SL</span><b id="slVal" class="text-rose-400">₹25,235 / ₹25,210</b></div>
+                <div><span class="text-slate-400 block text-[10px]">Entry / Target</span><b id="entryTgtVal" class="text-white">$94,250 → $95,960</b></div>
+                <div><span class="text-slate-400 block text-[10px]">Soft / Hard SL</span><b id="slVal" class="text-rose-400">$93,850 / $93,680</b></div>
             </div>
         </div>
 
@@ -208,16 +208,16 @@
             });
             const now = Math.floor(Date.now() / 1000);
             series.setData([
-                { time: now - 1500, open: 25260, high: 25285, low: 25250, close: 25275 },
-                { time: now - 1200, open: 25275, high: 25295, low: 25235, close: 25290 },
-                { time: now - 900, open: 25290, high: 25315, low: 25285, close: 25310 },
-                { time: now - 600, open: 25310, high: 25330, low: 25300, close: 25320 },
-                { time: now - 300, open: 25320, high: 25345, low: 25315, close: 25338 }
+                { time: now - 1500, open: 94100, high: 94210, low: 94050, close: 94180 },
+                { time: now - 1200, open: 94180, high: 94290, low: 93850, close: 94240 },
+                { time: now - 900, open: 94240, high: 94350, low: 94200, close: 94310 },
+                { time: now - 600, open: 94310, high: 94420, low: 94280, close: 94390 },
+                { time: now - 300, open: 94390, high: 94510, low: 94360, close: 94480 }
             ]);
-            lines.push(series.createPriceLine({ price: 25410, color: '#10b981', lineWidth: 2, title: 'Target' }));
-            lines.push(series.createPriceLine({ price: 25275, color: '#38bdf8', lineWidth: 2, lineStyle: 2, title: 'Entry' }));
-            lines.push(series.createPriceLine({ price: 25235, color: '#f59e0b', lineWidth: 1, lineStyle: 2, title: 'Soft-SL' }));
-            lines.push(series.createPriceLine({ price: 25210, color: '#f43f5e', lineWidth: 2, title: 'Hard-SL' }));
+            lines.push(series.createPriceLine({ price: 95960, color: '#10b981', lineWidth: 2, title: 'Target' }));
+            lines.push(series.createPriceLine({ price: 94250, color: '#38bdf8', lineWidth: 2, lineStyle: 2, title: 'Entry' }));
+            lines.push(series.createPriceLine({ price: 93850, color: '#f59e0b', lineWidth: 1, lineStyle: 2, title: 'Soft-SL' }));
+            lines.push(series.createPriceLine({ price: 93680, color: '#f43f5e', lineWidth: 2, title: 'Hard-SL' }));
             chart.timeScale().fitContent();
 
             window.addEventListener('resize', () => {
