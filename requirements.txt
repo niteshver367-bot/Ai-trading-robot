@@ -7,6 +7,10 @@ logzero
 websocket-client
 pandas
 numpy
+scipy
+ta
 torch
 google-genai
 requests
+apscheduler
+python-dotenv
