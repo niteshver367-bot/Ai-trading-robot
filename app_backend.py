@@ -18,11 +18,12 @@ from google.genai import types
 torch.set_num_threads(2)
 app = FastAPI()
 
-# Railway Environment Variables (Angel One Credentials)
+# Railway Environment Variables (Automatically Loaded)
 ANGEL_API_KEY = os.environ.get("ANGEL_API_KEY", "")
 ANGEL_CLIENT_ID = os.environ.get("ANGEL_CLIENT_ID", "")
 ANGEL_PIN = os.environ.get("ANGEL_PIN", "")
 ANGEL_TOTP_SECRET = os.environ.get("ANGEL_TOTP_SECRET", "")
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
 
 WEIGHTS_FILE = "unified_pytorch_brain.pt"
 STATE = {"auto_trade_on": True, "live_mode": False, "pytorch_gen": 1}
@@ -86,7 +87,7 @@ def get_angel():
     global smart_api
     if smart_api is None:
         if not ANGEL_API_KEY or not ANGEL_CLIENT_ID:
-            raise Exception("Railway Variables mein ANGEL_API_KEY aur ANGEL_CLIENT_ID add karein.")
+            raise Exception("Railway Variables mein ANGEL_API_KEY aur ANGEL_CLIENT_ID check karein.")
         obj = SmartConnect(api_key=ANGEL_API_KEY)
         totp = pyotp.TOTP(ANGEL_TOTP_SECRET).now()
         res = obj.generateSession(ANGEL_CLIENT_ID, ANGEL_PIN, totp)
@@ -114,7 +115,7 @@ def get_mcx_gold_token():
 def fetch_unified_candles(market: str) -> pd.DataFrame:
     market = market.strip().upper()
 
-    # A. CRYPTO COINS (CryptoCompare Global API - Railway US/EU servers par 100% chalta hai)
+    # A. CRYPTO COINS (24/7 Live via CryptoCompare API)
     if market.endswith("USDT"):
         coin = market.replace("USDT", "")
         url = f"https://cryptocompare.com{coin}&tsym=USDT&limit=80&aggregate=5"
@@ -235,7 +236,7 @@ def run_unified_scan(market: str, rr_ratio: float = 2.5):
     }
 
 # ==========================================
-# 4. API ROUTES (FileResponse Fix Included)
+# 4. API ROUTES (Uses Railway GEMINI_API_KEY)
 # ==========================================
 class ScanReq(BaseModel):
     market: str
@@ -253,7 +254,6 @@ class ToggleReq(BaseModel):
 
 @app.get("/")
 async def home():
-    # Root ya templates/ dono jagah se index.html serve karega
     if os.path.exists("index.html"):
         return FileResponse("index.html")
     return FileResponse("templates/index.html")
@@ -281,9 +281,10 @@ async def scan(req: ScanReq):
         if not data:
             return JSONResponse({"error": f"{req.market} ka data load nahi hua. Market hours ya API keys check karein."}, status_code=500)
 
-        reply = "⚠️ Top bar mein Gemini API Key dalein taaki Hinglish AI Mentor live guide kare."
-        if req.gemini_key:
-            client = genai.Client(api_key=req.gemini_key)
+        active_key = req.gemini_key or GEMINI_API_KEY
+        reply = "⚠️ Railway Variables mein GEMINI_API_KEY check karein."
+        if active_key:
+            client = genai.Client(api_key=active_key)
             c = data["currency"]
             prompt = (
                 f"Market: {data['market']} | Signal: {data['signal']} | SMC: {data['smc_pattern']} | "
@@ -300,9 +301,10 @@ async def scan(req: ScanReq):
 
 @app.post("/api/chat")
 async def chat(req: ChatReq):
-    if not req.gemini_key:
-        return {"reply": "⚠️ Pehle top bar mein apni Gemini API Key dalein."}
-    client = genai.Client(api_key=req.gemini_key)
+    active_key = req.gemini_key or GEMINI_API_KEY
+    if not active_key:
+        return {"reply": "⚠️ Railway Variables mein GEMINI_API_KEY check karein."}
+    client = genai.Client(api_key=active_key)
     res = client.models.generate_content(
         model="gemini-2.5-flash",
         contents=f"Market: {req.market} | SMC Data: {req.market_data} | User: {req.message}",
