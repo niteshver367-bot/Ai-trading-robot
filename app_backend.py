@@ -8,9 +8,8 @@ import pandas as pd
 import torch
 import torch.nn as nn
 from datetime import datetime, timedelta
-from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse, JSONResponse
-from fastapi.templating import Jinja2Templates
+from fastapi import FastAPI
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel
 from SmartApi import SmartConnect
 from google import genai
@@ -18,7 +17,6 @@ from google.genai import types
 
 torch.set_num_threads(2)
 app = FastAPI()
-templates = Jinja2Templates(directory="templates")
 
 # Railway Environment Variables (Angel One Credentials)
 ANGEL_API_KEY = os.environ.get("ANGEL_API_KEY", "")
@@ -27,11 +25,7 @@ ANGEL_PIN = os.environ.get("ANGEL_PIN", "")
 ANGEL_TOTP_SECRET = os.environ.get("ANGEL_TOTP_SECRET", "")
 
 WEIGHTS_FILE = "unified_pytorch_brain.pt"
-STATE = {
-    "auto_trade_on": True,
-    "live_mode": False,
-    "pytorch_gen": 1
-}
+STATE = {"auto_trade_on": True, "live_mode": False, "pytorch_gen": 1}
 
 # ==========================================
 # 1. SELF-LEARNING PYTORCH NEURAL ENGINE
@@ -84,7 +78,7 @@ def pytorch_predict_and_learn(df: pd.DataFrame):
     return round(float(probs[1]) * 100, 1), round(float(probs[0]) * 100, 1)
 
 # ==========================================
-# 2. ANGEL ONE (INDIA) + BINANCE (250 CRYPTO)
+# 2. ANGEL ONE (INDIA) + GLOBAL CRYPTO DATA
 # ==========================================
 smart_api = None
 
@@ -92,7 +86,7 @@ def get_angel():
     global smart_api
     if smart_api is None:
         if not ANGEL_API_KEY or not ANGEL_CLIENT_ID:
-            raise Exception("Railway Variables mein Angel One API keys missing hain.")
+            raise Exception("Railway Variables mein ANGEL_API_KEY aur ANGEL_CLIENT_ID add karein.")
         obj = SmartConnect(api_key=ANGEL_API_KEY)
         totp = pyotp.TOTP(ANGEL_TOTP_SECRET).now()
         res = obj.generateSession(ANGEL_CLIENT_ID, ANGEL_PIN, totp)
@@ -120,19 +114,22 @@ def get_mcx_gold_token():
 def fetch_unified_candles(market: str) -> pd.DataFrame:
     market = market.strip().upper()
 
-    # A. TOP 250 CRYPTO COINS (24/7 Live via Binance Public API)
+    # A. CRYPTO COINS (CryptoCompare Global API - Railway US/EU servers par 100% chalta hai)
     if market.endswith("USDT"):
-        url = f"https://binance.com{market}&interval=5m&limit=80"
+        coin = market.replace("USDT", "")
+        url = f"https://cryptocompare.com{coin}&tsym=USDT&limit=80&aggregate=5"
         res = requests.get(url, timeout=8).json()
-        if not isinstance(res, list) or len(res) < 35:
+        raw_list = res.get("Data", {}).get("Data", [])
+        if len(raw_list) < 35:
             return None
-        df = pd.DataFrame(res, columns=[
-            "OpenTime", "Open", "High", "Low", "Close", "Volume",
-            "CT", "QV", "Tr", "TB", "TQ", "Ig"
-        ])
+        df = pd.DataFrame(raw_list)
+        df.rename(columns={
+            "open": "Open", "high": "High", "low": "Low",
+            "close": "Close", "volumefrom": "Volume"
+        }, inplace=True)
         for c in ["Open", "High", "Low", "Close", "Volume"]:
             df[c] = df[c].astype(float)
-        df["Datetime"] = pd.to_datetime(df["OpenTime"], unit="ms").astype(str)
+        df["Datetime"] = pd.to_datetime(df["time"], unit="s").astype(str)
         return df[["Datetime", "Open", "High", "Low", "Close", "Volume"]]
 
     # B. INDIAN MARKETS (NIFTY, BANKNIFTY, MCX GOLD via Angel One)
@@ -179,7 +176,6 @@ def run_unified_scan(market: str, rr_ratio: float = 2.5):
 
     buy_p, sell_p = pytorch_predict_and_learn(df)
 
-    # Smart Money Concepts (SMC)
     c_range = (df["High"] - df["Low"]).replace(0, 1e-5)
     body = (df["Close"] - df["Open"]).abs()
     decimals = 4 if float(df["Close"].iloc[-1]) < 10 else 2
@@ -239,7 +235,7 @@ def run_unified_scan(market: str, rr_ratio: float = 2.5):
     }
 
 # ==========================================
-# 4. API ROUTES
+# 4. API ROUTES (FileResponse Fix Included)
 # ==========================================
 class ScanReq(BaseModel):
     market: str
@@ -255,9 +251,12 @@ class ToggleReq(BaseModel):
     auto_trade_on: bool
     live_mode: bool
 
-@app.get("/", response_class=HTMLResponse)
-async def home(request: Request):
-    return templates.TemplateResponse("index.html", {"request": request})
+@app.get("/")
+async def home():
+    # Root ya templates/ dono jagah se index.html serve karega
+    if os.path.exists("index.html"):
+        return FileResponse("index.html")
+    return FileResponse("templates/index.html")
 
 @app.post("/api/toggle")
 async def toggle_bot(req: ToggleReq):
@@ -269,14 +268,9 @@ async def toggle_bot(req: ToggleReq):
 async def get_unified_market_list():
     indian = ["NIFTY", "BANKNIFTY", "GOLD"]
     try:
-        res = requests.get("https://binance.com", timeout=10).json()
-        usdt = [
-            x for x in res
-            if x["symbol"].endswith("USDT") and not any(k in x["symbol"] for k in ["UPUSDT", "DOWNUSDT", "USDC", "FDUSD"])
-        ]
-        usdt.sort(key=lambda x: float(x["quoteVolume"]), reverse=True)
-        crypto_250 = [x["symbol"] for x in usdt[:250]]
-        return {"markets": indian + crypto_250, "total": len(indian) + len(crypto_250)}
+        res = requests.get("https://cryptocompare.com", timeout=8).json()
+        coins = [f"{x['CoinInfo']['Name']}USDT" for x in res.get("Data", [])]
+        return {"markets": indian + coins, "total": len(indian) + len(coins)}
     except Exception:
         return {"markets": indian + ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT", "DOGEUSDT", "AVAXUSDT", "LINKUSDT"], "total": 10}
 
@@ -313,7 +307,7 @@ async def chat(req: ChatReq):
         model="gemini-2.5-flash",
         contents=f"Market: {req.market} | SMC Data: {req.market_data} | User: {req.message}",
         config=types.GenerateContentConfig(
-            system_instruction="Tum Indian Stock Market (Nifty/BankNifty/Gold) aur 250 Crypto Coins ke SMC expert AI Co-Pilot ho. Bilkul insaan ki tarah simple Hinglish mein seedha jawab do."
+            system_instruction="Tum Indian Stock Market (Nifty/BankNifty/Gold) aur Crypto Coins ke SMC expert AI Co-Pilot ho. Bilkul insaan ki tarah simple Hinglish mein seedha jawab do."
         )
     )
     return {"reply": res.text}
