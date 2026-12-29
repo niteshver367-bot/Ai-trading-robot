@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>CoinSwitch Pivot Sniper Sub-ms AI</title>
+  <title>Multi-Market Pivot AI (Crypto + NSE + US)</title>
   <style>
     :root {
       --bg: #070b12; --card: #0f1623; --card2: #141d2e; --border: #1f2b40;
@@ -22,7 +22,9 @@
     .pill { background: var(--card2); border: 1px solid var(--border); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 600; }
     .pill b { color: #38bdf8; }
     .controls-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-    .gainer-badge { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; font-size: 12px; font-weight: 800; border-radius: 10px; background: linear-gradient(135deg, #ea580c, #f59e0b); color: #fff; }
+    .mkt-switch { display: inline-flex; background: #090d16; border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 4px; flex-wrap: wrap; }
+    .mkt-btn { padding: 7px 11px; font-size: 12px; font-weight: 700; border-radius: 8px; background: transparent; color: var(--muted); border: none; cursor: pointer; }
+    .mkt-btn.active { background: linear-gradient(135deg, #ea580c, #f59e0b); color: #fff; }
     .lev-bar { display: inline-flex; align-items: center; gap: 4px; background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 4px 8px; font-size: 11px; color: var(--muted); }
     .lev-btn { padding: 3px 7px; font-size: 11px; font-weight: 700; border-radius: 6px; background: #172033; color: var(--muted); border: none; cursor: pointer; }
     .lev-btn.active { background: var(--blue); color: #fff; }
@@ -42,7 +44,7 @@
     .radar-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; flex-wrap: wrap; }
     .radar-head h3 { font-size: 13px; color: #fbbf24; }
     .radar-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
-    .radar-chip { min-width: 180px; flex-shrink: 0; background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 11px; }
+    .radar-chip { min-width: 185px; flex-shrink: 0; background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 11px; }
     .radar-chip .r-top { display: flex; justify-content: space-between; font-weight: 800; font-size: 12px; }
     .radar-chip .r-mid { color: var(--muted); margin-top: 2px; font-size: 11px; }
     .radar-chip .r-st { margin-top: 4px; font-size: 10px; font-weight: 700; color: #38bdf8; }
@@ -62,7 +64,9 @@
     .tag-short { background: rgba(234, 57, 67, 0.18); color: var(--red); }
     .tag-ml { background: rgba(139, 92, 246, 0.2); color: #c4b5fd; }
     .tag-lock { background: rgba(245, 183, 39, 0.16); color: var(--yellow); }
-    .tag-gainer { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .tag-india { background: rgba(249, 115, 22, 0.2); color: #fb923c; }
+    .tag-us { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
+    .tag-crypto { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
     .tag-be { background: rgba(56, 189, 248, 0.2); color: #38bdf8; }
     .tag-smc { background: rgba(99, 102, 241, 0.2); color: #a5b4fc; border: 1px solid rgba(99, 102, 241, 0.35); }
 
@@ -71,12 +75,7 @@
     .inr-px { font-size: 12px; color: var(--muted); }
     .pnl-txt { font-size: 12px; font-weight: 700; margin-top: 2px; }
 
-    .pivot-box {
-      margin-top: 10px; padding: 10px 12px; border-radius: 10px;
-      background: linear-gradient(135deg, rgba(245, 183, 39, 0.14), rgba(56, 189, 248, 0.08));
-      border: 1px solid rgba(245, 183, 39, 0.45);
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
-    }
+    .pivot-box { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: linear-gradient(135deg, rgba(245, 183, 39, 0.14), rgba(56, 189, 248, 0.08)); border: 1px solid rgba(245, 183, 39, 0.45); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
     .pivot-box .pv-title { font-size: 12px; font-weight: 800; color: #fbbf24; }
     .pivot-box .pv-sub { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
     .pivot-box .pv-badge { font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 8px; background: #1e293b; color: #38bdf8; border: 1px solid #334155; }
@@ -89,12 +88,8 @@
     .pbox .pval { font-size: 14px; font-weight: 800; margin-top: 3px; }
     .pbox .pinr { font-size: 11px; color: var(--muted); margin-top: 1px; }
 
-    .micro-bar {
-      margin-top: 10px; padding: 8px 10px; background: #0c1322; border: 1px solid #24334d;
-      border-radius: 9px; font-size: 11px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
-    }
+    .micro-bar { margin-top: 10px; padding: 8px 10px; background: #0c1322; border: 1px solid #24334d; border-radius: 9px; font-size: 11px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
     .micro-bar b { color: #38bdf8; }
-
     .time-bar { margin-top: 8px; padding: 7px 10px; background: var(--card2); border-radius: 8px; font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
     .time-bar b { color: var(--text); }
 
@@ -121,10 +116,7 @@
     .list-item:last-child { border-bottom: none; }
     .pos { color: var(--green); }
     .neg { color: var(--red); }
-    @media (max-width: 600px) {
-      .boxes-4 { grid-template-columns: repeat(2, 1fr); }
-      .canvas-box { height: 275px; }
-    }
+    @media (max-width: 600px) { .boxes-4 { grid-template-columns: repeat(2, 1fr); } .canvas-box { height: 275px; } }
   </style>
 </head>
 <body>
@@ -132,18 +124,23 @@
   <div class="header">
     <div class="title-row">
       <div>
-        <div class="brand"><span class="dot-live"></span> CoinSwitch Pivot Sniper Sub-ms AI</div>
+        <div class="brand"><span class="dot-live"></span> Multi-Market Pivot Sniper AI</div>
         <div class="sub-ist" id="headerClock">Syncing exact server IST...</div>
       </div>
       <div class="actions">
-        <button class="btn-scan" id="btnScan" onclick="triggerScan(true)">🚀 Scan Gainers Now</button>
+        <button class="btn-scan" id="btnScan" onclick="triggerScan(true)">🚀 Scan Now</button>
         <button class="btn-learn" id="btnLearn" onclick="triggerLearn()">Learn Now</button>
         <button class="btn-reset" id="btnReset" onclick="resetAudit()">Reset Audit</button>
       </div>
     </div>
 
     <div class="controls-row">
-      <div class="gainer-badge">🎯 EXACT TURNING POINT + ORDERBOOK WALL + SUB-MS TAPE</div>
+      <div class="mkt-switch">
+        <button class="mkt-btn active" data-mkt="ALL" onclick="switchMarket('ALL')">🌐 ALL</button>
+        <button class="mkt-btn" data-mkt="CRYPTO" onclick="switchMarket('CRYPTO')">🪙 Crypto</button>
+        <button class="mkt-btn" data-mkt="INDIA" onclick="switchMarket('INDIA')">🇮🇳 India NSE</button>
+        <button class="mkt-btn" data-mkt="US" onclick="switchMarket('US')">🇺🇸 US (Angel One)</button>
+      </div>
       <div class="lev-bar">
         <span>Lev:</span>
         <button class="lev-btn active" data-lev="1" onclick="setLev(1)">1x</button>
@@ -156,11 +153,11 @@
 
     <div class="pills">
       <div class="pill">Strategies Learned: <b id="statStrategies">0</b></div>
-      <div class="pill">Gainer Pivots: <b id="statSignals">0</b></div>
+      <div class="pill">Active Pivots: <b id="statSignals">0</b></div>
       <div class="pill">Win Rate: <b id="statWinRate">0%</b> (<span id="statAccStatus">CALIBRATING</span>)</div>
       <div class="pill">Calibration: <b id="statCalib">54% ML • 10/20 Trees</b></div>
       <div class="pill">Regime: <b id="statRegime">NEUTRAL</b></div>
-      <div class="pill">Universe: <b id="statUniverse">250+</b> Coins</div>
+      <div class="pill">Universe: <b id="statUniverse">400+</b></div>
     </div>
   </div>
 
@@ -168,45 +165,34 @@
 
   <div class="radar-card">
     <div class="radar-head">
-      <h3>🔥 Top High-Movement Gainers (Sorted by 24h Gain + Range)</h3>
-      <span style="font-size:11px;color:var(--muted)" id="csBadge">Raw Trade Tape + OrderBook Streaming</span>
+      <h3>🔥 Top High-Movement Gainers (Crypto + India NSE + Angel One US)</h3>
+      <span style="font-size:11px;color:var(--muted)" id="csBadge">Multi-Market Live Feed</span>
     </div>
-    <div class="radar-strip" id="gainersRadar">
-      <div style="font-size:12px;color:var(--muted)">Scanning high-movement gainer coins...</div>
-    </div>
+    <div class="radar-strip" id="gainersRadar"><div style="font-size:12px;color:var(--muted)">Scanning high-movement gainers...</div></div>
   </div>
 
-  <div id="signalsContainer"><div class="section-card">Loading live turning-point gainer signals...</div></div>
+  <div id="signalsContainer"><div class="section-card">Loading live turning-point signals...</div></div>
 
-  <div class="section-card">
-    <h3>Recent Self-Audit Mistakes & Lessons</h3>
-    <div id="mistakesList"></div>
-  </div>
-  <div class="section-card">
-    <h3>Recent Self-Audit & Learned Strategies</h3>
-    <div id="learnList"></div>
-  </div>
-  <div class="section-card">
-    <h3>Live Crypto News Sentiment</h3>
-    <div id="newsList"></div>
-  </div>
+  <div class="section-card"><h3>Recent Self-Audit Mistakes & Lessons</h3><div id="mistakesList"></div></div>
+  <div class="section-card"><h3>Recent Self-Audit & Learned Strategies</h3><div id="learnList"></div></div>
+  <div class="section-card"><h3>Live Market & Crypto News</h3><div id="newsList"></div></div>
 </div>
 
 <script>
 const TFS = ["00s", "5m", "15m", "1H", "4H", "1D", "1W", "1M", "1Y"];
 const TF_SEC = { "00s": 60, "5m": 300, "15m": 900, "1H": 3600, "4H": 14400, "1D": 86400, "1W": 604800, "1M": 2592000, "1Y": 31536000 };
 
-let serverOffsetMs = 0, dashboardData = null, scanPollTimer = null, selectedLev = 1, showSmc = true;
+let serverOffsetMs = 0, dashboardData = null, scanPollTimer = null, selectedLev = 1, showSmc = true, currentMarket = "ALL";
 const openDebates = {}, chartStates = {}, tickTape = {}, liveOrderBooks = {}, wsConnections = {}, wsSubscriptions = {};
 
 function exactNowMs() { return Date.now() + serverOffsetMs; }
 function exactNowSec() { return Math.floor(exactNowMs() / 1000); }
-
+function currSym(ac) { return ac === "INDIA" ? "₹" : "$"; }
 function fmtPrice(v) {
   const n = Number(v || 0);
-  if (!isFinite(n) || n <= 0) return "0.0000";
+  if (!isFinite(n) || n <= 0) return "0.00";
   if (n >= 1000) return n.toFixed(2);
-  if (n >= 10) return n.toFixed(3);
+  if (n >= 10) return n.toFixed(2);
   if (n >= 1) return n.toFixed(4);
   if (n >= 0.01) return n.toFixed(5);
   return n.toFixed(7);
@@ -220,6 +206,11 @@ function fmtDuration(sec) {
 }
 function fmtLevSuffix(pct1x) { return selectedLev <= 1 ? "" : ` (${selectedLev}x: ${(pct1x*selectedLev)>=0?"+":""}${(pct1x*selectedLev).toFixed(1)}%)`; }
 
+function updateMarketButtons(mkt) {
+  currentMarket = ["ALL", "CRYPTO", "INDIA", "US"].includes(mkt) ? mkt : "ALL";
+  document.querySelectorAll(".mkt-btn").forEach(b => b.classList.toggle("active", b.dataset.mkt === currentMarket));
+}
+function switchMarket(mkt) { updateMarketButtons(mkt); triggerScan(true, mkt); }
 function setLev(lev) {
   selectedLev = lev;
   document.querySelectorAll(".lev-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.lev) === lev));
@@ -231,24 +222,24 @@ function toggleSmc() {
   Object.keys(chartStates).forEach(s => drawChart(s));
 }
 
-async function triggerScan(fresh = true) {
+async function triggerScan(fresh = true, mktOverride = "") {
+  const mkt = mktOverride || currentMarket;
   const b = document.getElementById("btnScan");
-  b.disabled = true; b.textContent = "Scanning Pivots...";
-  try { await fetch(`/api/scan?fresh=${fresh}`, { method: "POST" }); } catch (e) {}
+  b.disabled = true; b.textContent = `Scanning ${mkt}...`;
+  try { await fetch(`/api/scan?fresh=${fresh}&market=${mkt}`, { method: "POST" }); } catch (e) {}
   if (scanPollTimer) clearInterval(scanPollTimer);
   let tries = 0;
   scanPollTimer = setInterval(async () => {
     tries++;
     await loadDashboard();
-    if (!(dashboardData && dashboardData.is_scanning) || tries >= 25) {
+    if (!(dashboardData && dashboardData.is_scanning) || tries >= 30) {
       clearInterval(scanPollTimer); scanPollTimer = null;
-      b.disabled = false; b.textContent = "🚀 Scan Gainers Now";
+      b.disabled = false; b.textContent = "🚀 Scan Now";
     }
   }, 2000);
 }
 async function triggerLearn() {
-  const b = document.getElementById("btnLearn");
-  b.disabled = true; b.textContent = "Learning...";
+  const b = document.getElementById("btnLearn"); b.disabled = true; b.textContent = "Learning...";
   try { await fetch("/api/learn", { method: "POST" }); } catch (e) {}
   setTimeout(() => { b.disabled = false; b.textContent = "Learn Now"; loadDashboard(); }, 3000);
 }
@@ -260,52 +251,33 @@ async function resetAudit() {
 
 function updateLiveOrderBook(sym, bids, asks) {
   if (!bids || !asks || !bids.length || !asks.length) return;
-  let bidVal = 0, askVal = 0, bestBidWall = 0, maxBid = 0, bestAskWall = 0, maxAsk = 0;
-  for (const [pStr, qStr] of bids) {
-    const p = parseFloat(pStr), q = parseFloat(qStr), v = p * q;
-    if (v > 0) { bidVal += v; if (v > maxBid) { maxBid = v; bestBidWall = p; } }
-  }
-  for (const [pStr, qStr] of asks) {
-    const p = parseFloat(pStr), q = parseFloat(qStr), v = p * q;
-    if (v > 0) { askVal += v; if (v > maxAsk) { maxAsk = v; bestAskWall = p; } }
-  }
-  if (bidVal > 0 && askVal > 0) {
-    liveOrderBooks[sym] = { ratio: bidVal / askVal, bidWall: bestBidWall, askWall: bestAskWall };
-  }
+  let bidVal = 0, askVal = 0;
+  for (const [p, q] of bids) bidVal += parseFloat(p) * parseFloat(q);
+  for (const [p, q] of asks) askVal += parseFloat(p) * parseFloat(q);
+  if (bidVal > 0 && askVal > 0) liveOrderBooks[sym] = { ratio: bidVal / askVal };
 }
 
-// Sub-millisecond Trade Tape + Turning Point Ignition Reader
 function recordRawTradeTick(sym, price, qty, isBuy, tradeTsMs) {
   if (!price || price <= 0) return;
-  const t0 = performance.now();
-  const st = chartStates[sym];
+  const t0 = performance.now(), st = chartStates[sym];
   if (!st || !st.candles || !st.candles.length) return;
-
   const tape = tickTape[sym] || (tickTape[sym] = []);
   tape.push({ p: price, q: qty || 1, buy: !!isBuy, exTs: tradeTsMs || exactNowMs(), perf: t0 });
   while (tape.length > 2 && (t0 - tape[0].perf) > 6000) tape.shift();
   if (tape.length > 400) tape.shift();
 
-  let buyVol = 0, totalVol = 0, subMsCount = 0, gapSum = 0;
+  let buyVol = 0, totalVol = 0, subMsCount = 0;
   for (let i = 0; i < tape.length; i++) {
-    const qv = tape[i].p * tape[i].q;
-    totalVol += qv;
+    const qv = tape[i].p * tape[i].q; totalVol += qv;
     if (tape[i].buy) buyVol += qv;
-    if (i > 0) {
-      const gapEx = Math.max(0, tape[i].exTs - tape[i - 1].exTs);
-      gapSum += gapEx;
-      if (gapEx <= 1 || (tape[i].perf - tape[i - 1].perf) <= 1.0) subMsCount++;
-    }
+    if (i > 0 && (Math.max(0, tape[i].exTs - tape[i - 1].exTs) <= 1 || (tape[i].perf - tape[i - 1].perf) <= 1.0)) subMsCount++;
   }
-
   const spanSec = tape.length >= 2 ? Math.max((tape[tape.length - 1].perf - tape[0].perf) / 1000, 0.25) : 1.0;
   const freqHz = tape.length >= 2 ? (tape.length / spanSec) : 0;
-  const avgGapMs = tape.length > 1 ? (gapSum / (tape.length - 1)) : 0;
   const subMsPct = tape.length > 1 ? ((subMsCount / (tape.length - 1)) * 100) : 0;
   const buyPct = totalVol > 0 ? ((buyVol / totalVol) * 100) : 50;
 
-  const lastCandle = st.candles[st.candles.length - 1];
-  const candleUp = price >= lastCandle.o;
+  const lastCandle = st.candles[st.candles.length - 1], candleUp = price >= lastCandle.o;
   let behavior = "⚖️ BALANCED FLOW";
   if (freqHz >= 10 && buyPct >= 60 && candleUp) behavior = "🟢 BUYER SURGE";
   else if (freqHz >= 8 && buyPct >= 58 && !candleUp) behavior = "🛡️ DIP ABSORPTION";
@@ -313,51 +285,35 @@ function recordRawTradeTick(sym, price, qty, isBuy, tradeTsMs) {
   else if (freqHz >= 10 && buyPct <= 40 && !candleUp) behavior = "🔴 SELLER DUMP";
   else if (subMsPct >= 40 && buyPct <= 44) behavior = "⚠️ HFT SELL BURST";
 
-  // Check Live Pivot Ignition in Sub-ms
-  const sig = st.sig;
-  const ob = liveOrderBooks[sym];
-  const obRatio = ob ? ob.ratio : Number((sig.orderbook && sig.orderbook.bid_ask_ratio) || 1.0);
+  const sig = st.sig, obRatio = liveOrderBooks[sym] ? liveOrderBooks[sym].ratio : Number((sig.orderbook && sig.orderbook.bid_ask_ratio) || 1.0);
   if (sig && sig.pivot) {
-    const pvPx = Number(sig.pivot.price || sig.entry_price);
-    const distPct = Math.abs(price - pvPx) / Math.max(price, 1e-9) * 100;
-    let ig = 35;
-    if (distPct <= 1.2) ig += 25; else if (distPct <= 2.5) ig += 15;
-    if (sig.direction === "LONG") { if (obRatio >= 1.2) ig += 15; if (buyPct >= 56) ig += 15; }
-    else { if (obRatio <= 0.85) ig += 15; if (buyPct <= 44) ig += 15; }
+    const distPct = Math.abs(price - Number(sig.pivot.price || sig.entry_price)) / Math.max(price, 1e-9) * 100;
+    let ig = 35 + (distPct <= 1.2 ? 25 : (distPct <= 2.5 ? 15 : 0));
+    if (sig.direction === "LONG") ig += (obRatio >= 1.2 ? 15 : 0) + (buyPct >= 56 ? 15 : 0);
+    else ig += (obRatio <= 0.85 ? 15 : 0) + (buyPct <= 44 ? 15 : 0);
     if (freqHz >= 8 || subMsPct >= 35) ig += 10;
     ig = Math.min(99, Math.max(20, Math.round(ig)));
-
     const pvBadge = document.getElementById(`pvbadge-${sym}`);
     if (pvBadge) {
-      const hot = (distPct <= 1.4 && ig >= 68);
+      const hot = (distPct <= 1.4 && ig >= 66);
       pvBadge.className = `pv-badge ${hot ? "hot" : ""}`;
       pvBadge.textContent = hot ? `🚨 LAUNCH NOW (${ig}%)` : (distPct <= 1.8 ? `⚡ IN ZONE (${ig}%)` : `🎯 ${distPct.toFixed(1)}% AWAY (${ig}%)`);
     }
   }
-
   applyLivePriceTick(sym, price, tradeTsMs);
-
   const procUs = ((performance.now() - t0) * 1000).toFixed(0);
   const microEl = document.getElementById(`micro-${sym}`);
   if (microEl) {
-    microEl.innerHTML = `
-      <span>Behavior: <b>${behavior}</b></span>
-      <span>Freq: <b>${freqHz.toFixed(1)}/s</b> (&le;1ms: <b>${subMsPct.toFixed(0)}%</b>)</span>
-      <span>OB Ratio: <b class="${obRatio>=1.1?'pos':(obRatio<=0.9?'neg':'')}">${obRatio.toFixed(2)}x</b></span>
-      <span>Buy: <b class="${buyPct>=50?'pos':'neg'}">${buyPct.toFixed(0)}%</b> • <b>${procUs}&micro;s</b></span>
-    `;
+    microEl.innerHTML = `<span>Behavior: <b>${behavior}</b></span><span>Freq: <b>${freqHz.toFixed(1)}/s</b> (&le;1ms: <b>${subMsPct.toFixed(0)}%</b>)</span><span>OB: <b class="${obRatio>=1.1?'pos':(obRatio<=0.9?'neg':'')}">${obRatio.toFixed(2)}x</b></span><span>Buy: <b class="${buyPct>=50?'pos':'neg'}">${buyPct.toFixed(0)}%</b> • <b>${procUs}&micro;s</b></span>`;
   }
 }
 
 function applyLivePriceTick(sym, price, tsMs) {
   if (!price || price <= 0) return;
-  const st = chartStates[sym];
-  if (!st || !st.candles || !st.candles.length) return;
+  const st = chartStates[sym]; if (!st || !st.candles || !st.candles.length) return;
   st.lastWsTs = Date.now();
-  const tfSec = TF_SEC[st.tf] || 3600;
-  const bucket = Math.floor(Math.floor((tsMs || exactNowMs()) / 1000) / tfSec) * tfSec;
+  const tfSec = TF_SEC[st.tf] || 3600, bucket = Math.floor(Math.floor((tsMs || exactNowMs()) / 1000) / tfSec) * tfSec;
   const last = st.candles[st.candles.length - 1];
-
   if (bucket > last.t) {
     st.candles.push({ t: bucket, o: last.c, h: Math.max(last.c, price), l: Math.min(last.c, price), c: price, v: 0 });
     if (st.candles.length > 110) st.candles.shift();
@@ -365,16 +321,15 @@ function applyLivePriceTick(sym, price, tsMs) {
   } else {
     last.c = price; if (price > last.h) last.h = price; if (price < last.l) last.l = price;
   }
-
   if (st.sig) {
     st.sig.live_price = price;
+    const ac = st.sig.asset_class || "CRYPTO", cs = currSym(ac);
     const inrRate = (dashboardData && dashboardData.macro && dashboardData.macro.usd_inr) || 85.2;
     const pxEl = document.getElementById(`livepx-${sym}`), inrEl = document.getElementById(`liveinr-${sym}`), pnlEl = document.getElementById(`livepnl-${sym}`);
-    if (pxEl) pxEl.textContent = `$${fmtPrice(price)}`;
-    if (inrEl) inrEl.textContent = `₹${(price * inrRate).toFixed(2)}`;
+    if (pxEl) pxEl.textContent = `${cs}${fmtPrice(price)}`;
+    if (inrEl) inrEl.textContent = ac === "INDIA" ? "NSE India" : `₹${(price * inrRate).toFixed(2)}`;
     if (pnlEl && !st.sig.audited) {
-      const ent = Number(st.sig.entry_price || price);
-      const pct = st.sig.direction === "SHORT" ? ((ent - price) / ent) * 100 : ((price - ent) / ent) * 100;
+      const ent = Number(st.sig.entry_price || price), pct = st.sig.direction === "SHORT" ? ((ent - price) / ent) * 100 : ((price - ent) / ent) * 100;
       pnlEl.textContent = `Live vs Entry: ${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%${fmtLevSuffix(pct)}`;
       pnlEl.className = `pnl-txt ${pct >= 0 ? "pos" : "neg"}`;
     }
@@ -383,12 +338,12 @@ function applyLivePriceTick(sym, price, tsMs) {
 }
 
 function connectExchangeWebSockets(signals) {
+  const cryptoSignals = signals.filter(s => (s.asset_class || "CRYPTO") === "CRYPTO");
   const byEx = { OKX: [], GATE: [], BINANCE: [], BYBIT: [] };
-  for (const s of signals) {
+  for (const s of cryptoSignals) {
     const ex = (s.exchange || "BINANCE").toUpperCase();
     if (byEx[ex]) byEx[ex].push(s); else byEx.BINANCE.push(s);
   }
-
   if (byEx.BINANCE.length) {
     const streams = byEx.BINANCE.flatMap(s => [`${s.symbol.toLowerCase()}@aggTrade`, `${s.symbol.toLowerCase()}@depth20@100ms`]).join("/");
     if (wsSubscriptions.BINANCE !== streams) {
@@ -399,46 +354,33 @@ function connectExchangeWebSockets(signals) {
         wsConnections.BINANCE = ws;
         ws.onmessage = (ev) => {
           try {
-            const msg = JSON.parse(ev.data);
-            const stream = msg.stream || "", d = msg.data;
+            const msg = JSON.parse(ev.data), stream = msg.stream || "", d = msg.data;
             if (!d) return;
-            if (stream.endsWith("@aggTrade") && d.s && d.p) {
-              recordRawTradeTick(d.s.toUpperCase(), parseFloat(d.p), parseFloat(d.q || 1), !d.m, d.T || exactNowMs());
-            } else if (stream.includes("@depth20") && d.b && d.a) {
-              const sym = stream.split("@")[0].toUpperCase();
-              updateLiveOrderBook(sym, d.b, d.a);
-            }
+            if (stream.endsWith("@aggTrade") && d.s && d.p) recordRawTradeTick(d.s.toUpperCase(), parseFloat(d.p), parseFloat(d.q || 1), !d.m, d.T || exactNowMs());
+            else if (stream.includes("@depth20") && d.b && d.a) updateLiveOrderBook(stream.split("@")[0].toUpperCase(), d.b, d.a);
           } catch (e) {}
         };
       } catch (e) {}
     }
   }
-
   if (byEx.BYBIT.length) {
-    const args = byEx.BYBIT.flatMap(s => [`publicTrade.${s.symbol}`, `orderbook.1.${s.symbol}`]);
-    const key = args.slice().sort().join(",");
+    const args = byEx.BYBIT.flatMap(s => [`publicTrade.${s.symbol}`, `orderbook.1.${s.symbol}`]), key = args.slice().sort().join(",");
     if (wsSubscriptions.BYBIT !== key) {
       wsSubscriptions.BYBIT = key;
       if (wsConnections.BYBIT) { try { wsConnections.BYBIT.close(); } catch (e) {} }
       try {
         const ws = new WebSocket("wss://stream.bybit.com/v5/public/linear");
-        wsConnections.BYBIT = ws;
-        ws.onopen = () => ws.send(JSON.stringify({ op: "subscribe", args }));
+        wsConnections.BYBIT = ws; ws.onopen = () => ws.send(JSON.stringify({ op: "subscribe", args }));
         ws.onmessage = (ev) => {
           try {
             const msg = JSON.parse(ev.data);
-            if (msg.topic && msg.topic.startsWith("publicTrade.") && Array.isArray(msg.data)) {
-              for (const t of msg.data) if (t.s && t.p) recordRawTradeTick(t.s.toUpperCase(), parseFloat(t.p), parseFloat(t.v || 1), t.S === "Buy", Number(t.T || exactNowMs()));
-            } else if (msg.topic && msg.topic.startsWith("orderbook.") && msg.data) {
-              const sym = (msg.data.s || msg.topic.split(".").pop() || "").toUpperCase();
-              if (msg.data.b && msg.data.a) updateLiveOrderBook(sym, msg.data.b, msg.data.a);
-            }
+            if (msg.topic && msg.topic.startsWith("publicTrade.") && Array.isArray(msg.data)) { for (const t of msg.data) if (t.s && t.p) recordRawTradeTick(t.s.toUpperCase(), parseFloat(t.p), parseFloat(t.v || 1), t.S === "Buy", Number(t.T || exactNowMs())); }
+            else if (msg.topic && msg.topic.startsWith("orderbook.") && msg.data && msg.data.b && msg.data.a) updateLiveOrderBook((msg.data.s || msg.topic.split(".").pop()).toUpperCase(), msg.data.b, msg.data.a);
           } catch (e) {}
         };
       } catch (e) {}
     }
   }
-
   if (byEx.OKX.length) {
     const args = byEx.OKX.flatMap(s => { const id = s.raw_symbol || `${s.symbol.slice(0,-4)}-USDT-SWAP`; return [{ channel: "trades", instId: id }, { channel: "books5", instId: id }]; });
     const key = args.map(a => `${a.channel}:${a.instId}`).sort().join(",");
@@ -447,33 +389,25 @@ function connectExchangeWebSockets(signals) {
       if (wsConnections.OKX) { try { wsConnections.OKX.close(); } catch (e) {} }
       try {
         const ws = new WebSocket("wss://ws.okx.com:8443/ws/v5/public");
-        wsConnections.OKX = ws;
-        ws.onopen = () => ws.send(JSON.stringify({ op: "subscribe", args }));
+        wsConnections.OKX = ws; ws.onopen = () => ws.send(JSON.stringify({ op: "subscribe", args }));
         ws.onmessage = (ev) => {
           try {
             const msg = JSON.parse(ev.data);
-            if (msg.arg && msg.arg.channel === "trades" && Array.isArray(msg.data)) {
-              for (const t of msg.data) recordRawTradeTick((t.instId || "").replace("-USDT-SWAP", "USDT").replace(/-/g, ""), parseFloat(t.px), parseFloat(t.sz || 1), t.side === "buy", parseInt(t.ts || exactNowMs(), 10));
-            } else if (msg.arg && msg.arg.channel === "books5" && Array.isArray(msg.data) && msg.data[0]) {
-              const sym = (msg.arg.instId || "").replace("-USDT-SWAP", "USDT").replace(/-/g, "");
-              updateLiveOrderBook(sym, msg.data[0].bids, msg.data[0].asks);
-            }
+            if (msg.arg && msg.arg.channel === "trades" && Array.isArray(msg.data)) { for (const t of msg.data) recordRawTradeTick((t.instId || "").replace("-USDT-SWAP", "USDT").replace(/-/g, ""), parseFloat(t.px), parseFloat(t.sz || 1), t.side === "buy", parseInt(t.ts || exactNowMs(), 10)); }
+            else if (msg.arg && msg.arg.channel === "books5" && Array.isArray(msg.data) && msg.data[0]) updateLiveOrderBook((msg.arg.instId || "").replace("-USDT-SWAP", "USDT").replace(/-/g, ""), msg.data[0].bids, msg.data[0].asks);
           } catch (e) {}
         };
       } catch (e) {}
     }
   }
-
   if (byEx.GATE.length) {
-    const contracts = byEx.GATE.map(s => s.raw_symbol || `${s.symbol.slice(0,-4)}_USDT`);
-    const key = contracts.slice().sort().join(",");
+    const contracts = byEx.GATE.map(s => s.raw_symbol || `${s.symbol.slice(0,-4)}_USDT`), key = contracts.slice().sort().join(",");
     if (wsSubscriptions.GATE !== key) {
       wsSubscriptions.GATE = key;
       if (wsConnections.GATE) { try { wsConnections.GATE.close(); } catch (e) {} }
       try {
         const ws = new WebSocket("wss://fx-ws.gateio.ws/v4/ws/usdt");
-        wsConnections.GATE = ws;
-        ws.onopen = () => ws.send(JSON.stringify({ time: Math.floor(Date.now() / 1000), channel: "futures.trades", event: "subscribe", payload: contracts }));
+        wsConnections.GATE = ws; ws.onopen = () => ws.send(JSON.stringify({ time: Math.floor(Date.now() / 1000), channel: "futures.trades", event: "subscribe", payload: contracts }));
         ws.onmessage = (ev) => {
           try {
             const msg = JSON.parse(ev.data);
@@ -485,12 +419,14 @@ function connectExchangeWebSockets(signals) {
   }
 }
 
+function safeId(sym) { return sym.replace(/[^a-zA-Z0-9_-]/g, "_"); }
+
 async function fetchCandles(sym, tf) {
-  const st = chartStates[sym]; if (!st || !st.sig) return;
+  const st = chartStates[sym], sid = safeId(sym); if (!st || !st.sig) return;
   st.tf = tf;
-  document.querySelectorAll(`#tfs-${sym} .tf-btn`).forEach(b => b.classList.toggle("active", b.dataset.tf === tf));
+  document.querySelectorAll(`#tfs-${sid} .tf-btn`).forEach(b => b.classList.toggle("active", b.dataset.tf === tf));
   try {
-    const res = await fetch(`/api/candles?${new URLSearchParams({ symbol: sym, exchange: st.sig.exchange || "BINANCE", raw_symbol: st.sig.raw_symbol || "", tf })}`);
+    const res = await fetch(`/api/candles?${new URLSearchParams({ symbol: sym, exchange: st.sig.exchange || "BINANCE", raw_symbol: st.sig.raw_symbol || "", tf, asset_class: st.sig.asset_class || "" })}`);
     const data = await res.json();
     if (data.server_ts_ms) serverOffsetMs = data.server_ts_ms - Date.now();
     st.candles = data.candles || []; st.ema9 = data.ema9 || []; st.demand = data.demand_zones || []; st.supply = data.supply_zones || []; st.smc = data.smc || null;
@@ -502,7 +438,7 @@ async function fetchCandles(sym, tf) {
 function clampY(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
 function drawChart(sym) {
-  const st = chartStates[sym], canvas = document.getElementById(`canvas-${sym}`);
+  const st = chartStates[sym], sid = safeId(sym), canvas = document.getElementById(`canvas-${sid}`);
   if (!st || !canvas || !st.candles || !st.candles.length) return;
   const rect = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
   const w = Math.max(300, Math.floor(rect.width)), h = Math.max(200, Math.floor(rect.height));
@@ -516,21 +452,18 @@ function drawChart(sym) {
   const livePx = candles[candles.length - 1].c;
   const visPrices = [livePx, ...candles.flatMap(c => [c.h, c.l]), ...emaVis.filter(e => isFinite(e) && e > 0)];
   let pMin = Math.min(...visPrices), pMax = Math.max(...visPrices);
-  const span = Math.max(pMax - pMin, livePx * 0.003); pMin -= span * 0.08; pMax += span * 0.08;
+  const span = Math.max(pMax - pMin, livePx * 0.002); pMin -= span * 0.08; pMax += span * 0.08;
 
   const stepX = plotW / Math.max(candles.length, 1), bodyW = Math.max(3, stepX * 0.65);
   const yOf = (p) => padT + ((pMax - p) / (pMax - pMin)) * plotH;
   const xOfIdx = (idx) => padL + idx * stepX + stepX / 2;
 
-  // Draw Exact Turning-Point PIVOT ZONE band
   if (sig.pivot && sig.pivot.low && sig.pivot.high && sig.pivot.high >= pMin && sig.pivot.low <= pMax) {
     const py1 = clampY(yOf(sig.pivot.high), padT, h - padB), py2 = clampY(yOf(sig.pivot.low), padT, h - padB);
     ctx.fillStyle = "rgba(245, 183, 39, 0.14)"; ctx.fillRect(padL, py1, plotW, Math.max(4, py2 - py1));
     ctx.strokeStyle = "rgba(245, 183, 39, 0.65)"; ctx.strokeRect(padL, py1, plotW, Math.max(4, py2 - py1));
-    ctx.fillStyle = "#fbbf24"; ctx.font = "bold 9px sans-serif";
-    ctx.fillText("🎯 EXACT PIVOT ZONE", padL + 6, Math.max(padT + 10, py1 + 10));
+    ctx.fillStyle = "#fbbf24"; ctx.font = "bold 9px sans-serif"; ctx.fillText("🎯 EXACT PIVOT ZONE", padL + 6, Math.max(padT + 10, py1 + 10));
   }
-
   for (const z of (st.demand || [])) {
     if (z.high < pMin || z.low > pMax) continue;
     const y1 = clampY(yOf(z.high), padT, h - padB), y2 = clampY(yOf(z.low), padT, h - padB);
@@ -617,7 +550,7 @@ function drawChart(sym) {
   });
 
   const inspectIdx = (st.hoverIdx !== null && st.hoverIdx >= 0 && st.hoverIdx < candles.length) ? st.hoverIdx : (candles.length - 1);
-  const ic = candles[inspectIdx], ohlcEl = document.getElementById(`ohlc-${sym}`);
+  const ic = candles[inspectIdx], ohlcEl = document.getElementById(`ohlc-${sid}`);
   if (ohlcEl && ic) {
     const remBar = Math.max(0, (ic.t + (TF_SEC[st.tf] || 3600)) - exactNowSec());
     ohlcEl.innerHTML = `<span>${fmtIST(ic.t)}${inspectIdx === candles.length - 1 ? ` • Next bar: ${Math.floor(remBar/60)}m ${String(remBar%60).padStart(2,"0")}s` : ""}</span><span>O:${fmtPrice(ic.o)} H:${fmtPrice(ic.h)} L:${fmtPrice(ic.l)} C:${fmtPrice(ic.c)}</span>`;
@@ -625,7 +558,7 @@ function drawChart(sym) {
 }
 
 function bindCanvasEvents(sym) {
-  const canvas = document.getElementById(`canvas-${sym}`);
+  const canvas = document.getElementById(`canvas-${safeId(sym)}`);
   if (!canvas || canvas.dataset.bound) return;
   canvas.dataset.bound = "1";
   const handle = (clientX) => {
@@ -643,6 +576,8 @@ function bindCanvasEvents(sym) {
 function renderDashboard(data) {
   dashboardData = data;
   if (data.server_ts_ms) serverOffsetMs = data.server_ts_ms - Date.now();
+  if (data.market_filter) updateMarketButtons(data.market_filter);
+
   const rs = data.robot_stats || {}, m = data.macro || {};
   document.getElementById("statStrategies").textContent = rs.total_strategies_learned ?? 0;
   document.getElementById("statSignals").textContent = (data.signals || []).length;
@@ -650,159 +585,11 @@ function renderDashboard(data) {
   document.getElementById("statAccStatus").textContent = rs.accuracy_status || "CALIBRATING";
   document.getElementById("statCalib").textContent = `${rs.active_min_ml_score ?? 54}% ML • ${rs.active_min_trees ?? 10}/20 Trees`;
   document.getElementById("statRegime").textContent = m.market_regime || "NEUTRAL";
-  document.getElementById("statUniverse").textContent = rs.coins_scanned_universe || "250+";
-  document.getElementById("csBadge").textContent = rs.coinswitch_connected ? "CoinSwitch PRO + OrderBook + Sub-ms Tape" : "Live OrderBook + Sub-ms Trade Tape";
+  document.getElementById("statUniverse").textContent = rs.coins_scanned_universe || "400+";
+  document.getElementById("csBadge").textContent = `Active Market: ${currentMarket} • Crypto + NSE + Angel One US`;
 
   document.getElementById("macroGrid").innerHTML = `
     <div class="macro-box"><div class="lbl">BTC Price</div><div class="val">$${Number(m.btc_price||0).toLocaleString()}</div></div>
-    <div class="macro-box"><div class="lbl">BTC 2H Guard</div><div class="val ${m.btc_change_2h>=0?'pos':'neg'}">${m.btc_change_2h>=0?'+':''}${Number(m.btc_change_2h||0).toFixed(2)}%</div></div>
+    <div class="macro-box"><div class="lbl">USD / INR</div><div class="val">₹${Number(m.usd_inr||85.2).toFixed(2)}</div></div>
     <div class="macro-box"><div class="lbl">BTC.D / USDT.D</div><div class="val">${m.btc_d}% / ${m.usdt_d}%</div></div>
-    <div class="macro-box"><div class="lbl">Fear & Greed</div><div class="val">${m.fear_greed_value} (${m.fear_greed_label})</div></div>
-    <div class="macro-box"><div class="lbl">News Bias</div><div class="val">${m.news_sentiment_label}</div></div>
-    <div class="macro-box"><div class="lbl">Audit W / L</div><div class="val">${rs.audit_wins||0}W / ${rs.audit_losses||0}L (${rs.mistakes_count||0})</div></div>
-  `;
-
-  const gainers = data.top_gainers || [];
-  document.getElementById("gainersRadar").innerHTML = gainers.length
-    ? gainers.map(g => `<div class="radar-chip"><div class="r-top"><span>${g.symbol}</span><span class="pos">+${Number(g.change_24h).toFixed(2)}%</span></div><div class="r-mid">$${fmtPrice(g.last)} • Rng ${g.range_24h_pct || 0}% • Dip -${g.drawdown_pct}%</div><div class="r-st">${g.status}</div></div>`).join("")
-    : `<div style="font-size:12px;color:var(--muted)">Click Scan Gainers Now to fetch live high-movement coins...</div>`;
-
-  const container = document.getElementById("signalsContainer"), signals = data.signals || [];
-  if (!signals.length) {
-    container.innerHTML = `<div class="section-card">No qualified Pivot Turning-Point right now. Click <b>🚀 Scan Gainers Now</b> to scan live high-movement coins!</div>`;
-  } else {
-    container.innerHTML = signals.map(s => {
-      const sym = s.symbol, prevTf = chartStates[sym] ? chartStates[sym].tf : "00s";
-      chartStates[sym] = chartStates[sym] || { tf: prevTf, candles: [], ema9: [], demand: [], supply: [], smc: null, hoverIdx: null, lastWsTs: 0 };
-      chartStates[sym].sig = s;
-
-      const pv = s.pivot || {}, ob = s.orderbook || {}, mc = s.microstructure || {}, deb = s.peer_debate || {};
-      const chg24 = Number(s.change_24h || 0), pnl = Number(s.live_pnl_pct || 0), slPct = Number(s.sl_pct || 0), tp1Pct = Number(s.tp1_pct || 6.5), tgtPct = Number(s.target_pct || 20.0);
-      const hotPivot = (Number(pv.dist_pct || 0) <= 1.4 && Number(pv.ignition_score || 0) >= 68);
-
-      let bannerHtml = `<div class="audit-banner banner-active"><span>🎯 ${s.setup_type || "EXACT PIVOT"}</span><span>${pv.status || "ACTIVE"}</span></div>`;
-      if (s.outcome_status === "WIN") bannerHtml = `<div class="audit-banner banner-win"><span>🎯 AUDITED WIN (TARGET HIT)</span><span>+${pnl.toFixed(2)}%${fmtLevSuffix(pnl)}</span></div>`;
-      else if (s.outcome_status === "LOSS") bannerHtml = `<div class="audit-banner banner-loss"><span>🛑 AUDITED LOSS (SL HIT)</span><span>${pnl.toFixed(2)}%${fmtLevSuffix(pnl)}</span></div>`;
-      else if (s.tp1_hit) bannerHtml = `<div class="audit-banner banner-win"><span>🛡️ TP1 (+${tp1Pct.toFixed(1)}%) HIT — SL AT ENTRY!</span><span>Trailing TP2 (+20%)</span></div>`;
-
-      return `
-        <div class="signal-card">
-          ${bannerHtml}
-          <div class="card-body">
-            <div class="sig-top">
-              <div>
-                <div class="sym-wrap">
-                  <span class="sym">${sym}</span>
-                  <span class="tag ${s.direction === 'SHORT' ? 'tag-short' : 'tag-long'}">${s.direction}</span>
-                  <span class="tag">${s.exchange || 'BINANCE'}</span>
-                  ${s.on_coinswitch ? `<span class="tag" style="color:#fbbf24;">CoinSwitch</span>` : ""}
-                  <span class="tag tag-gainer">🚀 HIGH-MOVER</span>
-                  ${s.tp1_hit ? `<span class="tag tag-be">🛡️ TP1 LOCKED</span>` : ""}
-                </div>
-                <div class="sym-wrap" style="margin-top:6px;">
-                  <span class="tag tag-ml">${Number(s.ml_score||0).toFixed(0)}% ML</span>
-                  <span class="tag tag-lock" id="lock-${sym}">🔒 ${fmtDuration(s.lock_remaining_sec || 0)}</span>
-                  ${(s.smc_tags || []).map(t => `<span class="tag tag-smc">${t}</span>`).join("")}
-                </div>
-              </div>
-              <div class="price-right">
-                <div class="live-px" id="livepx-${sym}">$${fmtPrice(s.live_price)}</div>
-                <div class="inr-px" id="liveinr-${sym}">₹${Number(s.live_price_inr||0).toFixed(2)}</div>
-                <div class="pnl-txt ${pnl>=0?'pos':'neg'}" id="livepnl-${sym}">Live vs Entry: ${pnl>=0?'+':''}${pnl.toFixed(2)}%${fmtLevSuffix(pnl)}</div>
-              </div>
-            </div>
-
-            <div class="pivot-box">
-              <div>
-                <div class="pv-title">🎯 EXACT TURNING POINT: $${fmtPrice(pv.price || s.entry_price)} (Zone $${fmtPrice(pv.low || s.entry_price)} – $${fmtPrice(pv.high || s.entry_price)})</div>
-                <div class="pv-sub">${pv.reason || 'Confluence Pivot'} • OrderBook: ${ob.wall_bias || 'BALANCED'} (${ob.bid_ask_ratio || 1.0}x)</div>
-              </div>
-              <div class="pv-badge ${hotPivot ? 'hot' : ''}" id="pvbadge-${sym}">${pv.status || 'MONITORING'} (${pv.ignition_score || 70}%)</div>
-            </div>
-
-            <div class="micro-bar" id="micro-${sym}">
-              <span>Behavior: <b>${mc.behavior || '⚡ STREAMING TAPE'}</b></span>
-              <span>Freq: <b>${mc.tick_freq_hz ?? 0}/s</b> (&le;1ms: <b>${mc.sub_ms_burst_pct ?? 0}%</b>)</span>
-              <span>OB Ratio: <b>${ob.bid_ask_ratio ?? 1.0}x</b></span>
-              <span>Buy: <b class="${(mc.taker_buy_pct||50)>=50?'pos':'neg'}">${mc.taker_buy_pct ?? 50}%</b> • <b>${mc.proc_ms ?? 0.02}ms</b></span>
-            </div>
-
-            <div class="meta-line">
-              <span>24h Gain: <b class="pos">${chg24>=0?'+':''}${chg24.toFixed(2)}%</b></span>
-              <span>• 24h Range: <b>${Number(s.range_24h_pct||0).toFixed(1)}%</b></span>
-              <span>• R:R <b>${s.rr_ratio || 6.0}:1</b></span>
-              <span>• Hold <b>~${s.hold_hours || 9}h</b></span>
-            </div>
-
-            <div class="boxes-4">
-              <div class="pbox"><div class="plbl">PIVOT ENTRY</div><div class="pval">$${fmtPrice(s.entry_price)}</div><div class="pinr">₹${Number(s.entry_price_inr||0).toFixed(2)}</div></div>
-              <div class="pbox"><div class="plbl">${s.tp1_hit ? 'SL (BREAKEVEN 0%)' : `SL (-${slPct.toFixed(2)}%${selectedLev>1 ? ` / ${selectedLev}x:-${(slPct*selectedLev).toFixed(0)}%`:''})`}</div><div class="pval neg">$${fmtPrice(s.stop_loss)}</div><div class="pinr">₹${Number(s.stop_loss_inr||0).toFixed(2)}</div></div>
-              <div class="pbox"><div class="plbl">TP1 LOCK (+${tp1Pct.toFixed(1)}%${selectedLev>1?` / ${selectedLev}x:+${(tp1Pct*selectedLev).toFixed(0)}%`:''})</div><div class="pval" style="color:#2dd4bf;">$${fmtPrice(s.tp1_price)}</div><div class="pinr">₹${Number(s.tp1_price_inr||0).toFixed(2)}</div></div>
-              <div class="pbox"><div class="plbl">TP2 FULL (+${tgtPct.toFixed(0)}%${selectedLev>1?` / ${selectedLev}x:+${(tgtPct*selectedLev).toFixed(0)}%`:''})</div><div class="pval pos">$${fmtPrice(s.target_price)}</div><div class="pinr">₹${Number(s.target_price_inr||0).toFixed(2)}</div></div>
-            </div>
-
-            <div class="time-bar"><span>Entry IST: <b>${s.entry_time_ist || '--'}</b></span><span>Exit IST: <b>${s.exit_time_ist || '--'}</b></span></div>
-
-            <div class="chart-wrap">
-              <div class="chart-head">
-                <div class="tf-row" id="tfs-${sym}">
-                  ${TFS.map(tf => `<button class="tf-btn ${tf===prevTf?'active':''}" data-tf="${tf}" onclick="fetchCandles('${sym}','${tf}')">${tf==='00s'?'00s TAPE':tf}</button>`).join("")}
-                </div>
-                <div class="ws-badge">
-                  <button class="smc-toggle ${showSmc?'':'off'}" onclick="toggleSmc()">${showSmc?'SMC ON':'SMC OFF'}</button>
-                  <span class="dot-live" style="width:7px;height:7px;"></span> Sub-ms + OB
-                </div>
-              </div>
-              <div class="canvas-box"><canvas id="canvas-${sym}"></canvas></div>
-              <div class="ohlc-bar" id="ohlc-${sym}">Loading exact exchange candles...</div>
-              <div class="chart-foot"><span>🎯 Gold Box = Exact Turning Zone • Sub-ms Tape + OB Depth</span><span>Tap/Hover candle</span></div>
-            </div>
-
-            <details class="debate" ${openDebates[sym] ? "open" : ""} ontoggle="openDebates['${sym}']=this.open">
-              <summary>20-ML + Pivot + OrderBook Debate (${s.rf_votes||0}/10 RF • ${s.et_votes||0}/10 ET)</summary>
-              <div class="debate-content">
-                <div><b>Reasoning:</b> ${s.reasoning || ''}</div>
-                <div><b>Pivot &amp; SMC:</b> ${deb.smc_judge || ''}</div>
-                <div><b>RF Trees:</b> ${deb.rf_consensus || ''}</div>
-                <div><b>Extra Trees:</b> ${deb.et_consensus || ''}</div>
-                <div><b>Meta-Brain:</b> ${deb.meta_brain || ''}</div>
-                <div><b>OrderBook &amp; Risk:</b> ${deb.risk_judge || ''}</div>
-                <div><b>Macro/News:</b> ${deb.macro_news_judge || ''}</div>
-              </div>
-            </details>
-          </div>
-        </div>
-      `;
-    }).join("");
-
-    signals.forEach(s => { bindCanvasEvents(s.symbol); fetchCandles(s.symbol, chartStates[s.symbol].tf); });
-    connectExchangeWebSockets(signals);
-  }
-
-  document.getElementById("mistakesList").innerHTML = (data.recent_mistakes || []).length ? data.recent_mistakes.map(x => `<div class="list-item"><b class="neg">[${x.symbol} ${x.direction}]</b> ${x.lesson || ''} <span style="color:var(--muted)">(${x.time_ist || ''})</span></div>`).join("") : `<div class="list-item">No SL mistakes logged yet.</div>`;
-  document.getElementById("learnList").innerHTML = (data.learning_log || []).length ? data.learning_log.slice(0, 6).map(l => `<div class="list-item"><b>[${l.source}]</b> ${l.title} — <span style="color:var(--muted)">${l.rule}</span></div>`).join("") : `<div class="list-item">Waiting for learning cycle...</div>`;
-  document.getElementById("newsList").innerHTML = (data.news || []).length ? data.news.slice(0, 6).map(n => `<div class="list-item"><b>[${n.source} • ${n.sentiment}]</b> ${n.title}</div>`).join("") : `<div class="list-item">Loading crypto news...</div>`;
-}
-
-async function loadDashboard() { try { renderDashboard(await (await fetch("/api/dashboard")).json()); } catch (e) {} }
-
-setInterval(async () => {
-  const nowS = exactNowSec();
-  document.getElementById("headerClock").textContent = `Exact IST: ${fmtIST(nowS)} • Sub-ms Tape + Live OrderBook`;
-  if (dashboardData && dashboardData.signals) {
-    for (const s of dashboardData.signals) {
-      const el = document.getElementById(`lock-${s.symbol}`);
-      if (el) el.textContent = `🔒 ${fmtDuration(Math.max(0, Math.floor((s.lock_expires_ts || nowS) - nowS)))}`;
-      const st = chartStates[s.symbol];
-      if (st && (Date.now() - (st.lastWsTs || 0)) > 2500) {
-        fetch(`/api/live-tick?symbol=${encodeURIComponent(s.symbol)}&exchange=${encodeURIComponent(s.exchange||"BINANCE")}&raw_symbol=${encodeURIComponent(s.raw_symbol||"")}`).then(r => r.json()).then(d => { if (d.live_price > 0) applyLivePriceTick(s.symbol, d.live_price, d.ts_ms); }).catch(() => {});
-      } else if (st && st.candles && st.candles.length) drawChart(s.symbol);
-    }
-  }
-}, 1000);
-
-loadDashboard();
-setInterval(loadDashboard, 15000);
-</script>
-</body>
-</html>
+    <
