@@ -3,19 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>CoinSwitch Sub-ms Gainer AI</title>
+  <title>CoinSwitch Pivot Sniper Sub-ms AI</title>
   <style>
     :root {
-      --bg: #070b12;
-      --card: #0f1623;
-      --card2: #141d2e;
-      --border: #1f2b40;
-      --text: #e6edf7;
-      --muted: #8b9ab5;
-      --green: #16c784;
-      --red: #ea3943;
-      --blue: #3b82f6;
-      --yellow: #f5b727;
+      --bg: #070b12; --card: #0f1623; --card2: #141d2e; --border: #1f2b40;
+      --text: #e6edf7; --muted: #8b9ab5; --green: #16c784; --red: #ea3943; --blue: #3b82f6; --yellow: #f5b727;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 12px; line-height: 1.4; }
@@ -79,8 +71,19 @@
     .inr-px { font-size: 12px; color: var(--muted); }
     .pnl-txt { font-size: 12px; font-weight: 700; margin-top: 2px; }
 
+    .pivot-box {
+      margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+      background: linear-gradient(135deg, rgba(245, 183, 39, 0.14), rgba(56, 189, 248, 0.08));
+      border: 1px solid rgba(245, 183, 39, 0.45);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+    .pivot-box .pv-title { font-size: 12px; font-weight: 800; color: #fbbf24; }
+    .pivot-box .pv-sub { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
+    .pivot-box .pv-badge { font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 8px; background: #1e293b; color: #38bdf8; border: 1px solid #334155; }
+    .pivot-box .pv-badge.hot { background: rgba(22, 199, 132, 0.2); color: #16c784; border-color: #16c784; }
+
     .meta-line { margin-top: 8px; font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; }
-    .boxes-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+    .boxes-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
     .pbox { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 9px; }
     .pbox .plbl { font-size: 10px; color: var(--muted); font-weight: 700; }
     .pbox .pval { font-size: 14px; font-weight: 800; margin-top: 3px; }
@@ -129,7 +132,7 @@
   <div class="header">
     <div class="title-row">
       <div>
-        <div class="brand"><span class="dot-live"></span> CoinSwitch Sub-ms Gainer AI</div>
+        <div class="brand"><span class="dot-live"></span> CoinSwitch Pivot Sniper Sub-ms AI</div>
         <div class="sub-ist" id="headerClock">Syncing exact server IST...</div>
       </div>
       <div class="actions">
@@ -140,7 +143,7 @@
     </div>
 
     <div class="controls-row">
-      <div class="gainer-badge">⚡ SUB-MS TICK TAPE + HIGH-MOVEMENT GAINER (+20% LOOPHOLE)</div>
+      <div class="gainer-badge">🎯 EXACT TURNING POINT + ORDERBOOK WALL + SUB-MS TAPE</div>
       <div class="lev-bar">
         <span>Lev:</span>
         <button class="lev-btn active" data-lev="1" onclick="setLev(1)">1x</button>
@@ -153,7 +156,7 @@
 
     <div class="pills">
       <div class="pill">Strategies Learned: <b id="statStrategies">0</b></div>
-      <div class="pill">Gainer Signals: <b id="statSignals">0</b></div>
+      <div class="pill">Gainer Pivots: <b id="statSignals">0</b></div>
       <div class="pill">Win Rate: <b id="statWinRate">0%</b> (<span id="statAccStatus">CALIBRATING</span>)</div>
       <div class="pill">Calibration: <b id="statCalib">54% ML • 10/20 Trees</b></div>
       <div class="pill">Regime: <b id="statRegime">NEUTRAL</b></div>
@@ -166,14 +169,14 @@
   <div class="radar-card">
     <div class="radar-head">
       <h3>🔥 Top High-Movement Gainers (Sorted by 24h Gain + Range)</h3>
-      <span style="font-size:11px;color:var(--muted)" id="csBadge">Raw Trade Tape Streaming</span>
+      <span style="font-size:11px;color:var(--muted)" id="csBadge">Raw Trade Tape + OrderBook Streaming</span>
     </div>
     <div class="radar-strip" id="gainersRadar">
       <div style="font-size:12px;color:var(--muted)">Scanning high-movement gainer coins...</div>
     </div>
   </div>
 
-  <div id="signalsContainer"><div class="section-card">Loading live sub-ms gainer loophole signals...</div></div>
+  <div id="signalsContainer"><div class="section-card">Loading live turning-point gainer signals...</div></div>
 
   <div class="section-card">
     <h3>Recent Self-Audit Mistakes & Lessons</h3>
@@ -193,16 +196,8 @@
 const TFS = ["00s", "5m", "15m", "1H", "4H", "1D", "1W", "1M", "1Y"];
 const TF_SEC = { "00s": 60, "5m": 300, "15m": 900, "1H": 3600, "4H": 14400, "1D": 86400, "1W": 604800, "1M": 2592000, "1Y": 31536000 };
 
-let serverOffsetMs = 0;
-let dashboardData = null;
-let scanPollTimer = null;
-let selectedLev = 1;
-let showSmc = true;
-const openDebates = {};
-const chartStates = {};
-const tickTape = {};
-const wsConnections = {};
-const wsSubscriptions = {};
+let serverOffsetMs = 0, dashboardData = null, scanPollTimer = null, selectedLev = 1, showSmc = true;
+const openDebates = {}, chartStates = {}, tickTape = {}, liveOrderBooks = {}, wsConnections = {}, wsSubscriptions = {};
 
 function exactNowMs() { return Date.now() + serverOffsetMs; }
 function exactNowSec() { return Math.floor(exactNowMs() / 1000); }
@@ -216,43 +211,29 @@ function fmtPrice(v) {
   if (n >= 0.01) return n.toFixed(5);
   return n.toFixed(7);
 }
-
 function fmtIST(tsSec) {
-  return new Date(tsSec * 1000).toLocaleString("en-IN", {
-    timeZone: "Asia/Kolkata", day: "2-digit", month: "short",
-    hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true
-  });
+  return new Date(tsSec * 1000).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true });
 }
-
 function fmtDuration(sec) {
   const s = Math.max(0, Math.floor(sec));
   return `${Math.floor(s / 3600)}H ${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}M ${String(s % 60).padStart(2, "0")}S`;
 }
-
-function fmtLevSuffix(pct1x) {
-  if (selectedLev <= 1) return "";
-  const roe = pct1x * selectedLev;
-  return ` (${selectedLev}x: ${roe >= 0 ? "+" : ""}${roe.toFixed(1)}%)`;
-}
+function fmtLevSuffix(pct1x) { return selectedLev <= 1 ? "" : ` (${selectedLev}x: ${(pct1x*selectedLev)>=0?"+":""}${(pct1x*selectedLev).toFixed(1)}%)`; }
 
 function setLev(lev) {
   selectedLev = lev;
   document.querySelectorAll(".lev-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.lev) === lev));
   if (dashboardData) renderDashboard(dashboardData);
 }
-
 function toggleSmc() {
   showSmc = !showSmc;
-  document.querySelectorAll(".smc-toggle").forEach(el => {
-    el.textContent = showSmc ? "SMC ON" : "SMC OFF";
-    el.classList.toggle("off", !showSmc);
-  });
+  document.querySelectorAll(".smc-toggle").forEach(el => { el.textContent = showSmc ? "SMC ON" : "SMC OFF"; el.classList.toggle("off", !showSmc); });
   Object.keys(chartStates).forEach(s => drawChart(s));
 }
 
 async function triggerScan(fresh = true) {
   const b = document.getElementById("btnScan");
-  b.disabled = true; b.textContent = "Scanning Gainers...";
+  b.disabled = true; b.textContent = "Scanning Pivots...";
   try { await fetch(`/api/scan?fresh=${fresh}`, { method: "POST" }); } catch (e) {}
   if (scanPollTimer) clearInterval(scanPollTimer);
   let tries = 0;
@@ -265,23 +246,35 @@ async function triggerScan(fresh = true) {
     }
   }, 2000);
 }
-
 async function triggerLearn() {
   const b = document.getElementById("btnLearn");
   b.disabled = true; b.textContent = "Learning...";
   try { await fetch("/api/learn", { method: "POST" }); } catch (e) {}
   setTimeout(() => { b.disabled = false; b.textContent = "Learn Now"; loadDashboard(); }, 3000);
 }
-
 async function resetAudit() {
-  const b = document.getElementById("btnReset");
-  b.disabled = true;
+  const b = document.getElementById("btnReset"); b.disabled = true;
   try { await fetch("/api/reset-audit", { method: "POST" }); } catch (e) {}
-  await loadDashboard();
-  b.disabled = false;
+  await loadDashboard(); b.disabled = false;
 }
 
-// Sub-millisecond local trade tape analyzer (using performance.now() microsecond resolution)
+function updateLiveOrderBook(sym, bids, asks) {
+  if (!bids || !asks || !bids.length || !asks.length) return;
+  let bidVal = 0, askVal = 0, bestBidWall = 0, maxBid = 0, bestAskWall = 0, maxAsk = 0;
+  for (const [pStr, qStr] of bids) {
+    const p = parseFloat(pStr), q = parseFloat(qStr), v = p * q;
+    if (v > 0) { bidVal += v; if (v > maxBid) { maxBid = v; bestBidWall = p; } }
+  }
+  for (const [pStr, qStr] of asks) {
+    const p = parseFloat(pStr), q = parseFloat(qStr), v = p * q;
+    if (v > 0) { askVal += v; if (v > maxAsk) { maxAsk = v; bestAskWall = p; } }
+  }
+  if (bidVal > 0 && askVal > 0) {
+    liveOrderBooks[sym] = { ratio: bidVal / askVal, bidWall: bestBidWall, askWall: bestAskWall };
+  }
+}
+
+// Sub-millisecond Trade Tape + Turning Point Ignition Reader
 function recordRawTradeTick(sym, price, qty, isBuy, tradeTsMs) {
   if (!price || price <= 0) return;
   const t0 = performance.now();
@@ -289,10 +282,8 @@ function recordRawTradeTick(sym, price, qty, isBuy, tradeTsMs) {
   if (!st || !st.candles || !st.candles.length) return;
 
   const tape = tickTape[sym] || (tickTape[sym] = []);
-  const nowPerf = t0;
-  tape.push({ p: price, q: qty || 1, buy: !!isBuy, exTs: tradeTsMs || exactNowMs(), perf: nowPerf });
-  // Keep rolling 6-second window
-  while (tape.length > 2 && (nowPerf - tape[0].perf) > 6000) tape.shift();
+  tape.push({ p: price, q: qty || 1, buy: !!isBuy, exTs: tradeTsMs || exactNowMs(), perf: t0 });
+  while (tape.length > 2 && (t0 - tape[0].perf) > 6000) tape.shift();
   if (tape.length > 400) tape.shift();
 
   let buyVol = 0, totalVol = 0, subMsCount = 0, gapSum = 0;
@@ -302,9 +293,8 @@ function recordRawTradeTick(sym, price, qty, isBuy, tradeTsMs) {
     if (tape[i].buy) buyVol += qv;
     if (i > 0) {
       const gapEx = Math.max(0, tape[i].exTs - tape[i - 1].exTs);
-      const gapLocal = Math.max(0, tape[i].perf - tape[i - 1].perf);
       gapSum += gapEx;
-      if (gapEx <= 1 || gapLocal <= 1.0) subMsCount++;
+      if (gapEx <= 1 || (tape[i].perf - tape[i - 1].perf) <= 1.0) subMsCount++;
     }
   }
 
@@ -314,7 +304,6 @@ function recordRawTradeTick(sym, price, qty, isBuy, tradeTsMs) {
   const subMsPct = tape.length > 1 ? ((subMsCount / (tape.length - 1)) * 100) : 0;
   const buyPct = totalVol > 0 ? ((buyVol / totalVol) * 100) : 50;
 
-  // Live candle behavior detection
   const lastCandle = st.candles[st.candles.length - 1];
   const candleUp = price >= lastCandle.o;
   let behavior = "⚖️ BALANCED FLOW";
@@ -324,16 +313,38 @@ function recordRawTradeTick(sym, price, qty, isBuy, tradeTsMs) {
   else if (freqHz >= 10 && buyPct <= 40 && !candleUp) behavior = "🔴 SELLER DUMP";
   else if (subMsPct >= 40 && buyPct <= 44) behavior = "⚠️ HFT SELL BURST";
 
+  // Check Live Pivot Ignition in Sub-ms
+  const sig = st.sig;
+  const ob = liveOrderBooks[sym];
+  const obRatio = ob ? ob.ratio : Number((sig.orderbook && sig.orderbook.bid_ask_ratio) || 1.0);
+  if (sig && sig.pivot) {
+    const pvPx = Number(sig.pivot.price || sig.entry_price);
+    const distPct = Math.abs(price - pvPx) / Math.max(price, 1e-9) * 100;
+    let ig = 35;
+    if (distPct <= 1.2) ig += 25; else if (distPct <= 2.5) ig += 15;
+    if (sig.direction === "LONG") { if (obRatio >= 1.2) ig += 15; if (buyPct >= 56) ig += 15; }
+    else { if (obRatio <= 0.85) ig += 15; if (buyPct <= 44) ig += 15; }
+    if (freqHz >= 8 || subMsPct >= 35) ig += 10;
+    ig = Math.min(99, Math.max(20, Math.round(ig)));
+
+    const pvBadge = document.getElementById(`pvbadge-${sym}`);
+    if (pvBadge) {
+      const hot = (distPct <= 1.4 && ig >= 68);
+      pvBadge.className = `pv-badge ${hot ? "hot" : ""}`;
+      pvBadge.textContent = hot ? `🚨 LAUNCH NOW (${ig}%)` : (distPct <= 1.8 ? `⚡ IN ZONE (${ig}%)` : `🎯 ${distPct.toFixed(1)}% AWAY (${ig}%)`);
+    }
+  }
+
   applyLivePriceTick(sym, price, tradeTsMs);
 
-  const procUs = ((performance.now() - t0) * 1000).toFixed(0); // microseconds (<1ms)
+  const procUs = ((performance.now() - t0) * 1000).toFixed(0);
   const microEl = document.getElementById(`micro-${sym}`);
   if (microEl) {
     microEl.innerHTML = `
       <span>Behavior: <b>${behavior}</b></span>
-      <span>Freq: <b>${freqHz.toFixed(1)} ticks/s</b></span>
-      <span>&le;1ms Burst: <b>${subMsPct.toFixed(0)}%</b> (Gap ${avgGapMs.toFixed(1)}ms)</span>
-      <span>Buy Delta: <b class="${buyPct>=50?'pos':'neg'}">${buyPct.toFixed(1)}%</b> • Read: <b>${procUs}&micro;s</b></span>
+      <span>Freq: <b>${freqHz.toFixed(1)}/s</b> (&le;1ms: <b>${subMsPct.toFixed(0)}%</b>)</span>
+      <span>OB Ratio: <b class="${obRatio>=1.1?'pos':(obRatio<=0.9?'neg':'')}">${obRatio.toFixed(2)}x</b></span>
+      <span>Buy: <b class="${buyPct>=50?'pos':'neg'}">${buyPct.toFixed(0)}%</b> • <b>${procUs}&micro;s</b></span>
     `;
   }
 }
@@ -350,22 +361,15 @@ function applyLivePriceTick(sym, price, tsMs) {
   if (bucket > last.t) {
     st.candles.push({ t: bucket, o: last.c, h: Math.max(last.c, price), l: Math.min(last.c, price), c: price, v: 0 });
     if (st.candles.length > 110) st.candles.shift();
-    if (st.ema9 && st.ema9.length) {
-      st.ema9.push(0.2 * price + 0.8 * st.ema9[st.ema9.length - 1]);
-      if (st.ema9.length > 110) st.ema9.shift();
-    }
+    if (st.ema9 && st.ema9.length) { st.ema9.push(0.2 * price + 0.8 * st.ema9[st.ema9.length - 1]); if (st.ema9.length > 110) st.ema9.shift(); }
   } else {
-    last.c = price;
-    if (price > last.h) last.h = price;
-    if (price < last.l) last.l = price;
+    last.c = price; if (price > last.h) last.h = price; if (price < last.l) last.l = price;
   }
 
   if (st.sig) {
     st.sig.live_price = price;
     const inrRate = (dashboardData && dashboardData.macro && dashboardData.macro.usd_inr) || 85.2;
-    const pxEl = document.getElementById(`livepx-${sym}`);
-    const inrEl = document.getElementById(`liveinr-${sym}`);
-    const pnlEl = document.getElementById(`livepnl-${sym}`);
+    const pxEl = document.getElementById(`livepx-${sym}`), inrEl = document.getElementById(`liveinr-${sym}`), pnlEl = document.getElementById(`livepnl-${sym}`);
     if (pxEl) pxEl.textContent = `$${fmtPrice(price)}`;
     if (inrEl) inrEl.textContent = `₹${(price * inrRate).toFixed(2)}`;
     if (pnlEl && !st.sig.audited) {
@@ -375,10 +379,7 @@ function applyLivePriceTick(sym, price, tsMs) {
       pnlEl.className = `pnl-txt ${pct >= 0 ? "pos" : "neg"}`;
     }
   }
-  if (!st.rafPending) {
-    st.rafPending = true;
-    requestAnimationFrame(() => { st.rafPending = false; drawChart(sym); });
-  }
+  if (!st.rafPending) { st.rafPending = true; requestAnimationFrame(() => { st.rafPending = false; drawChart(sym); }); }
 }
 
 function connectExchangeWebSockets(signals) {
@@ -388,9 +389,8 @@ function connectExchangeWebSockets(signals) {
     if (byEx[ex]) byEx[ex].push(s); else byEx.BINANCE.push(s);
   }
 
-  // Raw every-single-trade WebSockets (aggTrade / publicTrade / trades)
   if (byEx.BINANCE.length) {
-    const streams = byEx.BINANCE.map(s => `${s.symbol.toLowerCase()}@aggTrade`).join("/");
+    const streams = byEx.BINANCE.flatMap(s => [`${s.symbol.toLowerCase()}@aggTrade`, `${s.symbol.toLowerCase()}@depth20@100ms`]).join("/");
     if (wsSubscriptions.BINANCE !== streams) {
       wsSubscriptions.BINANCE = streams;
       if (wsConnections.BINANCE) { try { wsConnections.BINANCE.close(); } catch (e) {} }
@@ -399,8 +399,15 @@ function connectExchangeWebSockets(signals) {
         wsConnections.BINANCE = ws;
         ws.onmessage = (ev) => {
           try {
-            const d = JSON.parse(ev.data).data;
-            if (d && d.s && d.p) recordRawTradeTick(d.s.toUpperCase(), parseFloat(d.p), parseFloat(d.q || 1), !d.m, d.T || exactNowMs());
+            const msg = JSON.parse(ev.data);
+            const stream = msg.stream || "", d = msg.data;
+            if (!d) return;
+            if (stream.endsWith("@aggTrade") && d.s && d.p) {
+              recordRawTradeTick(d.s.toUpperCase(), parseFloat(d.p), parseFloat(d.q || 1), !d.m, d.T || exactNowMs());
+            } else if (stream.includes("@depth20") && d.b && d.a) {
+              const sym = stream.split("@")[0].toUpperCase();
+              updateLiveOrderBook(sym, d.b, d.a);
+            }
           } catch (e) {}
         };
       } catch (e) {}
@@ -408,7 +415,7 @@ function connectExchangeWebSockets(signals) {
   }
 
   if (byEx.BYBIT.length) {
-    const args = byEx.BYBIT.map(s => `publicTrade.${s.symbol}`);
+    const args = byEx.BYBIT.flatMap(s => [`publicTrade.${s.symbol}`, `orderbook.1.${s.symbol}`]);
     const key = args.slice().sort().join(",");
     if (wsSubscriptions.BYBIT !== key) {
       wsSubscriptions.BYBIT = key;
@@ -420,10 +427,11 @@ function connectExchangeWebSockets(signals) {
         ws.onmessage = (ev) => {
           try {
             const msg = JSON.parse(ev.data);
-            if (msg.data && Array.isArray(msg.data)) {
-              for (const t of msg.data) {
-                if (t.s && t.p) recordRawTradeTick(t.s.toUpperCase(), parseFloat(t.p), parseFloat(t.v || 1), t.S === "Buy", Number(t.T || exactNowMs()));
-              }
+            if (msg.topic && msg.topic.startsWith("publicTrade.") && Array.isArray(msg.data)) {
+              for (const t of msg.data) if (t.s && t.p) recordRawTradeTick(t.s.toUpperCase(), parseFloat(t.p), parseFloat(t.v || 1), t.S === "Buy", Number(t.T || exactNowMs()));
+            } else if (msg.topic && msg.topic.startsWith("orderbook.") && msg.data) {
+              const sym = (msg.data.s || msg.topic.split(".").pop() || "").toUpperCase();
+              if (msg.data.b && msg.data.a) updateLiveOrderBook(sym, msg.data.b, msg.data.a);
             }
           } catch (e) {}
         };
@@ -432,22 +440,23 @@ function connectExchangeWebSockets(signals) {
   }
 
   if (byEx.OKX.length) {
-    const key = byEx.OKX.map(s => s.raw_symbol || `${s.symbol.slice(0,-4)}-USDT-SWAP`).sort().join(",");
+    const args = byEx.OKX.flatMap(s => { const id = s.raw_symbol || `${s.symbol.slice(0,-4)}-USDT-SWAP`; return [{ channel: "trades", instId: id }, { channel: "books5", instId: id }]; });
+    const key = args.map(a => `${a.channel}:${a.instId}`).sort().join(",");
     if (wsSubscriptions.OKX !== key) {
       wsSubscriptions.OKX = key;
       if (wsConnections.OKX) { try { wsConnections.OKX.close(); } catch (e) {} }
       try {
         const ws = new WebSocket("wss://ws.okx.com:8443/ws/v5/public");
         wsConnections.OKX = ws;
-        ws.onopen = () => ws.send(JSON.stringify({ op: "subscribe", args: byEx.OKX.map(s => ({ channel: "trades", instId: s.raw_symbol || `${s.symbol.slice(0,-4)}-USDT-SWAP` })) }));
+        ws.onopen = () => ws.send(JSON.stringify({ op: "subscribe", args }));
         ws.onmessage = (ev) => {
           try {
             const msg = JSON.parse(ev.data);
-            if (msg.data && Array.isArray(msg.data)) {
-              for (const t of msg.data) {
-                const sym = (t.instId || "").replace("-USDT-SWAP", "USDT").replace(/-/g, "");
-                recordRawTradeTick(sym, parseFloat(t.px), parseFloat(t.sz || 1), t.side === "buy", parseInt(t.ts || exactNowMs(), 10));
-              }
+            if (msg.arg && msg.arg.channel === "trades" && Array.isArray(msg.data)) {
+              for (const t of msg.data) recordRawTradeTick((t.instId || "").replace("-USDT-SWAP", "USDT").replace(/-/g, ""), parseFloat(t.px), parseFloat(t.sz || 1), t.side === "buy", parseInt(t.ts || exactNowMs(), 10));
+            } else if (msg.arg && msg.arg.channel === "books5" && Array.isArray(msg.data) && msg.data[0]) {
+              const sym = (msg.arg.instId || "").replace("-USDT-SWAP", "USDT").replace(/-/g, "");
+              updateLiveOrderBook(sym, msg.data[0].bids, msg.data[0].asks);
             }
           } catch (e) {}
         };
@@ -468,13 +477,7 @@ function connectExchangeWebSockets(signals) {
         ws.onmessage = (ev) => {
           try {
             const msg = JSON.parse(ev.data);
-            if (msg.event === "update" && msg.result) {
-              (Array.isArray(msg.result) ? msg.result : [msg.result]).forEach(t => {
-                const sym = (t.contract || "").replace("_USDT", "USDT").replace(/_/g, "");
-                const sz = parseFloat(t.size || 1);
-                recordRawTradeTick(sym, parseFloat(t.price), Math.abs(sz), sz > 0, Number(t.create_time_ms || exactNowMs()));
-              });
-            }
+            if (msg.event === "update" && msg.result) (Array.isArray(msg.result) ? msg.result : [msg.result]).forEach(t => { const sz = parseFloat(t.size || 1); recordRawTradeTick((t.contract || "").replace("_USDT", "USDT").replace(/_/g, ""), parseFloat(t.price), Math.abs(sz), sz > 0, Number(t.create_time_ms || exactNowMs())); });
           } catch (e) {}
         };
       } catch (e) {}
@@ -483,24 +486,15 @@ function connectExchangeWebSockets(signals) {
 }
 
 async function fetchCandles(sym, tf) {
-  const st = chartStates[sym];
-  if (!st || !st.sig) return;
+  const st = chartStates[sym]; if (!st || !st.sig) return;
   st.tf = tf;
   document.querySelectorAll(`#tfs-${sym} .tf-btn`).forEach(b => b.classList.toggle("active", b.dataset.tf === tf));
   try {
     const res = await fetch(`/api/candles?${new URLSearchParams({ symbol: sym, exchange: st.sig.exchange || "BINANCE", raw_symbol: st.sig.raw_symbol || "", tf })}`);
     const data = await res.json();
     if (data.server_ts_ms) serverOffsetMs = data.server_ts_ms - Date.now();
-    st.candles = data.candles || [];
-    st.ema9 = data.ema9 || [];
-    st.demand = data.demand_zones || [];
-    st.supply = data.supply_zones || [];
-    st.smc = data.smc || null;
-    if (data.live_price > 0 && st.candles.length) {
-      const last = st.candles[st.candles.length - 1];
-      last.c = data.live_price; last.h = Math.max(last.h, data.live_price); last.l = Math.min(last.l, data.live_price);
-      st.sig.live_price = data.live_price;
-    }
+    st.candles = data.candles || []; st.ema9 = data.ema9 || []; st.demand = data.demand_zones || []; st.supply = data.supply_zones || []; st.smc = data.smc || null;
+    if (data.live_price > 0 && st.candles.length) { const last = st.candles[st.candles.length - 1]; last.c = data.live_price; last.h = Math.max(last.h, data.live_price); last.l = Math.min(last.l, data.live_price); st.sig.live_price = data.live_price; }
     drawChart(sym);
   } catch (e) {}
 }
@@ -508,16 +502,12 @@ async function fetchCandles(sym, tf) {
 function clampY(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
 function drawChart(sym) {
-  const st = chartStates[sym];
-  const canvas = document.getElementById(`canvas-${sym}`);
+  const st = chartStates[sym], canvas = document.getElementById(`canvas-${sym}`);
   if (!st || !canvas || !st.candles || !st.candles.length) return;
-
-  const rect = canvas.getBoundingClientRect();
-  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
   const w = Math.max(300, Math.floor(rect.width)), h = Math.max(200, Math.floor(rect.height));
   if (canvas.width !== w * dpr || canvas.height !== h * dpr) { canvas.width = w * dpr; canvas.height = h * dpr; }
-  const ctx = canvas.getContext("2d");
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const ctx = canvas.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.fillStyle = "#090d16"; ctx.fillRect(0, 0, w, h);
 
   const allCandles = st.candles, offset = Math.max(0, allCandles.length - 55), candles = allCandles.slice(offset);
@@ -526,26 +516,32 @@ function drawChart(sym) {
   const livePx = candles[candles.length - 1].c;
   const visPrices = [livePx, ...candles.flatMap(c => [c.h, c.l]), ...emaVis.filter(e => isFinite(e) && e > 0)];
   let pMin = Math.min(...visPrices), pMax = Math.max(...visPrices);
-  const span = Math.max(pMax - pMin, livePx * 0.003);
-  pMin -= span * 0.08; pMax += span * 0.08;
+  const span = Math.max(pMax - pMin, livePx * 0.003); pMin -= span * 0.08; pMax += span * 0.08;
 
   const stepX = plotW / Math.max(candles.length, 1), bodyW = Math.max(3, stepX * 0.65);
   const yOf = (p) => padT + ((pMax - p) / (pMax - pMin)) * plotH;
   const xOfIdx = (idx) => padL + idx * stepX + stepX / 2;
 
+  // Draw Exact Turning-Point PIVOT ZONE band
+  if (sig.pivot && sig.pivot.low && sig.pivot.high && sig.pivot.high >= pMin && sig.pivot.low <= pMax) {
+    const py1 = clampY(yOf(sig.pivot.high), padT, h - padB), py2 = clampY(yOf(sig.pivot.low), padT, h - padB);
+    ctx.fillStyle = "rgba(245, 183, 39, 0.14)"; ctx.fillRect(padL, py1, plotW, Math.max(4, py2 - py1));
+    ctx.strokeStyle = "rgba(245, 183, 39, 0.65)"; ctx.strokeRect(padL, py1, plotW, Math.max(4, py2 - py1));
+    ctx.fillStyle = "#fbbf24"; ctx.font = "bold 9px sans-serif";
+    ctx.fillText("🎯 EXACT PIVOT ZONE", padL + 6, Math.max(padT + 10, py1 + 10));
+  }
+
   for (const z of (st.demand || [])) {
     if (z.high < pMin || z.low > pMax) continue;
     const y1 = clampY(yOf(z.high), padT, h - padB), y2 = clampY(yOf(z.low), padT, h - padB);
-    ctx.fillStyle = "rgba(22, 199, 132, 0.13)"; ctx.fillRect(padL, y1, plotW, Math.max(3, y2 - y1));
-    ctx.strokeStyle = "rgba(22, 199, 132, 0.40)"; ctx.strokeRect(padL, y1, plotW, Math.max(3, y2 - y1));
-    ctx.fillStyle = "#16c784"; ctx.font = "bold 9px sans-serif"; ctx.fillText("DEMAND OB", padL + 4, Math.min(h - padB - 3, Math.max(padT + 10, y2 - 3)));
+    ctx.fillStyle = "rgba(22, 199, 132, 0.11)"; ctx.fillRect(padL, y1, plotW, Math.max(3, y2 - y1));
+    ctx.fillStyle = "#16c784"; ctx.font = "bold 8px sans-serif"; ctx.fillText("DEMAND OB", padL + 4, Math.min(h - padB - 3, Math.max(padT + 10, y2 - 3)));
   }
   for (const z of (st.supply || [])) {
     if (z.high < pMin || z.low > pMax) continue;
     const y1 = clampY(yOf(z.high), padT, h - padB), y2 = clampY(yOf(z.low), padT, h - padB);
-    ctx.fillStyle = "rgba(234, 57, 67, 0.11)"; ctx.fillRect(padL, y1, plotW, Math.max(3, y2 - y1));
-    ctx.strokeStyle = "rgba(234, 57, 67, 0.40)"; ctx.strokeRect(padL, y1, plotW, Math.max(3, y2 - y1));
-    ctx.fillStyle = "#f87171"; ctx.font = "bold 9px sans-serif"; ctx.fillText("SUPPLY OB", padL + 75, Math.max(padT + 10, y1 + 10));
+    ctx.fillStyle = "rgba(234, 57, 67, 0.10)"; ctx.fillRect(padL, y1, plotW, Math.max(3, y2 - y1));
+    ctx.fillStyle = "#f87171"; ctx.font = "bold 8px sans-serif"; ctx.fillText("SUPPLY OB", padL + 115, Math.max(padT + 10, y1 + 10));
   }
 
   if (showSmc && st.smc) {
@@ -554,14 +550,12 @@ function drawChart(sym) {
       const sx = xOfIdx(Math.max(0, f.idx - offset)), y1 = clampY(yOf(f.high), padT, h - padB), y2 = clampY(yOf(f.low), padT, h - padB);
       ctx.fillStyle = f.dir === "BULL" ? "rgba(56, 189, 248, 0.13)" : "rgba(168, 85, 247, 0.13)";
       ctx.fillRect(sx, y1, Math.max(20, (w - padR) - sx), Math.max(3, y2 - y1));
-      ctx.fillStyle = f.dir === "BULL" ? "#38bdf8" : "#c084fc"; ctx.font = "bold 8px sans-serif";
-      ctx.fillText("FVG", (w - padR) - 24, clampY((y1 + y2) / 2 + 3, padT + 9, h - padB - 3));
+      ctx.fillStyle = f.dir === "BULL" ? "#38bdf8" : "#c084fc"; ctx.font = "bold 8px sans-serif"; ctx.fillText("FVG", (w - padR) - 24, clampY((y1 + y2) / 2 + 3, padT + 9, h - padB - 3));
     }
     if (st.smc.fib) {
       [{ lbl: "0.382", val: st.smc.fib.f382 }, { lbl: "0.5", val: st.smc.fib.f500 }, { lbl: "0.618", val: st.smc.fib.f618 }].forEach(fl => {
         if (fl.val >= pMin && fl.val <= pMax) {
-          const fy = yOf(fl.val);
-          ctx.save(); ctx.setLineDash([2, 3]); ctx.strokeStyle = "rgba(245, 183, 39, 0.35)";
+          const fy = yOf(fl.val); ctx.save(); ctx.setLineDash([2, 3]); ctx.strokeStyle = "rgba(245, 183, 39, 0.35)";
           ctx.beginPath(); ctx.moveTo(padL + plotW * 0.45, fy); ctx.lineTo(w - padR, fy); ctx.stroke(); ctx.restore();
           ctx.fillStyle = "rgba(245, 183, 39, 0.75)"; ctx.font = "8px sans-serif"; ctx.fillText(fl.lbl, padL + plotW * 0.45 - 24, fy + 3);
         }
@@ -572,8 +566,7 @@ function drawChart(sym) {
       const sIdx = Math.max(0, item.start_idx - offset), eIdx = item.end_idx - offset;
       if (eIdx <= 0 || sIdx >= candles.length) return;
       const x1 = xOfIdx(sIdx), x2 = xOfIdx(Math.min(candles.length - 1, eIdx)), sy = yOf(item.price), col = item.label === "CHoCH" ? "#f59e0b" : "#38bdf8";
-      ctx.save(); ctx.setLineDash([3, 2]); ctx.strokeStyle = col; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.moveTo(x1, sy); ctx.lineTo(x2, sy); ctx.stroke(); ctx.restore();
+      ctx.save(); ctx.setLineDash([3, 2]); ctx.strokeStyle = col; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x1, sy); ctx.lineTo(x2, sy); ctx.stroke(); ctx.restore();
       ctx.fillStyle = col; ctx.font = "bold 9px sans-serif"; ctx.fillText(item.label, (x1 + x2) / 2 - 12, sy - 3);
     });
     for (const lq of (st.smc.liquidity || [])) {
@@ -581,8 +574,7 @@ function drawChart(sym) {
       const sIdx = Math.max(0, lq.start_idx - offset), eIdx = lq.end_idx - offset;
       if (eIdx <= 0) continue;
       const x1 = xOfIdx(sIdx), x2 = xOfIdx(Math.min(candles.length - 1, eIdx)), ly = yOf(lq.price);
-      ctx.save(); ctx.setLineDash([2, 2]); ctx.strokeStyle = "#facc15";
-      ctx.beginPath(); ctx.moveTo(x1, ly); ctx.lineTo(x2, ly); ctx.stroke(); ctx.restore();
+      ctx.save(); ctx.setLineDash([2, 2]); ctx.strokeStyle = "#facc15"; ctx.beginPath(); ctx.moveTo(x1, ly); ctx.lineTo(x2, ly); ctx.stroke(); ctx.restore();
       ctx.fillStyle = "#facc15"; ctx.font = "bold 8px sans-serif"; ctx.fillText(lq.label, x1 + 2, ly + 9);
     }
   }
@@ -591,8 +583,7 @@ function drawChart(sym) {
     const cx = xOfIdx(idx), isUp = c.c >= c.o;
     ctx.strokeStyle = ctx.fillStyle = isUp ? "#16c784" : "#ea3943"; ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.moveTo(cx, yOf(c.h)); ctx.lineTo(cx, yOf(c.l)); ctx.stroke();
-    const yo = yOf(c.o), yc = yOf(c.c);
-    ctx.fillRect(cx - bodyW / 2, Math.min(yo, yc), bodyW, Math.max(1.5, Math.abs(yc - yo)));
+    const yo = yOf(c.o), yc = yOf(c.c); ctx.fillRect(cx - bodyW / 2, Math.min(yo, yc), bodyW, Math.max(1.5, Math.abs(yc - yo)));
   });
 
   if (emaVis.length === candles.length) {
@@ -601,40 +592,21 @@ function drawChart(sym) {
     ctx.stroke();
   }
 
-  if (showSmc && st.smc && st.smc.patterns) {
-    for (const p of st.smc.patterns) {
-      const vIdx = p.idx - offset;
-      if (vIdx < 0 || vIdx >= candles.length) continue;
-      const cx = clampY(xOfIdx(vIdx), padL + 28, w - padR - 36);
-      const py = p.dir === "BULL" ? clampY(yOf(candles[vIdx].l) + 12, padT + 14, h - padB - 4) : clampY(yOf(candles[vIdx].h) - 6, padT + 10, h - padB - 10);
-      ctx.fillStyle = p.dir === "BULL" ? "rgba(22, 199, 132, 0.9)" : "rgba(245, 158, 11, 0.9)";
-      ctx.font = "bold 8px sans-serif"; ctx.fillText(p.label, cx - 22, py);
-    }
-  }
-
   const rawLevels = [
     { lbl: "TP2", val: Number(sig.target_price), color: "#16c784", text: "#041b11" },
     { lbl: "TP1", val: Number(sig.tp1_price || 0), color: "#2dd4bf", text: "#041b11" },
     { lbl: "LIVE", val: livePx, color: "#f5b727", text: "#1a1200" },
-    { lbl: "ENT", val: Number(sig.entry_price), color: "#3b82f6", text: "#ffffff" },
+    { lbl: "PIV", val: Number((sig.pivot && sig.pivot.price) || sig.entry_price), color: "#3b82f6", text: "#ffffff" },
     { lbl: "SL", val: Number(sig.stop_loss), color: "#ea3943", text: "#ffffff" },
   ].filter(lv => isFinite(lv.val) && lv.val > 0);
 
-  rawLevels.forEach(lv => {
-    lv.offAbove = lv.val > pMax; lv.offBelow = lv.val < pMin;
-    lv.lineY = clampY(yOf(lv.val), padT + 4, h - padB - 4);
-    lv.badgeY = clampY(lv.lineY, padT + 8, h - padB - 8);
-  });
+  rawLevels.forEach(lv => { lv.offAbove = lv.val > pMax; lv.offBelow = lv.val < pMin; lv.lineY = clampY(yOf(lv.val), padT + 4, h - padB - 4); lv.badgeY = clampY(lv.lineY, padT + 8, h - padB - 8); });
   rawLevels.sort((a, b) => a.badgeY - b.badgeY);
-  for (let i = 1; i < rawLevels.length; i++) {
-    if (rawLevels[i].badgeY < rawLevels[i - 1].badgeY + 17) rawLevels[i].badgeY = rawLevels[i - 1].badgeY + 17;
-  }
+  for (let i = 1; i < rawLevels.length; i++) if (rawLevels[i].badgeY < rawLevels[i - 1].badgeY + 17) rawLevels[i].badgeY = rawLevels[i - 1].badgeY + 17;
   const maxB = h - padB - 8;
   if (rawLevels.length && rawLevels[rawLevels.length - 1].badgeY > maxB) {
     rawLevels[rawLevels.length - 1].badgeY = maxB;
-    for (let i = rawLevels.length - 2; i >= 0; i--) {
-      if (rawLevels[i].badgeY > rawLevels[i + 1].badgeY - 17) rawLevels[i].badgeY = Math.max(padT + 8, rawLevels[i + 1].badgeY - 17);
-    }
+    for (let i = rawLevels.length - 2; i >= 0; i--) if (rawLevels[i].badgeY > rawLevels[i + 1].badgeY - 17) rawLevels[i].badgeY = Math.max(padT + 8, rawLevels[i + 1].badgeY - 17);
   }
   rawLevels.forEach(lv => {
     ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = lv.color; ctx.lineWidth = 1;
@@ -645,12 +617,10 @@ function drawChart(sym) {
   });
 
   const inspectIdx = (st.hoverIdx !== null && st.hoverIdx >= 0 && st.hoverIdx < candles.length) ? st.hoverIdx : (candles.length - 1);
-  const ic = candles[inspectIdx];
-  const ohlcEl = document.getElementById(`ohlc-${sym}`);
+  const ic = candles[inspectIdx], ohlcEl = document.getElementById(`ohlc-${sym}`);
   if (ohlcEl && ic) {
     const remBar = Math.max(0, (ic.t + (TF_SEC[st.tf] || 3600)) - exactNowSec());
-    const remStr = inspectIdx === candles.length - 1 ? ` • Next bar: ${Math.floor(remBar/60)}m ${String(remBar%60).padStart(2,"0")}s` : "";
-    ohlcEl.innerHTML = `<span>${fmtIST(ic.t)}${remStr}</span><span>O:${fmtPrice(ic.o)} H:${fmtPrice(ic.h)} L:${fmtPrice(ic.l)} C:${fmtPrice(ic.c)}</span>`;
+    ohlcEl.innerHTML = `<span>${fmtIST(ic.t)}${inspectIdx === candles.length - 1 ? ` • Next bar: ${Math.floor(remBar/60)}m ${String(remBar%60).padStart(2,"0")}s` : ""}</span><span>O:${fmtPrice(ic.o)} H:${fmtPrice(ic.h)} L:${fmtPrice(ic.l)} C:${fmtPrice(ic.c)}</span>`;
   }
 }
 
@@ -659,8 +629,7 @@ function bindCanvasEvents(sym) {
   if (!canvas || canvas.dataset.bound) return;
   canvas.dataset.bound = "1";
   const handle = (clientX) => {
-    const st = chartStates[sym];
-    if (!st || !st.candles || !st.candles.length) return;
+    const st = chartStates[sym]; if (!st || !st.candles || !st.candles.length) return;
     const visLen = Math.min(55, st.candles.length), rect = canvas.getBoundingClientRect(), plotW = Math.max(100, rect.width - 88);
     st.hoverIdx = Math.min(visLen - 1, Math.floor((Math.max(0, Math.min(plotW, clientX - rect.left - 8)) / plotW) * visLen));
     drawChart(sym);
@@ -674,15 +643,15 @@ function bindCanvasEvents(sym) {
 function renderDashboard(data) {
   dashboardData = data;
   if (data.server_ts_ms) serverOffsetMs = data.server_ts_ms - Date.now();
-  const rs = data.robot_stats || {}, m = data.macro || {}, regime = m.market_regime || "NEUTRAL";
+  const rs = data.robot_stats || {}, m = data.macro || {};
   document.getElementById("statStrategies").textContent = rs.total_strategies_learned ?? 0;
   document.getElementById("statSignals").textContent = (data.signals || []).length;
   document.getElementById("statWinRate").textContent = `${rs.win_rate_pct ?? 0}%`;
   document.getElementById("statAccStatus").textContent = rs.accuracy_status || "CALIBRATING";
   document.getElementById("statCalib").textContent = `${rs.active_min_ml_score ?? 54}% ML • ${rs.active_min_trees ?? 10}/20 Trees`;
-  document.getElementById("statRegime").textContent = regime;
+  document.getElementById("statRegime").textContent = m.market_regime || "NEUTRAL";
   document.getElementById("statUniverse").textContent = rs.coins_scanned_universe || "250+";
-  document.getElementById("csBadge").textContent = rs.coinswitch_connected ? "CoinSwitch PRO + Raw Trade Tape Active" : "Raw Trade Tape (Binance • Bybit • OKX • Gate)";
+  document.getElementById("csBadge").textContent = rs.coinswitch_connected ? "CoinSwitch PRO + OrderBook + Sub-ms Tape" : "Live OrderBook + Sub-ms Trade Tape";
 
   document.getElementById("macroGrid").innerHTML = `
     <div class="macro-box"><div class="lbl">BTC Price</div><div class="val">$${Number(m.btc_price||0).toLocaleString()}</div></div>
@@ -690,41 +659,31 @@ function renderDashboard(data) {
     <div class="macro-box"><div class="lbl">BTC.D / USDT.D</div><div class="val">${m.btc_d}% / ${m.usdt_d}%</div></div>
     <div class="macro-box"><div class="lbl">Fear & Greed</div><div class="val">${m.fear_greed_value} (${m.fear_greed_label})</div></div>
     <div class="macro-box"><div class="lbl">News Bias</div><div class="val">${m.news_sentiment_label}</div></div>
-    <div class="macro-box"><div class="lbl">Audit W / L / Mistakes</div><div class="val">${rs.audit_wins||0}W / ${rs.audit_losses||0}L (${rs.mistakes_count||0})</div></div>
+    <div class="macro-box"><div class="lbl">Audit W / L</div><div class="val">${rs.audit_wins||0}W / ${rs.audit_losses||0}L (${rs.mistakes_count||0})</div></div>
   `;
 
   const gainers = data.top_gainers || [];
   document.getElementById("gainersRadar").innerHTML = gainers.length
-    ? gainers.map(g => `
-        <div class="radar-chip">
-          <div class="r-top"><span>${g.symbol}</span><span class="pos">+${Number(g.change_24h).toFixed(2)}%</span></div>
-          <div class="r-mid">$${fmtPrice(g.last)} • Rng ${g.range_24h_pct || 0}% • Dip -${g.drawdown_pct}%</div>
-          <div class="r-st">${g.status}</div>
-        </div>
-      `).join("")
+    ? gainers.map(g => `<div class="radar-chip"><div class="r-top"><span>${g.symbol}</span><span class="pos">+${Number(g.change_24h).toFixed(2)}%</span></div><div class="r-mid">$${fmtPrice(g.last)} • Rng ${g.range_24h_pct || 0}% • Dip -${g.drawdown_pct}%</div><div class="r-st">${g.status}</div></div>`).join("")
     : `<div style="font-size:12px;color:var(--muted)">Click Scan Gainers Now to fetch live high-movement coins...</div>`;
 
-  const container = document.getElementById("signalsContainer");
-  const signals = data.signals || [];
+  const container = document.getElementById("signalsContainer"), signals = data.signals || [];
   if (!signals.length) {
-    container.innerHTML = `<div class="section-card">No qualified high-movement gainer loophole entry right now. Check the Top High-Movement Gainers strip above or click <b>🚀 Scan Gainers Now</b>!</div>`;
+    container.innerHTML = `<div class="section-card">No qualified Pivot Turning-Point right now. Click <b>🚀 Scan Gainers Now</b> to scan live high-movement coins!</div>`;
   } else {
     container.innerHTML = signals.map(s => {
       const sym = s.symbol, prevTf = chartStates[sym] ? chartStates[sym].tf : "00s";
       chartStates[sym] = chartStates[sym] || { tf: prevTf, candles: [], ema9: [], demand: [], supply: [], smc: null, hoverIdx: null, lastWsTs: 0 };
       chartStates[sym].sig = s;
 
-      const csTag = s.on_coinswitch ? `<span class="tag" style="color:#fbbf24;">CoinSwitch</span>` : "";
-      const beBadge = s.tp1_hit ? `<span class="tag tag-be">🛡️ TP1 LOCKED (BE)</span>` : "";
-      const smcBadges = (s.smc_tags || []).map(t => `<span class="tag tag-smc">${t}</span>`).join("");
-
-      let bannerHtml = `<div class="audit-banner banner-active"><span>🔥 ${s.setup_type || "GAINER LOOPHOLE"}</span><span>Sub-ms Tape + 20-ML</span></div>`;
-      if (s.outcome_status === "WIN") bannerHtml = `<div class="audit-banner banner-win"><span>🎯 AUDITED WIN (TARGET HIT)</span><span>+${Number(s.live_pnl_pct||0).toFixed(2)}%${fmtLevSuffix(Number(s.live_pnl_pct||0))}</span></div>`;
-      else if (s.outcome_status === "LOSS") bannerHtml = `<div class="audit-banner banner-loss"><span>🛑 AUDITED LOSS (SL HIT)</span><span>${Number(s.live_pnl_pct||0).toFixed(2)}%${fmtLevSuffix(Number(s.live_pnl_pct||0))}</span></div>`;
-      else if (s.tp1_hit) bannerHtml = `<div class="audit-banner banner-win"><span>🛡️ TP1 (+${Number(s.tp1_pct||6.5).toFixed(1)}%) HIT — SL AT ENTRY!</span><span>Trailing TP2 (+20%)</span></div>`;
-
+      const pv = s.pivot || {}, ob = s.orderbook || {}, mc = s.microstructure || {}, deb = s.peer_debate || {};
       const chg24 = Number(s.change_24h || 0), pnl = Number(s.live_pnl_pct || 0), slPct = Number(s.sl_pct || 0), tp1Pct = Number(s.tp1_pct || 6.5), tgtPct = Number(s.target_pct || 20.0);
-      const deb = s.peer_debate || {}, mc = s.microstructure || {};
+      const hotPivot = (Number(pv.dist_pct || 0) <= 1.4 && Number(pv.ignition_score || 0) >= 68);
+
+      let bannerHtml = `<div class="audit-banner banner-active"><span>🎯 ${s.setup_type || "EXACT PIVOT"}</span><span>${pv.status || "ACTIVE"}</span></div>`;
+      if (s.outcome_status === "WIN") bannerHtml = `<div class="audit-banner banner-win"><span>🎯 AUDITED WIN (TARGET HIT)</span><span>+${pnl.toFixed(2)}%${fmtLevSuffix(pnl)}</span></div>`;
+      else if (s.outcome_status === "LOSS") bannerHtml = `<div class="audit-banner banner-loss"><span>🛑 AUDITED LOSS (SL HIT)</span><span>${pnl.toFixed(2)}%${fmtLevSuffix(pnl)}</span></div>`;
+      else if (s.tp1_hit) bannerHtml = `<div class="audit-banner banner-win"><span>🛡️ TP1 (+${tp1Pct.toFixed(1)}%) HIT — SL AT ENTRY!</span><span>Trailing TP2 (+20%)</span></div>`;
 
       return `
         <div class="signal-card">
@@ -736,14 +695,14 @@ function renderDashboard(data) {
                   <span class="sym">${sym}</span>
                   <span class="tag ${s.direction === 'SHORT' ? 'tag-short' : 'tag-long'}">${s.direction}</span>
                   <span class="tag">${s.exchange || 'BINANCE'}</span>
-                  ${csTag}
+                  ${s.on_coinswitch ? `<span class="tag" style="color:#fbbf24;">CoinSwitch</span>` : ""}
                   <span class="tag tag-gainer">🚀 HIGH-MOVER</span>
-                  ${beBadge}
+                  ${s.tp1_hit ? `<span class="tag tag-be">🛡️ TP1 LOCKED</span>` : ""}
                 </div>
                 <div class="sym-wrap" style="margin-top:6px;">
                   <span class="tag tag-ml">${Number(s.ml_score||0).toFixed(0)}% ML</span>
                   <span class="tag tag-lock" id="lock-${sym}">🔒 ${fmtDuration(s.lock_remaining_sec || 0)}</span>
-                  ${smcBadges}
+                  ${(s.smc_tags || []).map(t => `<span class="tag tag-smc">${t}</span>`).join("")}
                 </div>
               </div>
               <div class="price-right">
@@ -753,6 +712,21 @@ function renderDashboard(data) {
               </div>
             </div>
 
+            <div class="pivot-box">
+              <div>
+                <div class="pv-title">🎯 EXACT TURNING POINT: $${fmtPrice(pv.price || s.entry_price)} (Zone $${fmtPrice(pv.low || s.entry_price)} – $${fmtPrice(pv.high || s.entry_price)})</div>
+                <div class="pv-sub">${pv.reason || 'Confluence Pivot'} • OrderBook: ${ob.wall_bias || 'BALANCED'} (${ob.bid_ask_ratio || 1.0}x)</div>
+              </div>
+              <div class="pv-badge ${hotPivot ? 'hot' : ''}" id="pvbadge-${sym}">${pv.status || 'MONITORING'} (${pv.ignition_score || 70}%)</div>
+            </div>
+
+            <div class="micro-bar" id="micro-${sym}">
+              <span>Behavior: <b>${mc.behavior || '⚡ STREAMING TAPE'}</b></span>
+              <span>Freq: <b>${mc.tick_freq_hz ?? 0}/s</b> (&le;1ms: <b>${mc.sub_ms_burst_pct ?? 0}%</b>)</span>
+              <span>OB Ratio: <b>${ob.bid_ask_ratio ?? 1.0}x</b></span>
+              <span>Buy: <b class="${(mc.taker_buy_pct||50)>=50?'pos':'neg'}">${mc.taker_buy_pct ?? 50}%</b> • <b>${mc.proc_ms ?? 0.02}ms</b></span>
+            </div>
+
             <div class="meta-line">
               <span>24h Gain: <b class="pos">${chg24>=0?'+':''}${chg24.toFixed(2)}%</b></span>
               <span>• 24h Range: <b>${Number(s.range_24h_pct||0).toFixed(1)}%</b></span>
@@ -760,15 +734,8 @@ function renderDashboard(data) {
               <span>• Hold <b>~${s.hold_hours || 9}h</b></span>
             </div>
 
-            <div class="micro-bar" id="micro-${sym}">
-              <span>Behavior: <b>${mc.behavior || '⚡ STREAMING TAPE'}</b></span>
-              <span>Freq: <b>${mc.tick_freq_hz ?? 0} ticks/s</b></span>
-              <span>&le;1ms Burst: <b>${mc.sub_ms_burst_pct ?? 0}%</b> (Gap ${mc.avg_gap_ms ?? 0}ms)</span>
-              <span>Buy Delta: <b class="${(mc.taker_buy_pct||50)>=50?'pos':'neg'}">${mc.taker_buy_pct ?? 50}%</b> • Read: <b>${mc.proc_ms ?? 0.02}ms</b></span>
-            </div>
-
             <div class="boxes-4">
-              <div class="pbox"><div class="plbl">ENTRY (LIVE)</div><div class="pval">$${fmtPrice(s.entry_price)}</div><div class="pinr">₹${Number(s.entry_price_inr||0).toFixed(2)}</div></div>
+              <div class="pbox"><div class="plbl">PIVOT ENTRY</div><div class="pval">$${fmtPrice(s.entry_price)}</div><div class="pinr">₹${Number(s.entry_price_inr||0).toFixed(2)}</div></div>
               <div class="pbox"><div class="plbl">${s.tp1_hit ? 'SL (BREAKEVEN 0%)' : `SL (-${slPct.toFixed(2)}%${selectedLev>1 ? ` / ${selectedLev}x:-${(slPct*selectedLev).toFixed(0)}%`:''})`}</div><div class="pval neg">$${fmtPrice(s.stop_loss)}</div><div class="pinr">₹${Number(s.stop_loss_inr||0).toFixed(2)}</div></div>
               <div class="pbox"><div class="plbl">TP1 LOCK (+${tp1Pct.toFixed(1)}%${selectedLev>1?` / ${selectedLev}x:+${(tp1Pct*selectedLev).toFixed(0)}%`:''})</div><div class="pval" style="color:#2dd4bf;">$${fmtPrice(s.tp1_price)}</div><div class="pinr">₹${Number(s.tp1_price_inr||0).toFixed(2)}</div></div>
               <div class="pbox"><div class="plbl">TP2 FULL (+${tgtPct.toFixed(0)}%${selectedLev>1?` / ${selectedLev}x:+${(tgtPct*selectedLev).toFixed(0)}%`:''})</div><div class="pval pos">$${fmtPrice(s.target_price)}</div><div class="pinr">₹${Number(s.target_price_inr||0).toFixed(2)}</div></div>
@@ -783,23 +750,23 @@ function renderDashboard(data) {
                 </div>
                 <div class="ws-badge">
                   <button class="smc-toggle ${showSmc?'':'off'}" onclick="toggleSmc()">${showSmc?'SMC ON':'SMC OFF'}</button>
-                  <span class="dot-live" style="width:7px;height:7px;"></span> Sub-ms Tape
+                  <span class="dot-live" style="width:7px;height:7px;"></span> Sub-ms + OB
                 </div>
               </div>
               <div class="canvas-box"><canvas id="canvas-${sym}"></canvas></div>
               <div class="ohlc-bar" id="ohlc-${sym}">Loading exact exchange candles...</div>
-              <div class="chart-foot"><span>Every-Trade WebSocket • &le;1ms Burst • BOS/CHoCH • FVG • Fib</span><span>Tap/Hover candle</span></div>
+              <div class="chart-foot"><span>🎯 Gold Box = Exact Turning Zone • Sub-ms Tape + OB Depth</span><span>Tap/Hover candle</span></div>
             </div>
 
             <details class="debate" ${openDebates[sym] ? "open" : ""} ontoggle="openDebates['${sym}']=this.open">
-              <summary>20-ML + Sub-ms Tape Peer Debate (${s.rf_votes||0}/10 RF • ${s.et_votes||0}/10 ET)</summary>
+              <summary>20-ML + Pivot + OrderBook Debate (${s.rf_votes||0}/10 RF • ${s.et_votes||0}/10 ET)</summary>
               <div class="debate-content">
                 <div><b>Reasoning:</b> ${s.reasoning || ''}</div>
-                <div><b>SMC &amp; Tape:</b> ${deb.smc_judge || ''}</div>
+                <div><b>Pivot &amp; SMC:</b> ${deb.smc_judge || ''}</div>
                 <div><b>RF Trees:</b> ${deb.rf_consensus || ''}</div>
                 <div><b>Extra Trees:</b> ${deb.et_consensus || ''}</div>
                 <div><b>Meta-Brain:</b> ${deb.meta_brain || ''}</div>
-                <div><b>Risk Judge:</b> ${deb.risk_judge || ''}</div>
+                <div><b>OrderBook &amp; Risk:</b> ${deb.risk_judge || ''}</div>
                 <div><b>Macro/News:</b> ${deb.macro_news_judge || ''}</div>
               </div>
             </details>
@@ -812,37 +779,24 @@ function renderDashboard(data) {
     connectExchangeWebSockets(signals);
   }
 
-  document.getElementById("mistakesList").innerHTML = (data.recent_mistakes || []).length
-    ? data.recent_mistakes.map(x => `<div class="list-item"><b class="neg">[${x.symbol} ${x.direction}]</b> ${x.lesson || ''} <span style="color:var(--muted)">(${x.time_ist || ''})</span></div>`).join("")
-    : `<div class="list-item">No SL mistakes logged yet — calibration active.</div>`;
-  document.getElementById("learnList").innerHTML = (data.learning_log || []).length
-    ? data.learning_log.slice(0, 6).map(l => `<div class="list-item"><b>[${l.source}]</b> ${l.title} — <span style="color:var(--muted)">${l.rule}</span></div>`).join("")
-    : `<div class="list-item">Waiting for learning cycle...</div>`;
-  document.getElementById("newsList").innerHTML = (data.news || []).length
-    ? data.news.slice(0, 6).map(n => `<div class="list-item"><b>[${n.source} • ${n.sentiment}]</b> ${n.title}</div>`).join("")
-    : `<div class="list-item">Loading crypto news...</div>`;
+  document.getElementById("mistakesList").innerHTML = (data.recent_mistakes || []).length ? data.recent_mistakes.map(x => `<div class="list-item"><b class="neg">[${x.symbol} ${x.direction}]</b> ${x.lesson || ''} <span style="color:var(--muted)">(${x.time_ist || ''})</span></div>`).join("") : `<div class="list-item">No SL mistakes logged yet.</div>`;
+  document.getElementById("learnList").innerHTML = (data.learning_log || []).length ? data.learning_log.slice(0, 6).map(l => `<div class="list-item"><b>[${l.source}]</b> ${l.title} — <span style="color:var(--muted)">${l.rule}</span></div>`).join("") : `<div class="list-item">Waiting for learning cycle...</div>`;
+  document.getElementById("newsList").innerHTML = (data.news || []).length ? data.news.slice(0, 6).map(n => `<div class="list-item"><b>[${n.source} • ${n.sentiment}]</b> ${n.title}</div>`).join("") : `<div class="list-item">Loading crypto news...</div>`;
 }
 
-async function loadDashboard() {
-  try { renderDashboard(await (await fetch("/api/dashboard")).json()); } catch (e) {}
-}
+async function loadDashboard() { try { renderDashboard(await (await fetch("/api/dashboard")).json()); } catch (e) {} }
 
 setInterval(async () => {
   const nowS = exactNowSec();
-  document.getElementById("headerClock").textContent = `Exact IST: ${fmtIST(nowS)} • Raw Trade Tape Sub-ms Active`;
+  document.getElementById("headerClock").textContent = `Exact IST: ${fmtIST(nowS)} • Sub-ms Tape + Live OrderBook`;
   if (dashboardData && dashboardData.signals) {
     for (const s of dashboardData.signals) {
       const el = document.getElementById(`lock-${s.symbol}`);
       if (el) el.textContent = `🔒 ${fmtDuration(Math.max(0, Math.floor((s.lock_expires_ts || nowS) - nowS)))}`;
       const st = chartStates[s.symbol];
       if (st && (Date.now() - (st.lastWsTs || 0)) > 2500) {
-        fetch(`/api/live-tick?symbol=${encodeURIComponent(s.symbol)}&exchange=${encodeURIComponent(s.exchange||"BINANCE")}&raw_symbol=${encodeURIComponent(s.raw_symbol||"")}`)
-          .then(r => r.json())
-          .then(d => { if (d.live_price > 0) applyLivePriceTick(s.symbol, d.live_price, d.ts_ms); })
-          .catch(() => {});
-      } else if (st && st.candles && st.candles.length) {
-        drawChart(s.symbol);
-      }
+        fetch(`/api/live-tick?symbol=${encodeURIComponent(s.symbol)}&exchange=${encodeURIComponent(s.exchange||"BINANCE")}&raw_symbol=${encodeURIComponent(s.raw_symbol||"")}`).then(r => r.json()).then(d => { if (d.live_price > 0) applyLivePriceTick(s.symbol, d.live_price, d.ts_ms); }).catch(() => {});
+      } else if (st && st.candles && st.candles.length) drawChart(s.symbol);
     }
   }
 }, 1000);
@@ -851,3 +805,4 @@ loadDashboard();
 setInterval(loadDashboard, 15000);
 </script>
 </body>
+</html>
