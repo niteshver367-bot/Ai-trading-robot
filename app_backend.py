@@ -107,6 +107,9 @@ US_ANGEL_WATCHLIST = [
     "SPY", "QQQ", "TQQQ", "SOXL", "ARKK",
 ]
 
+US_WATCH_SET = set(US_ANGEL_WATCHLIST)
+IN_BASE_SET = {s.replace(".NS", "") for s in INDIA_NSE_WATCHLIST}
+
 GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash"]
 TIMEFRAME_LIST = ["00s", "5m", "15m", "1H", "4H", "1D", "1W", "1M", "1Y"]
 VALID_MARKETS = ("ALL", "CRYPTO", "INDIA", "US")
@@ -135,6 +138,7 @@ STATE: Dict[str, Any] = {
     "memory_raw_meta": {},
     "mistakes": [],
     "recent_outcomes": [],
+    "sl_cooldowns": {},
     "scan_mode": "gainers",
     "market_filter": "ALL",
     "robot_stats": {
@@ -198,8 +202,7 @@ def clamp(val: float, lo: float, hi: float) -> float:
 
 def safe_float(val: Any, default: float = 0.0) -> float:
     try:
-        if val is None or val == "":
-            return default
+        if val is None or val == "": return default
         f = float(val)
         return default if (math.isnan(f) or math.isinf(f)) else f
     except Exception:
@@ -222,7 +225,8 @@ def detect_asset_class(sym: str, exchange: str = "", explicit: str = "") -> str:
     if ex in ("NSE", "BSE", "ANGEL_IN"): return "INDIA"
     if ex in ("US", "NASDAQ", "NYSE", "ANGEL_US", "YAHOO_US"): return "US"
     s = str(sym or "").upper().strip()
-    if s.endswith(".NS") or s.endswith(".BO"): return "INDIA"
+    if s.endswith(".NS") or s.endswith(".BO") or s in IN_BASE_SET: return "INDIA"
+    if s in US_WATCH_SET: return "US"
     if s.endswith("USDT") or "-SWAP" in s or "_USDT" in s: return "CRYPTO"
     return "US"
 
@@ -264,6 +268,20 @@ def recompute_calibration() -> None:
         elif win_rate < 52.0: rs["active_min_ml_score"], rs["active_min_trees"], rs["accuracy_status"] = 60.0, 11, "STRICT AUTO-FIX"
         elif win_rate < 60.0: rs["active_min_ml_score"], rs["active_min_trees"], rs["accuracy_status"] = 57.0, 10, "AUTO-TUNING"
         else: rs["active_min_ml_score"], rs["active_min_trees"], rs["accuracy_status"] = 54.0, 10, "VERIFIED ACCURATE"
+
+
+def _is_on_sl_cooldown(sym: str, direction: str) -> bool:
+    now = now_ts()
+    with STATE_LOCK:
+        sym_ts = safe_float(STATE["sl_cooldowns"].get(sym), 0.0)
+        dir_ts = safe_float(STATE["sl_cooldowns"].get(f"{sym}:{direction}"), 0.0)
+        if sym_ts > now or dir_ts > now: return True
+        for m in STATE["mistakes"][-30:]:
+            m_ts = safe_float(m.get("ts"), 0.0)
+            if m_ts > 0 and m.get("symbol") == sym:
+                if (now - m_ts) < 6 * 3600: return True
+                if m.get("direction") == direction and (now - m_ts) < 12 * 3600: return True
+    return False
 
 
 def _ensure_data_branch_exists() -> bool:
@@ -465,6 +483,12 @@ def load_initial_github_state() -> None:
         if isinstance(raw_mis, list):
             with STATE_LOCK:
                 STATE["mistakes"] = [m for m in raw_mis if isinstance(m, dict)][-MAX_MISTAKES_STORED:]
+                now = now_ts()
+                for m in STATE["mistakes"]:
+                    m_ts = safe_float(m.get("ts"), 0.0)
+                    if m_ts > 0 and (now - m_ts) < 12 * 3600:
+                        STATE["sl_cooldowns"][m.get("symbol", "")] = m_ts + 6 * 3600
+                        STATE["sl_cooldowns"][f"{m.get('symbol','')}:{m.get('direction','')}"] = m_ts + 12 * 3600
                 STATE["github_loaded"]["mistakes"] = STATE["github_safe_to_write"]["mistakes"] = True
                 if mis_sha: STATE["github_shas"]["mistakes.json"] = mis_sha
     elif mis_status == "not_found":
@@ -721,10 +745,10 @@ def analyze_tick_microstructure(symbol: str, exchange: str = "BINANCE", raw_symb
             vol_ratio = round(last["v"] / avg_v, 2)
             bull_bars = sum(1 for b in bars[-8:] if b["c"] >= b["o"])
             buy_pct = round(clamp((bull_bars / 8.0) * 70.0 + (20.0 if last["c"] >= prev["c"] else 0.0), 20.0, 85.0), 1)
-            beh = "🟢 BUYER SURGE" if (vol_ratio >= 1.2 and buy_pct >= 60) else ("🛡️ DIP ABSORPTION" if buy_pct >= 55 else ("🔴 SELLER DUMP" if buy_pct <= 40 else "⚖️ EQUITY 1M FLOW"))
+            beh = "🚀 BUYERS CLIMBING" if (vol_ratio >= 1.2 and buy_pct >= 60) else ("🛡️ DIP ABSORPTION" if buy_pct >= 55 else ("🔻 SELLERS DROPPING" if buy_pct <= 40 else "⚖️ EQUITY 1M FLOW"))
             proc_ms = round(max((time.perf_counter_ns() - t_start_ns) / 1_000_000.0, 0.01), 3)
-            return {"tick_freq_hz": vol_ratio, "avg_gap_ms": 0.0, "sub_ms_burst_pct": 0.0, "taker_buy_pct": buy_pct, "micro_velocity_pct": round((last["c"] - bars[-4]["c"]) / max(bars[-4]["c"], 1e-9) * 100.0, 2), "behavior": beh, "proc_ms": proc_ms, "trade_count": len(bars)}
-        return {"tick_freq_hz": 1.0, "avg_gap_ms": 0.0, "sub_ms_burst_pct": 0.0, "taker_buy_pct": 52.0, "micro_velocity_pct": 0.0, "behavior": "⚖️ EQUITY 1M FLOW", "proc_ms": 0.02, "trade_count": 0}
+            return {"tick_freq_hz": vol_ratio, "buy_hz": vol_ratio, "sell_hz": 0.0, "avg_gap_ms": 0.0, "sub_ms_burst_pct": 0.0, "taker_buy_pct": buy_pct, "micro_velocity_pct": round((last["c"] - bars[-4]["c"]) / max(bars[-4]["c"], 1e-9) * 100.0, 2), "behavior": beh, "proc_ms": proc_ms, "trade_count": len(bars)}
+        return {"tick_freq_hz": 1.0, "buy_hz": 1.0, "sell_hz": 0.0, "avg_gap_ms": 0.0, "sub_ms_burst_pct": 0.0, "taker_buy_pct": 52.0, "micro_velocity_pct": 0.0, "behavior": "⚖️ EQUITY 1M FLOW", "proc_ms": 0.02, "trade_count": 0}
 
     norm_sym = normalize_symbol(symbol, "CRYPTO")
     now = now_ts()
@@ -735,11 +759,13 @@ def analyze_tick_microstructure(symbol: str, exchange: str = "BINANCE", raw_symb
     trades = fetch_raw_trades(norm_sym, exchange, raw_symbol)
     t_start_ns = time.perf_counter_ns()
     if len(trades) < 8:
-        return {"tick_freq_hz": 0.0, "avg_gap_ms": 0.0, "sub_ms_burst_pct": 0.0, "taker_buy_pct": 50.0, "micro_velocity_pct": 0.0, "behavior": "⚖️ LOW TAPE", "proc_ms": 0.02, "trade_count": len(trades)}
+        return {"tick_freq_hz": 0.0, "buy_hz": 0.0, "sell_hz": 0.0, "avg_gap_ms": 999.0, "sub_ms_burst_pct": 0.0, "taker_buy_pct": 50.0, "micro_velocity_pct": 0.0, "behavior": "⚖️ LOW TAPE", "proc_ms": 0.02, "trade_count": len(trades)}
 
     prices, qtys, times, buys = np.array([tr["p"] for tr in trades], dtype=np.float64), np.array([tr["q"] for tr in trades], dtype=np.float64), np.array([tr["t"] for tr in trades], dtype=np.float64), np.array([tr["buy"] for tr in trades], dtype=bool)
     span_sec = max((times[-1] - times[0]) / 1000.0, 0.25)
     freq_hz = round(len(trades) / span_sec, 2)
+    buy_hz = round(float(np.sum(buys)) / span_sec, 1)
+    sell_hz = round(float(np.sum(~buys)) / span_sec, 1)
     gaps = np.maximum(np.diff(times), 0.0)
     avg_gap_ms = round(float(np.mean(gaps)), 2) if len(gaps) else 0.0
     sub_ms_burst_pct = round(float(np.mean(gaps <= 1.0) * 100.0), 1) if len(gaps) else 0.0
@@ -749,15 +775,15 @@ def analyze_tick_microstructure(symbol: str, exchange: str = "BINANCE", raw_symb
     p_first, p_last = float(np.mean(prices[:half])), float(prices[-1])
     micro_vel = round(((p_last - p_first) / max(p_first, 1e-9)) * 100.0, 3)
 
-    if freq_hz >= 12.0 and taker_buy_pct >= 60.0 and micro_vel >= 0.0: behavior = "🟢 BUYER SURGE"
-    elif freq_hz >= 8.0 and taker_buy_pct >= 58.0 and micro_vel < 0.0: behavior = "🛡️ DIP ABSORPTION"
-    elif sub_ms_burst_pct >= 45.0 and taker_buy_pct >= 55.0: behavior = "⚡ HFT BUY CLUSTER"
-    elif freq_hz >= 10.0 and taker_buy_pct <= 40.0 and micro_vel <= 0.0: behavior = "🔴 SELLER DUMP"
-    elif sub_ms_burst_pct >= 45.0 and taker_buy_pct <= 44.0: behavior = "⚠️ HFT SELL CLUSTER"
+    if buy_hz >= 12.0 and taker_buy_pct >= 58.0 and micro_vel >= 0.0: behavior = "🚀 BUYERS CLIMBING"
+    elif freq_hz >= 8.0 and taker_buy_pct >= 56.0 and micro_vel < 0.0: behavior = "🛡️ DIP ABSORPTION"
+    elif sub_ms_burst_pct >= 45.0 and taker_buy_pct >= 55.0: behavior = "⚡ HFT BUY BURST"
+    elif sell_hz >= 10.0 and taker_buy_pct <= 42.0 and micro_vel <= 0.0: behavior = "🔻 SELLERS DROPPING"
+    elif sub_ms_burst_pct >= 45.0 and taker_buy_pct <= 44.0: behavior = "⚠️ HFT SELL BURST"
     else: behavior = "⚖️ BALANCED FLOW"
 
     proc_ms = round(max((time.perf_counter_ns() - t_start_ns) / 1_000_000.0, 0.005), 3)
-    res = {"tick_freq_hz": freq_hz, "avg_gap_ms": avg_gap_ms, "sub_ms_burst_pct": sub_ms_burst_pct, "taker_buy_pct": taker_buy_pct, "micro_velocity_pct": micro_vel, "behavior": behavior, "proc_ms": proc_ms, "trade_count": len(trades)}
+    res = {"tick_freq_hz": freq_hz, "buy_hz": buy_hz, "sell_hz": sell_hz, "avg_gap_ms": avg_gap_ms, "sub_ms_burst_pct": sub_ms_burst_pct, "taker_buy_pct": taker_buy_pct, "micro_velocity_pct": micro_vel, "behavior": behavior, "proc_ms": proc_ms, "trade_count": len(trades)}
     with STATE_LOCK: STATE["micro_cache"][norm_sym] = (now, dict(res))
     return res
 
@@ -1086,7 +1112,7 @@ def fetch_news_rss() -> Tuple[List[Dict[str, Any]], float]:
     articles, pos_hits, neg_hits = [], 0, 0
     for source_name, rss_url in RSS_SOURCES:
         try:
-            r = HTTP_SESSION.get(rss_url, headers={"User-Agent": "CryptoAI-Bot/9.0"}, timeout=7)
+            r = HTTP_SESSION.get(rss_url, headers={"User-Agent": "CryptoAI-Bot/9.5"}, timeout=7)
             if r.status_code != 200: continue
             for item in ET.fromstring(r.content).findall(".//item")[:8]:
                 title = (item.findtext("title") or "").strip()
@@ -1121,8 +1147,7 @@ def refresh_macro_and_news() -> None:
     except Exception: pass
     try:
         btc_1h = fetch_candles("BTCUSDT", "OKX", "BTC-USDT-SWAP", "1H", limit=10, asset_class="CRYPTO")
-        if len(btc_1h) >= 3 and btc_1h[-3]["c"] > 0:
-            btc_chg_2h = (((btc_price if btc_price > 0 else btc_1h[-1]["c"]) - btc_1h[-3]["c"]) / btc_1h[-3]["c"]) * 100.0
+        if len(btc_1h) >= 3 and btc_1h[-3]["c"] > 0: btc_chg_2h = (((btc_price if btc_price > 0 else btc_1h[-1]["c"]) - btc_1h[-3]["c"]) / btc_1h[-3]["c"]) * 100.0
     except Exception: pass
 
     if (now - last_slow) >= 300:
@@ -1333,7 +1358,7 @@ def compute_exact_turning_point(direction: str, live_price: float, ema9_15m: flo
     else:
         if ob_data.get("bid_ask_ratio", 1.0) <= 0.85: score += 15
         if micro.get("taker_buy_pct", 50.0) <= 44.0: score += 15
-    if micro.get("tick_freq_hz", 0.0) >= 8.0 or micro.get("sub_ms_burst_pct", 0.0) >= 35.0: score += 10
+    if micro.get("tick_freq_hz", 0.0) >= 50.0 or micro.get("sub_ms_burst_pct", 0.0) >= 40.0: score += 10
     score = int(clamp(score, 20, 99))
 
     status = "🚨 LAUNCH POINT NOW" if (dist_pct <= 1.2 and score >= 66) else ("⚡ IN PIVOT ZONE" if dist_pct <= 1.6 else f"🎯 WAIT PIVOT {pivot_px}")
@@ -1383,7 +1408,7 @@ def _build_feature_matrix(candles_closed: List[Dict[str, float]], direction: str
 
 def match_memory_strategies(direction_hint: str, rsi_val: float, ema9_dist: float, macro: Dict[str, Any]) -> Tuple[float, List[str]]:
     with STATE_LOCK: rules = list(STATE["memory_rules"])
-    if not rules: return 0.02, ["Confluence Pivot + Order Book Wall + High-Frequency Tape Ignition"]
+    if not rules: return 0.02, ["Confluence Pivot + Order Book Wall + High-Speed Buy/Sell Tape"]
     matched, tags_active = [], {"choch", "bos", "fvg", "fibonacci", "order block", "liquidity", "pullback", "breakout"}
     if abs(ema9_dist) < 0.03: tags_active.update(["ema", "vwap"])
     if rsi_val > 58 or rsi_val < 42: tags_active.update(["rsi", "momentum", "divergence"])
@@ -1447,12 +1472,17 @@ def analyze_gainer_loophole(ticker: Dict[str, Any], macro: Dict[str, Any]) -> Op
     elif ((not is_stock and chg24 >= 18.0) or (is_stock and (chg24 >= 5.0 or chg24 <= -3.0))) and bear_smc_strong and bear_15m and live_price < ema9_15m:
         candidate_dir, loophole_tag = "SHORT", "TOP SWEEP REVERSAL PIVOT"
 
-    if not candidate_dir: return None
+    if not candidate_dir or _is_on_sl_cooldown(sym, candidate_dir): return None
 
     micro = analyze_tick_microstructure(sym, ex, raw_sym, asset_class=ac)
-    # High-Frequency Gate: only coins with VERY high tick frequency / sub-ms bursts!
-    if not is_stock and micro["tick_freq_hz"] < 8.0 and micro["sub_ms_burst_pct"] < 35.0:
-        return None
+    # High-Frequency + Directional Climb/Drop Speed Filter
+    if not is_stock:
+        if micro["tick_freq_hz"] < 50.0 and micro["sub_ms_burst_pct"] < 40.0:
+            return None
+        if candidate_dir == "LONG" and micro.get("buy_hz", 0.0) < micro.get("sell_hz", 0.0) * 0.85 and micro["taker_buy_pct"] < 50.0:
+            return None
+        if candidate_dir == "SHORT" and micro.get("sell_hz", 0.0) < micro.get("buy_hz", 0.0) * 0.85 and micro["taker_buy_pct"] > 50.0:
+            return None
 
     ob_data = fetch_orderbook_imbalance(sym, ex, raw_sym, asset_class=ac)
     pivot = compute_exact_turning_point(candidate_dir, live_price, ema9_15m, latest_ema9, bmp_1h, smc_15m, smc_1h, ob_data, micro, asset_class=ac)
@@ -1465,8 +1495,7 @@ def analyze_gainer_loophole(ticker: Dict[str, Any], macro: Dict[str, Any]) -> Op
         pivot["dist_pct"] <= max_pivot_dist
         or (live_15m_low <= pivot["high"] * 1.004 and live_15m_high >= pivot["low"] * 0.996 and pivot["dist_pct"] <= max_pivot_dist * 1.25)
     )
-    if not in_or_near_pivot:
-        return None
+    if not in_or_near_pivot: return None
 
     tick_bonus = (0.025 if (candidate_dir == "LONG" and micro["taker_buy_pct"] >= 56.0) or (candidate_dir == "SHORT" and micro["taker_buy_pct"] <= 44.0) else 0.0)
     ob_bonus = (0.020 if (candidate_dir == "LONG" and ob_data["bid_ask_ratio"] >= 1.25) or (candidate_dir == "SHORT" and ob_data["bid_ask_ratio"] <= 0.80) else 0.0)
@@ -1574,22 +1603,27 @@ def analyze_gainer_loophole(ticker: Dict[str, Any], macro: Dict[str, Any]) -> Op
         "entry_time_ist": format_ist(now), "exit_time_ist": format_ist(now + pred_hold_hours * 3600.0),
         "locked_at_ts": now, "lock_expires_ts": now + LOCK_DURATION_SECONDS,
         "entry_filled": True, "filled_at_ts": now, "exit_price": None, "live_pnl_pct": 0.0, "outcome_status": "ACTIVE", "audited": False,
-        "reasoning": f"[{ac} • {setup_type}] Pivot {curr_sym}{pivot['price']} ({pivot['reason']}) | Tape {micro['behavior']} ({micro['tick_freq_hz']}/s, {micro['sub_ms_burst_pct']}% <=1ms). Entry {curr_sym}{entry_price}, SL {sl_pct}% ({curr_sym}{stop_loss}), TP1 +{tp1_pct}% -> BE, TP2 +{tgt_pct:.0f}% ({curr_sym}{target_price}).",
+        "reasoning": f"[{ac} • {setup_type}] Pivot {curr_sym}{pivot['price']} ({pivot['reason']}) | {micro['behavior']} (Buy {micro['buy_hz']}/s vs Sell {micro['sell_hz']}/s). Entry {curr_sym}{entry_price}, SL {sl_pct}% ({curr_sym}{stop_loss}), TP1 +{tp1_pct}% -> BE, TP2 +{tgt_pct:.0f}% ({curr_sym}{target_price}).",
         "peer_debate": {
             "rf_consensus": f"{rf_agree}/10 Random Forest trees passed {candidate_dir}",
             "et_consensus": f"{et_agree}/10 Extra Trees confirmed {candidate_dir}",
             "meta_brain": f"Meta-Brain {ml_score}% (Min {req_score}%, Trees {req_trees}/20)",
             "smc_judge": f"Pivot {curr_sym}{pivot['price']} ({pivot['reason']}) | Ignition {pivot['ignition_score']}% | SMC: [{smc_summary}]",
             "risk_judge": f"OB/Tape: {ob_data['wall_bias']} | SL {sl_pct}% | TP1 +{tp1_pct}% -> BE | TP2 +{tgt_pct:.0f}% ({rr_ratio}:1 R:R)",
-            "macro_news_judge": f"Market {ac} ({ex}) | Freq {micro['tick_freq_hz']}/s | Proc {micro['proc_ms']}ms",
+            "macro_news_judge": f"Market {ac} ({ex}) | Buy {micro['buy_hz']}/s • Sell {micro['sell_hz']}/s | Gap {micro['avg_gap_ms']}ms",
             "memory_matched": matched_rules,
         },
     }
 
 
 def _record_mistake_and_rule(sig: Dict[str, Any], exit_px: float, pnl_pct: float) -> None:
+    now = now_ts()
     utc_now = datetime.now(timezone.utc).isoformat()
-    mistake_entry = {"time_ist": format_ist(), "utc": utc_now, "symbol": sig["symbol"], "direction": sig["direction"], "ml_score": sig.get("ml_score"), "entry_price": sig.get("entry_price"), "stop_loss": sig.get("stop_loss"), "exit_price": exit_px, "pnl_pct": pnl_pct, "rsi_at_signal": sig.get("rsi_at_signal", 50.0), "btc_2h_at_signal": sig.get("btc_2h_at_signal", 0.0), "lesson": f"Avoid {sig['direction']} on {sig['symbol']} at RSI {sig.get('rsi_at_signal', '--')} after SL hit."}
+    STATE["sl_cooldowns"][sig["symbol"]] = now + 6 * 3600
+    STATE["sl_cooldowns"][f"{sig['symbol']}:{sig['direction']}"] = now + 12 * 3600
+    for prev in STATE["mistakes"][-10:]:
+        if prev.get("symbol") == sig["symbol"] and prev.get("direction") == sig["direction"] and abs(now - safe_float(prev.get("ts"), 0.0)) < 1800: return
+    mistake_entry = {"ts": now, "time_ist": format_ist(now), "utc": utc_now, "symbol": sig["symbol"], "direction": sig["direction"], "ml_score": sig.get("ml_score"), "entry_price": sig.get("entry_price"), "stop_loss": sig.get("stop_loss"), "exit_price": exit_px, "pnl_pct": pnl_pct, "rsi_at_signal": sig.get("rsi_at_signal", 50.0), "btc_2h_at_signal": sig.get("btc_2h_at_signal", 0.0), "lesson": f"Avoid {sig['direction']} on {sig['symbol']} at RSI {sig.get('rsi_at_signal', '--')} after SL hit."}
     STATE["mistakes"] = (STATE["mistakes"] + [mistake_entry])[-MAX_MISTAKES_STORED:]
     avoid_rule = _normalize_memory_rule({"rule": mistake_entry["lesson"], "bias": "SHORT" if sig["direction"] == "LONG" else "LONG", "source": "Self-Audit", "added_utc": utc_now})
     if avoid_rule and avoid_rule["id"] not in {r["id"] for r in STATE["memory_rules"]}:
@@ -1695,10 +1729,13 @@ def update_live_prices_only() -> None:
 
 def _hf_sort_key(x: Dict[str, Any]) -> float:
     mc = x.get("microstructure") or {}
-    freq_score = min(safe_float(mc.get("tick_freq_hz"), 0.0), 300.0) * 0.45
+    hz = safe_float(mc.get("tick_freq_hz"), 0.0)
+    gap = safe_float(mc.get("avg_gap_ms"), 999.0)
+    sub_ms_bonus = 250.0 if (0.0 <= gap <= 1.0 or hz >= 1000.0) else 0.0
+    freq_score = min(hz, 2000.0) * 0.45
     burst_score = safe_float(mc.get("sub_ms_burst_pct"), 0.0) * 0.35
     ig_score = safe_float((x.get("pivot") or {}).get("ignition_score"), 50.0) * 0.4
-    return freq_score + burst_score + ig_score + abs(x["change_24h"]) * 0.5 + x["ml_score"] * 0.5
+    return sub_ms_bonus + freq_score + burst_score + ig_score + abs(x["change_24h"]) * 0.5 + x["ml_score"] * 0.5
 
 
 def run_gainer_market_scan(fresh: bool = False, market: str = "") -> int:
@@ -1718,7 +1755,6 @@ def run_gainer_market_scan(fresh: bool = False, market: str = "") -> int:
             if fresh:
                 still_open, closed_recent = [], []
             else:
-                # Keep TP1-hit, profitable, or recent (<2h) open signals; auto-rotate stale flat signals so fresh High-Freq Pivot coins keep arriving!
                 still_open = [
                     s for s in STATE["signals"]
                     if not s.get("audited", False)
@@ -1729,7 +1765,7 @@ def run_gainer_market_scan(fresh: bool = False, market: str = "") -> int:
             STATE["signals"] = still_open + closed_recent
             locked_symbols = {s["symbol"] for s in STATE["signals"]}
 
-        slots_left, candidates_to_scan, new_candidates = MAX_ACTIVE_SIGNALS - len(still_open), [t for t in universe if t["symbol"] not in locked_symbols], []
+        slots_left, candidates_to_scan, new_candidates = MAX_ACTIVE_SIGNALS - len(still_open), [t for t in universe if t["symbol"] not in locked_symbols and not _is_on_sl_cooldown(t["symbol"], "")], []
         if slots_left > 0 and candidates_to_scan:
             with ThreadPoolExecutor(max_workers=3) as pool:
                 for fut in as_completed([pool.submit(analyze_gainer_loophole, t, macro_snap) for t in candidates_to_scan]):
@@ -1758,7 +1794,6 @@ def run_gainer_market_scan(fresh: bool = False, market: str = "") -> int:
 
         if new_candidates or fresh:
             with STATE_LOCK:
-                # Put newest high-frequency pivot coins right at the top!
                 STATE["signals"] = (new_candidates + still_open + closed_recent)[:MAX_ACTIVE_SIGNALS]
                 added_count = len(new_candidates)
                 active_syms = {s["symbol"] for s in STATE["signals"] if not s.get("audited")}
@@ -1778,7 +1813,7 @@ def fetch_youtube_candidates() -> List[Dict[str, str]]:
     videos = []
     for ch_name, ch_id in YOUTUBE_CHANNELS:
         try:
-            r = HTTP_SESSION.get(f"https://www.youtube.com/feeds/videos.xml?channel_id={ch_id}", headers={"User-Agent": "CryptoAI-Bot/9.0"}, timeout=7)
+            r = HTTP_SESSION.get(f"https://www.youtube.com/feeds/videos.xml?channel_id={ch_id}", headers={"User-Agent": "CryptoAI-Bot/9.5"}, timeout=7)
             if r.status_code != 200: continue
             ns = {"atom": "http://www.w3.org/2005/Atom", "media": "http://search.yahoo.com/mrss/"}
             for entry in ET.fromstring(r.content).findall("atom:entry", ns)[:3]:
@@ -1957,7 +1992,7 @@ def trigger_learn():
 def reset_audit():
     with STATE_LOCK:
         STATE["robot_stats"].update({"audit_wins": 0, "audit_losses": 0, "audit_neutral": 0, "win_rate_pct": 0.0})
-        STATE["mistakes"], STATE["recent_outcomes"] = [], []
+        STATE["mistakes"], STATE["recent_outcomes"], STATE["sl_cooldowns"] = [], [], {}
     recompute_calibration(); threading.Thread(target=save_audit_and_mistakes_to_github, daemon=True).start()
     return {"ok": True, "reset": True}
 
@@ -1965,4 +2000,3 @@ def reset_audit():
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=int(os.getenv("PORT", "8000")))
-   
