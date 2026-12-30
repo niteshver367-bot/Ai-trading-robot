@@ -1564,6 +1564,21 @@ def analyze_gainer_loophole(ticker: Dict[str, Any], macro: Dict[str, Any]) -> Op
     ob_data = fetch_orderbook_imbalance(sym, ex, raw_sym, asset_class=ac)
     pivot = compute_exact_turning_point(candidate_dir, live_price, ema9_15m, latest_ema9, bmp_1h, smc_15m, smc_1h, ob_data, micro, asset_class=ac)
 
+    # Sirf wahi coin aaye jiski live candle Exact Pivot Zone ke paas ho
+    live_15m_low = safe_float(live_15m_bar.get("l"), live_price)
+    live_15m_high = safe_float(live_15m_bar.get("h"), live_price)
+    max_pivot_dist = 0.9 if is_stock else 1.2
+    in_or_near_pivot = (
+        pivot["dist_pct"] <= max_pivot_dist
+        or (
+            live_15m_low <= pivot["high"] * 1.004
+            and live_15m_high >= pivot["low"] * 0.996
+            and pivot["dist_pct"] <= max_pivot_dist * 1.25
+        )
+    )
+    if not in_or_near_pivot:
+        return None
+
     tick_bonus = (0.025 if (candidate_dir == "LONG" and micro["taker_buy_pct"] >= 56.0) or (candidate_dir == "SHORT" and micro["taker_buy_pct"] <= 44.0) else 0.0)
     ob_bonus = (0.020 if (candidate_dir == "LONG" and ob_data["bid_ask_ratio"] >= 1.25) or (candidate_dir == "SHORT" and ob_data["bid_ask_ratio"] <= 0.80) else 0.0)
 
