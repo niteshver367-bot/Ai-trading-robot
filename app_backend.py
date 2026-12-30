@@ -50,7 +50,7 @@ IST = timezone(timedelta(hours=5, minutes=30))
 LOCK_DURATION_SECONDS = 12 * 3600
 BASE_MIN_ML_SCORE = 54.0
 MAX_ACTIVE_SIGNALS = 24
-MAX_SCAN_CANDIDATES = 110
+MAX_SCAN_CANDIDATES = 75
 MAX_MEMORY_RULES_STORED = 900
 MAX_MISTAKES_STORED = 250
 
@@ -78,7 +78,6 @@ YOUTUBE_CHANNELS = [
     ("Crypto Banter", "UCN9Nj4tjXbVTLYWN0EKly_Q"),
 ]
 
-# Top High-Beta / Liquid Indian NSE Stocks (on Angel One)
 INDIA_NSE_WATCHLIST = [
     "RELIANCE.NS", "TCS.NS", "HDFCBANK.NS", "ICICIBANK.NS", "INFY.NS", "SBIN.NS", "LT.NS",
     "TATAMOTORS.NS", "TATASTEEL.NS", "HINDALCO.NS", "VEDL.NS", "JSWSTEEL.NS", "ADANIENT.NS",
@@ -87,7 +86,7 @@ INDIA_NSE_WATCHLIST = [
     "IREDA.NS", "PFC.NS", "RECLTD.NS", "NTPC.NS", "POWERGRID.NS", "TATAPOWER.NS", "NHPC.NS",
     "SJVN.NS", "BHEL.NS", "ONGC.NS", "COALINDIA.NS", "GAIL.NS", "BPCL.NS", "IOC.NS",
     "BSE.NS", "CDSL.NS", "MCX.NS", "ANGELONE.NS", "MOTILALOFS.NS", "JIOFIN.NS", "BAJFINANCE.NS",
-    "SHRIRAMFIN.NS", "CHOLAFIN.NS", "PFC.NS", "BANKBARODA.NS", "PNB.NS", "CANBK.NS", "UNIONBANK.NS",
+    "SHRIRAMFIN.NS", "CHOLAFIN.NS", "BANKBARODA.NS", "PNB.NS", "CANBK.NS", "UNIONBANK.NS",
     "INDUSINDBK.NS", "AXISBANK.NS", "KOTAKBANK.NS", "YESBANK.NS", "IDFCFIRSTB.NS", "FEDERALBNK.NS",
     "ETERNAL.NS", "PAYTM.NS", "POLICYBZR.NS", "NYKAA.NS", "DELHIVERY.NS", "SUZLON.NS",
     "TRENT.NS", "DIXON.NS", "KAYNES.NS", "AMBER.NS", "PERSISTENT.NS", "COFORGE.NS", "KPITTECH.NS",
@@ -97,7 +96,6 @@ INDIA_NSE_WATCHLIST = [
     "OBEROIRLTY.NS", "INDIGO.NS", "POLYCAB.NS", "KEI.NS", "HAVELLS.NS", "VOLTAS.NS", "TITAN.NS",
 ]
 
-# Top US Momentum Stocks & ETFs Available on Angel One (GIFT City / US Investing)
 US_ANGEL_WATCHLIST = [
     "NVDA", "TSLA", "AAPL", "MSFT", "AMZN", "META", "GOOGL", "AMD", "AVGO", "NFLX",
     "PLTR", "COIN", "MSTR", "SMCI", "ARM", "INTC", "MU", "QCOM", "TSM", "ASML",
@@ -219,18 +217,13 @@ def round_price(price: float) -> float:
 
 def detect_asset_class(sym: str, exchange: str = "", explicit: str = "") -> str:
     exp = str(explicit or "").upper()
-    if exp in ("CRYPTO", "INDIA", "US"):
-        return exp
+    if exp in ("CRYPTO", "INDIA", "US"): return exp
     ex = str(exchange or "").upper()
-    if ex in ("NSE", "BSE", "ANGEL_IN"):
-        return "INDIA"
-    if ex in ("US", "NASDAQ", "NYSE", "ANGEL_US", "YAHOO_US"):
-        return "US"
+    if ex in ("NSE", "BSE", "ANGEL_IN"): return "INDIA"
+    if ex in ("US", "NASDAQ", "NYSE", "ANGEL_US", "YAHOO_US"): return "US"
     s = str(sym or "").upper().strip()
-    if s.endswith(".NS") or s.endswith(".BO"):
-        return "INDIA"
-    if s.endswith("USDT") or "-SWAP" in s or "_USDT" in s:
-        return "CRYPTO"
+    if s.endswith(".NS") or s.endswith(".BO"): return "INDIA"
+    if s.endswith("USDT") or "-SWAP" in s or "_USDT" in s: return "CRYPTO"
     return "US"
 
 
@@ -238,25 +231,18 @@ def normalize_symbol(raw: str, asset_class: str = "CRYPTO") -> str:
     s = str(raw or "").upper().strip()
     if asset_class == "INDIA":
         s = s.replace(" ", "")
-        if not (s.endswith(".NS") or s.endswith(".BO")):
-            s += ".NS"
+        if not (s.endswith(".NS") or s.endswith(".BO")): s += ".NS"
         return s
-    if asset_class == "US":
-        return s.replace(" ", "")
-    s = s.split(":")[0].replace(".P", "").replace("/", "").replace(" ", "")
-    s = s.replace("-USDT-SWAP", "USDT").replace("_USDT", "USDT").replace("-", "")
-    if not s.endswith("USDT"):
-        s = re.sub(r"USDT.*$", "", s) + "USDT"
+    if asset_class == "US": return s.replace(" ", "")
+    s = s.split(":")[0].replace(".P", "").replace("/", "").replace(" ", "").replace("-USDT-SWAP", "USDT").replace("_USDT", "USDT").replace("-", "")
+    if not s.endswith("USDT"): s = re.sub(r"USDT.*$", "", s) + "USDT"
     return s
 
 
 def is_valid_symbol(sym: str, asset_class: str = "CRYPTO") -> bool:
-    if not sym or not sym.isascii():
-        return False
-    if asset_class == "INDIA":
-        return (sym.endswith(".NS") or sym.endswith(".BO")) and len(sym) > 3
-    if asset_class == "US":
-        return 1 <= len(sym) <= 8 and sym.replace(".", "").replace("-", "").isalnum()
+    if not sym or not sym.isascii(): return False
+    if asset_class == "INDIA": return (sym.endswith(".NS") or sym.endswith(".BO")) and len(sym) > 3
+    if asset_class == "US": return 1 <= len(sym) <= 8 and sym.replace(".", "").replace("-", "").isalnum()
     return len(sym) > 4 and sym[:-4].isalnum()
 
 
@@ -274,22 +260,17 @@ def recompute_calibration() -> None:
         win_rate = round((wins / total) * 100.0, 1) if total > 0 else 0.0
         rs["win_rate_pct"] = win_rate
         rs["mistakes_count"] = len(STATE["mistakes"])
-        if total < 3:
-            rs["active_min_ml_score"], rs["active_min_trees"], rs["accuracy_status"] = BASE_MIN_ML_SCORE, 10, "CALIBRATING"
-        elif win_rate < 52.0:
-            rs["active_min_ml_score"], rs["active_min_trees"], rs["accuracy_status"] = 60.0, 11, "STRICT AUTO-FIX"
-        elif win_rate < 60.0:
-            rs["active_min_ml_score"], rs["active_min_trees"], rs["accuracy_status"] = 57.0, 10, "AUTO-TUNING"
-        else:
-            rs["active_min_ml_score"], rs["active_min_trees"], rs["accuracy_status"] = 54.0, 10, "VERIFIED ACCURATE"
+        if total < 3: rs["active_min_ml_score"], rs["active_min_trees"], rs["accuracy_status"] = BASE_MIN_ML_SCORE, 10, "CALIBRATING"
+        elif win_rate < 52.0: rs["active_min_ml_score"], rs["active_min_trees"], rs["accuracy_status"] = 60.0, 11, "STRICT AUTO-FIX"
+        elif win_rate < 60.0: rs["active_min_ml_score"], rs["active_min_trees"], rs["accuracy_status"] = 57.0, 10, "AUTO-TUNING"
+        else: rs["active_min_ml_score"], rs["active_min_trees"], rs["accuracy_status"] = 54.0, 10, "VERIFIED ACCURATE"
 
 
 def _ensure_data_branch_exists() -> bool:
     global _DATA_BRANCH_READY
     with BRANCH_LOCK:
         if _DATA_BRANCH_READY or not GITHUB_TOKEN or GITHUB_DATA_BRANCH == GITHUB_BRANCH:
-            _DATA_BRANCH_READY = True
-            return True
+            _DATA_BRANCH_READY = True; return True
         headers = {"Authorization": f"Bearer {GITHUB_TOKEN}", "Accept": "application/vnd.github.v3+json", "User-Agent": "CryptoAI-Bot"}
         try:
             if HTTP_SESSION.get(f"https://api.github.com/repos/{GITHUB_REPO}/git/ref/heads/{GITHUB_DATA_BRANCH}", headers=headers, timeout=6).status_code == 200:
@@ -298,36 +279,29 @@ def _ensure_data_branch_exists() -> bool:
             if main_ref.status_code == 200 and main_ref.json().get("object", {}).get("sha"):
                 if HTTP_SESSION.post(f"https://api.github.com/repos/{GITHUB_REPO}/git/refs", headers=headers, json={"ref": f"refs/heads/{GITHUB_DATA_BRANCH}", "sha": main_ref.json()["object"]["sha"]}, timeout=8).status_code in (200, 201, 422):
                     _DATA_BRANCH_READY = True; return True
-        except Exception:
-            pass
+        except Exception: pass
         return False
 
 
 def _github_read_from_branch(path: str, branch: str) -> Tuple[Optional[Any], Optional[str], str]:
     api_url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/{path}?ref={branch}"
     headers = {"Accept": "application/vnd.github.v3+json", "User-Agent": "CryptoAI-Bot"}
-    if GITHUB_TOKEN:
-        headers["Authorization"] = f"Bearer {GITHUB_TOKEN}"
+    if GITHUB_TOKEN: headers["Authorization"] = f"Bearer {GITHUB_TOKEN}"
     try:
         r = HTTP_SESSION.get(api_url, headers=headers, timeout=6)
         if r.status_code == 200:
             p = r.json()
-            if p.get("content"):
-                return json.loads(base64.b64decode(p["content"]).decode("utf-8", errors="replace")), p.get("sha"), "ok"
+            if p.get("content"): return json.loads(base64.b64decode(p["content"]).decode("utf-8", errors="replace")), p.get("sha"), "ok"
             if p.get("download_url"):
                 r2 = HTTP_SESSION.get(p["download_url"], headers=headers, timeout=6)
-                if r2.status_code == 200:
-                    return r2.json(), p.get("sha"), "ok"
-        elif r.status_code == 404:
-            return None, None, "not_found"
-    except Exception:
-        pass
+                if r2.status_code == 200: return r2.json(), p.get("sha"), "ok"
+        elif r.status_code == 404: return None, None, "not_found"
+    except Exception: pass
     try:
         r = HTTP_SESSION.get(f"https://raw.githubusercontent.com/{GITHUB_REPO}/{branch}/{path}", headers={"User-Agent": "CryptoAI-Bot"}, timeout=5)
         if r.status_code == 200: return r.json(), None, "ok"
         if r.status_code == 404: return None, None, "not_found"
-    except Exception:
-        pass
+    except Exception: pass
     return None, None, "error"
 
 
@@ -341,8 +315,7 @@ def github_read_json(path: str) -> Tuple[Optional[Any], Optional[str], str]:
 
 
 def github_write_json(path: str, data: Any, commit_msg: str) -> bool:
-    if not GITHUB_TOKEN or not _ensure_data_branch_exists():
-        return False
+    if not GITHUB_TOKEN or not _ensure_data_branch_exists(): return False
     api_url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/{path}"
     headers = {"Authorization": f"Bearer {GITHUB_TOKEN}", "Accept": "application/vnd.github.v3+json", "User-Agent": "CryptoAI-Bot"}
     b64_content = base64.b64encode(json.dumps(data, separators=(",", ":"), ensure_ascii=False).encode("utf-8")).decode("ascii")
@@ -361,16 +334,13 @@ def github_write_json(path: str, data: Any, commit_msg: str) -> bool:
                 if res.status_code in (200, 201):
                     new_sha = res.json().get("content", {}).get("sha")
                     if new_sha:
-                        with STATE_LOCK:
-                            STATE["github_shas"][path] = new_sha
-                            STATE["robot_stats"]["github_sync_ok"] = True
+                        with STATE_LOCK: STATE["github_shas"][path] = new_sha; STATE["robot_stats"]["github_sync_ok"] = True
                     return True
                 if res.status_code == 409 and attempt == 0:
                     with STATE_LOCK: STATE["github_shas"].pop(path, None)
                     continue
                 return False
-            except Exception:
-                return False
+            except Exception: return False
     return False
 
 
@@ -413,8 +383,7 @@ def _migrate_or_validate_signal(s: Any, usd_inr: float) -> Optional[Dict[str, An
 
     sl_pct = safe_float(s.get("sl_pct"), round(abs(entry_px - sl_px) / entry_px * 100.0, 2))
     target_pct = safe_float(s.get("target_pct"), round(abs(target_px - entry_px) / entry_px * 100.0, 2))
-    if (s.get("audited") and s.get("outcome_status") == "WIN" and safe_float(s.get("live_pnl_pct"), 0.0) <= 0.0) or (sl_pct < 0.5 and not s.get("tp1_hit", False)):
-        return None
+    if (s.get("audited") and s.get("outcome_status") == "WIN" and safe_float(s.get("live_pnl_pct"), 0.0) <= 0.0) or (sl_pct < 0.5 and not s.get("tp1_hit", False)): return None
 
     hold_hrs = safe_float(s.get("hold_hours"), 8.0)
     expires_at = safe_float(s.get("lock_expires_ts"), locked_at + LOCK_DURATION_SECONDS)
@@ -423,20 +392,17 @@ def _migrate_or_validate_signal(s: Any, usd_inr: float) -> Optional[Dict[str, An
     tp1_pct = safe_float(s.get("tp1_pct"), 4.0 if ac != "CRYPTO" else 6.5)
     tp1_px = safe_float(s.get("tp1_price"), entry_px * (1.0 + tp1_pct / 100.0) if direction == "LONG" else entry_px * (1.0 - tp1_pct / 100.0))
 
-    if ex_raw in ("UNDEFINED", "NULL", "NONE", ""):
-        ex_raw = "NSE" if ac == "INDIA" else ("US" if ac == "US" else "BINANCE")
+    if ex_raw in ("UNDEFINED", "NULL", "NONE", ""): ex_raw = "NSE" if ac == "INDIA" else ("US" if ac == "US" else "BINANCE")
     raw_sym = str(s.get("raw_symbol") or "")
     if raw_sym.lower() in ("undefined", "null", "none", ""):
         raw_sym = sym if ac != "CRYPTO" else (f"{sym[:-4]}-USDT-SWAP" if ex_raw == "OKX" else (f"{sym[:-4]}_USDT" if ex_raw == "GATE" else sym))
 
-    def to_inr(px: float) -> float:
-        return round(px, 2) if ac == "INDIA" else round(px * usd_inr, 2)
+    def to_inr(px: float) -> float: return round(px, 2) if ac == "INDIA" else round(px * usd_inr, 2)
 
     s.update({
         "symbol": sym, "display_symbol": str(s.get("display_symbol") or sym.replace(".NS", "")),
         "raw_symbol": raw_sym, "exchange": ex_raw, "asset_class": ac, "currency": "INR" if ac == "INDIA" else "USD",
-        "direction": direction,
-        "ml_score": round(safe_float(s.get("ml_score"), 60.0), 1),
+        "direction": direction, "ml_score": round(safe_float(s.get("ml_score"), 60.0), 1),
         "rf_votes": int(safe_float(s.get("rf_votes"), 6)), "et_votes": int(safe_float(s.get("et_votes"), 6)),
         "change_24h": round(safe_float(s.get("change_24h"), 0.0), 2), "range_24h_pct": round(safe_float(s.get("range_24h_pct"), 0.0), 2),
         "entry_price": round_price(entry_px), "tp1_price": round_price(tp1_px),
@@ -536,7 +502,7 @@ def _ensure_github_loaded_before_write(key: str) -> bool:
 def save_signals_to_github() -> None:
     if not _ensure_github_loaded_before_write("live_trades"): return
     with STATE_LOCK: payload = {"updated_utc": datetime.now(timezone.utc).isoformat(), "updated_ist": format_ist(), "count": len(STATE["signals"]), "signals": STATE["signals"]}
-    github_write_json("live_trades.json", payload, f"Update Multi-Market Pivot signals ({len(payload['signals'])} active)")
+    github_write_json("live_trades.json", payload, f"Update Auto High-Freq Pivot signals ({len(payload['signals'])} active)")
 
 
 def save_memory_and_stats_to_github(commit_note: str) -> None:
@@ -558,74 +524,38 @@ def save_audit_and_mistakes_to_github() -> None:
     save_signals_to_github()
 
 
-# ================= YAHOO FINANCE / NSE INDIA (INDIA + ANGEL ONE US STOCKS) =================
+# ================= YAHOO FINANCE / NSE INDIA =================
 def _fetch_yahoo_chart_summary(yahoo_sym: str, asset_class: str) -> Optional[Dict[str, Any]]:
     url = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(yahoo_sym)}?interval=1d&range=5d"
     try:
         r = HTTP_SESSION.get(url, headers=HTTP_HEADERS, timeout=6)
-        if r.status_code != 200:
-            return None
+        if r.status_code != 200: return None
         res = (r.json().get("chart", {}).get("result") or [None])[0]
-        if not res:
-            return None
-        meta = res.get("meta", {})
-        quote = (res.get("indicators", {}).get("quote") or [{}])[0]
+        if not res: return None
+        meta, quote = res.get("meta", {}), (res.get("indicators", {}).get("quote") or [{}])[0]
         closes = [safe_float(x) for x in (quote.get("close") or []) if safe_float(x) > 0]
         highs = [safe_float(x) for x in (quote.get("high") or []) if safe_float(x) > 0]
         lows = [safe_float(x) for x in (quote.get("low") or []) if safe_float(x) > 0]
         vols = [safe_float(x) for x in (quote.get("volume") or []) if safe_float(x) >= 0]
-
         last = safe_float(meta.get("regularMarketPrice")) or (closes[-1] if closes else 0.0)
         prev_close = safe_float(meta.get("chartPreviousClose")) or (closes[-2] if len(closes) >= 2 else last)
-        if last <= 0 or prev_close <= 0:
-            return None
-        chg_pct = ((last - prev_close) / prev_close) * 100.0
+        if last <= 0 or prev_close <= 0: return None
         hi_day = safe_float(meta.get("regularMarketDayHigh")) or (highs[-1] if highs else last)
         lo_day = safe_float(meta.get("regularMarketDayLow")) or (lows[-1] if lows else last)
         vol = safe_float(meta.get("regularMarketVolume")) or (vols[-1] if vols else 0.0)
-        turnover = vol * last
-
-        return {
-            "symbol": yahoo_sym,
-            "display_symbol": yahoo_sym.replace(".NS", "").replace(".BO", ""),
-            "raw_symbol": yahoo_sym,
-            "exchange": "NSE" if asset_class == "INDIA" else "US",
-            "asset_class": asset_class,
-            "currency": "INR" if asset_class == "INDIA" else "USD",
-            "last": last,
-            "change_24h": chg_pct,
-            "high_24h": max(hi_day, last),
-            "low_24h": min(lo_day, last) if lo_day > 0 else last,
-            "vol_usdt": max(turnover, 500_000.0),
-            "on_coinswitch": False,
-        }
-    except Exception:
-        return None
+        return {"symbol": yahoo_sym, "display_symbol": yahoo_sym.replace(".NS", "").replace(".BO", ""), "raw_symbol": yahoo_sym, "exchange": "NSE" if asset_class == "INDIA" else "US", "asset_class": asset_class, "currency": "INR" if asset_class == "INDIA" else "USD", "last": last, "change_24h": ((last - prev_close) / prev_close) * 100.0, "high_24h": max(hi_day, last), "low_24h": min(lo_day, last) if lo_day > 0 else last, "vol_usdt": max(vol * last, 500_000.0), "on_coinswitch": False}
+    except Exception: return None
 
 
 def fetch_yahoo_candles(yahoo_sym: str, tf: str) -> List[Dict[str, float]]:
-    yf_map = {
-        "00s": ("1m", "1d"),
-        "5m": ("5m", "5d"),
-        "15m": ("15m", "5d"),
-        "1H": ("60m", "1mo"),
-        "4H": ("60m", "3mo"),
-        "1D": ("1d", "1y"),
-        "1W": ("1wk", "2y"),
-        "1M": ("1mo", "5y"),
-        "1Y": ("1mo", "10y"),
-    }
+    yf_map = {"00s": ("1m", "1d"), "5m": ("5m", "5d"), "15m": ("15m", "5d"), "1H": ("60m", "1mo"), "4H": ("60m", "3mo"), "1D": ("1d", "1y"), "1W": ("1wk", "2y"), "1M": ("1mo", "5y"), "1Y": ("1mo", "10y")}
     iv, rng = yf_map.get(tf, ("60m", "1mo"))
-    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(yahoo_sym)}?interval={iv}&range={rng}"
     try:
-        r = HTTP_SESSION.get(url, headers=HTTP_HEADERS, timeout=8)
-        if r.status_code != 200:
-            return []
+        r = HTTP_SESSION.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(yahoo_sym)}?interval={iv}&range={rng}", headers=HTTP_HEADERS, timeout=8)
+        if r.status_code != 200: return []
         res = (r.json().get("chart", {}).get("result") or [None])[0]
-        if not res:
-            return []
-        ts_list = res.get("timestamp") or []
-        q = (res.get("indicators", {}).get("quote") or [{}])[0]
+        if not res: return []
+        ts_list, q = res.get("timestamp") or [], (res.get("indicators", {}).get("quote") or [{}])[0]
         opens, highs, lows, closes, vols = q.get("open") or [], q.get("high") or [], q.get("low") or [], q.get("close") or [], q.get("volume") or []
         candles = []
         for i in range(len(ts_list)):
@@ -634,15 +564,11 @@ def fetch_yahoo_candles(yahoo_sym: str, tf: str) -> List[Dict[str, float]]:
             h = safe_float(highs[i] if i < len(highs) else c)
             l = safe_float(lows[i] if i < len(lows) else c)
             v = safe_float(vols[i] if i < len(vols) else 0)
-            if c > 0 and o > 0:
-                candles.append({"t": int(ts_list[i]), "o": o, "h": max(h, o, c), "l": min(l if l > 0 else c, o, c), "c": c, "v": v})
-        if tf == "4H" and len(candles) >= 8:
-            candles = _aggregate_candles(candles, 4)
-        elif tf == "1Y" and len(candles) >= 12:
-            candles = _aggregate_candles(candles, 12)
+            if c > 0 and o > 0: candles.append({"t": int(ts_list[i]), "o": o, "h": max(h, o, c), "l": min(l if l > 0 else c, o, c), "c": c, "v": v})
+        if tf == "4H" and len(candles) >= 8: candles = _aggregate_candles(candles, 4)
+        elif tf == "1Y" and len(candles) >= 12: candles = _aggregate_candles(candles, 12)
         return candles[-120:]
-    except Exception:
-        return []
+    except Exception: return []
 
 
 def fetch_nse_live_gainer_symbols() -> List[str]:
@@ -654,15 +580,10 @@ def fetch_nse_live_gainer_symbols() -> List[str]:
         if r.status_code == 200:
             data = r.json()
             for bucket in ("FOSec", "allSec", "NIFTY", "BANKNIFTY"):
-                rows = (data.get(bucket) or {}).get("data") or []
-                for row in rows[:20]:
+                for row in ((data.get(bucket) or {}).get("data") or [])[:20]:
                     sym = str(row.get("symbol") or "").strip().upper()
-                    if sym and sym.replace("&", "").replace("-", "").isalnum():
-                        ns = f"{sym}.NS"
-                        if ns not in syms:
-                            syms.insert(0, ns)
-    except Exception:
-        pass
+                    if sym and sym.replace("&", "").replace("-", "").isalnum() and f"{sym}.NS" not in syms: syms.insert(0, f"{sym}.NS")
+    except Exception: pass
     return list(dict.fromkeys(syms))[:95]
 
 
@@ -671,47 +592,38 @@ def fetch_us_live_gainer_symbols() -> List[str]:
     try:
         r = HTTP_SESSION.get("https://query1.finance.yahoo.com/v1/finance/screener/predefined/saved?formatted=false&scrIds=day_gainers&count=25", headers=HTTP_HEADERS, timeout=6)
         if r.status_code == 200:
-            quotes = ((r.json().get("finance", {}).get("result") or [{}])[0]).get("quotes") or []
-            for q in quotes:
+            for q in (((r.json().get("finance", {}).get("result") or [{}])[0]).get("quotes") or []):
                 sym = str(q.get("symbol") or "").upper().strip()
-                if sym and "." not in sym and "^" not in sym and len(sym) <= 6 and sym not in syms:
-                    syms.insert(0, sym)
-    except Exception:
-        pass
+                if sym and "." not in sym and "^" not in sym and len(sym) <= 6 and sym not in syms: syms.insert(0, sym)
+    except Exception: pass
     return list(dict.fromkeys(syms))[:85]
 
 
 def fetch_india_gainers_universe() -> List[Dict[str, Any]]:
-    syms = fetch_nse_live_gainer_symbols()
     out = []
     with ThreadPoolExecutor(max_workers=6) as pool:
-        for res in pool.map(lambda s: _fetch_yahoo_chart_summary(s, "INDIA"), syms):
-            if res:
-                out.append(res)
+        for res in pool.map(lambda s: _fetch_yahoo_chart_summary(s, "INDIA"), fetch_nse_live_gainer_symbols()):
+            if res: out.append(res)
     return out
 
 
 def fetch_us_gainers_universe() -> List[Dict[str, Any]]:
-    syms = fetch_us_live_gainer_symbols()
     out = []
     with ThreadPoolExecutor(max_workers=6) as pool:
-        for res in pool.map(lambda s: _fetch_yahoo_chart_summary(s, "US"), syms):
-            if res:
-                out.append(res)
+        for res in pool.map(lambda s: _fetch_yahoo_chart_summary(s, "US"), fetch_us_live_gainer_symbols()):
+            if res: out.append(res)
     return out
 
 
 # ================= ORDER BOOK + SUB-MS TICK MICROSTRUCTURE =================
 def fetch_orderbook_imbalance(symbol: str, exchange: str = "BINANCE", raw_symbol: str = "", asset_class: str = "CRYPTO") -> Dict[str, Any]:
-    if asset_class != "CRYPTO":
-        return {"bid_ask_ratio": 1.0, "bid_wall_px": 0.0, "ask_wall_px": 0.0, "wall_bias": "EQUITY TAPE (L1)"}
+    if asset_class != "CRYPTO": return {"bid_ask_ratio": 1.0, "bid_wall_px": 0.0, "ask_wall_px": 0.0, "wall_bias": "EQUITY TAPE (L1)"}
     norm_sym = normalize_symbol(symbol, "CRYPTO")
     ex = str(exchange or "BINANCE").upper()
     if ex in ("UNDEFINED", "NULL", "NONE", "", "COINSWITCH"): ex = "BINANCE"
     raw_clean = str(raw_symbol or "")
     okx_sym = raw_clean if ex == "OKX" and "-SWAP" in raw_clean else f"{norm_sym[:-4]}-USDT-SWAP"
     gate_sym = raw_clean if ex == "GATE" and "_USDT" in raw_clean else f"{norm_sym[:-4]}_USDT"
-
     now = now_ts()
     with STATE_LOCK:
         cached = STATE["ob_cache"].get(norm_sym)
@@ -750,7 +662,6 @@ def fetch_orderbook_imbalance(symbol: str, exchange: str = "BINANCE", raw_symbol
     for fn in loaders:
         bids, asks = fn()
         if bids and asks: break
-
     if not bids or not asks: return {"bid_ask_ratio": 1.0, "bid_wall_px": 0.0, "ask_wall_px": 0.0, "wall_bias": "NEUTRAL"}
     bid_val, ask_val = sum(p * q for p, q in bids if p > 0 and q > 0), sum(p * q for p, q in asks if p > 0 and q > 0)
     ratio = round(bid_val / max(ask_val, 1e-9), 2)
@@ -959,7 +870,7 @@ def _compute_movement_metrics(item: Dict[str, Any]) -> Tuple[float, float, float
     last = max(item["last"], 1e-9)
     hi, lo = max(item.get("high_24h", last), last), min(item.get("low_24h", last), last)
     range_pct, dd_pct = ((hi - lo) / max(lo, 1e-9)) * 100.0, ((hi - last) / max(hi, 1e-9)) * 100.0
-    liq = min(math.log10(max(item["vol_usdt"], 1.0)), 10.0) * 2.5
+    liq = min(math.log10(max(item["vol_usdt"], 1.0)), 10.0) * 5.0
     score = (item["change_24h"] * 2.2) + (range_pct * 1.15) + (30.0 if 1.2 <= dd_pct <= 24.0 else 5.0) + liq
     return round(range_pct, 2), round(dd_pct, 2), round(score, 2)
 
@@ -970,7 +881,7 @@ def fetch_top_multi_market_universe(market_filter: str = "ALL") -> List[Dict[str
     universe_count = 0
 
     if mf in ("ALL", "CRYPTO"):
-        min_vol = 350_000.0
+        min_vol = 600_000.0
         cs_list = fetch_coinswitch_futures_tickers(min_vol)
         all_raw = fetch_binance_futures_tickers(min_vol) + fetch_bybit_futures_tickers(min_vol) + fetch_okx_swap_tickers(min_vol) + fetch_gate_futures_tickers(min_vol) + cs_list
         cs_symbols = {x["symbol"] for x in cs_list}
@@ -988,10 +899,9 @@ def fetch_top_multi_market_universe(market_filter: str = "ALL") -> List[Dict[str
         for item in merged.values():
             rng, dd, mvs = _compute_movement_metrics(item)
             item["range_24h_pct"], item["drawdown_pct"], item["movement_score"] = rng, dd, mvs + (35.0 if item.get("on_coinswitch") else 0.0)
-            if item["change_24h"] >= 4.0 or (item["change_24h"] >= 2.0 and rng >= 10.0):
-                c_movers.append(item)
+            if item["change_24h"] >= 4.0 or (item["change_24h"] >= 2.0 and rng >= 10.0): c_movers.append(item)
         c_movers.sort(key=lambda x: x["movement_score"], reverse=True)
-        all_items.extend(c_movers[:(45 if mf == "ALL" else 90)])
+        all_items.extend(c_movers[:(35 if mf == "ALL" else 70)])
 
     if mf in ("ALL", "INDIA"):
         in_raw = fetch_india_gainers_universe()
@@ -1002,10 +912,9 @@ def fetch_top_multi_market_universe(market_filter: str = "ALL") -> List[Dict[str
         for item in in_raw:
             rng, dd, mvs = _compute_movement_metrics(item)
             item["range_24h_pct"], item["drawdown_pct"], item["movement_score"] = rng, dd, mvs + 15.0
-            if item["change_24h"] >= 1.5 or (item["change_24h"] >= 0.6 and rng >= 2.8) or item["change_24h"] <= -3.0:
-                in_movers.append(item)
+            if item["change_24h"] >= 1.5 or (item["change_24h"] >= 0.6 and rng >= 2.8) or item["change_24h"] <= -3.0: in_movers.append(item)
         in_movers.sort(key=lambda x: x["movement_score"], reverse=True)
-        all_items.extend(in_movers[:(35 if mf == "ALL" else 70)])
+        all_items.extend(in_movers[:(22 if mf == "ALL" else 55)])
 
     if mf in ("ALL", "US"):
         us_raw = fetch_us_gainers_universe()
@@ -1016,10 +925,9 @@ def fetch_top_multi_market_universe(market_filter: str = "ALL") -> List[Dict[str
         for item in us_raw:
             rng, dd, mvs = _compute_movement_metrics(item)
             item["range_24h_pct"], item["drawdown_pct"], item["movement_score"] = rng, dd, mvs + 15.0
-            if item["change_24h"] >= 1.8 or (item["change_24h"] >= 0.8 and rng >= 3.2) or item["change_24h"] <= -3.5:
-                us_movers.append(item)
+            if item["change_24h"] >= 1.8 or (item["change_24h"] >= 0.8 and rng >= 3.2) or item["change_24h"] <= -3.5: us_movers.append(item)
         us_movers.sort(key=lambda x: x["movement_score"], reverse=True)
-        all_items.extend(us_movers[:(35 if mf == "ALL" else 70)])
+        all_items.extend(us_movers[:(22 if mf == "ALL" else 55)])
 
     with STATE_LOCK:
         STATE["robot_stats"]["coins_scanned_universe"] = universe_count
@@ -1032,7 +940,6 @@ def fetch_top_multi_market_universe(market_filter: str = "ALL") -> List[Dict[str
             "vol_m": round(g["vol_usdt"] / 1_000_000.0, 2), "drawdown_pct": g["drawdown_pct"],
             "status": "✅ PIVOT LOCKED" if g["symbol"] in locked_syms else ("🎯 PIVOT ZONE NEAR" if 0.8 <= g["drawdown_pct"] <= 20.0 else "🚀 PUMPING AT PEAK"),
         } for g in top_radar[:24]]
-
     return all_items[:MAX_SCAN_CANDIDATES]
 
 
@@ -1103,8 +1010,7 @@ def fetch_candles(symbol: str, exchange: str, raw_symbol: str, tf: str, limit: i
     ac = detect_asset_class(symbol, exchange, asset_class)
     norm_sym = normalize_symbol(symbol, ac)
     ex = str(exchange or ("NSE" if ac == "INDIA" else ("US" if ac == "US" else "BINANCE"))).upper()
-    if ex in ("UNDEFINED", "NULL", "NONE", "", "COINSWITCH"):
-        ex = "NSE" if ac == "INDIA" else ("US" if ac == "US" else "BINANCE")
+    if ex in ("UNDEFINED", "NULL", "NONE", "", "COINSWITCH"): ex = "NSE" if ac == "INDIA" else ("US" if ac == "US" else "BINANCE")
     raw_sym_clean = str(raw_symbol or "")
     cache_key = (norm_sym, ex, tf, limit)
     ttl = 2 if tf == "00s" else (4 if tf == "5m" else (8 if tf == "15m" else 20))
@@ -1115,8 +1021,7 @@ def fetch_candles(symbol: str, exchange: str, raw_symbol: str, tf: str, limit: i
         if cached and (now - cached[0]) < ttl:
             out = [dict(c) for c in cached[1]]
             tk = STATE["last_ticker_map"].get(norm_sym)
-            if out and tk and tk["last"] > 0:
-                out[-1]["c"], out[-1]["h"], out[-1]["l"] = tk["last"], max(out[-1]["h"], tk["last"]), min(out[-1]["l"], tk["last"])
+            if out and tk and tk["last"] > 0: out[-1]["c"], out[-1]["h"], out[-1]["l"] = tk["last"], max(out[-1]["h"], tk["last"]), min(out[-1]["l"], tk["last"])
             return out
 
     if ac in ("INDIA", "US"):
@@ -1124,8 +1029,7 @@ def fetch_candles(symbol: str, exchange: str, raw_symbol: str, tf: str, limit: i
         if candles:
             with STATE_LOCK:
                 tk = STATE["last_ticker_map"].get(norm_sym)
-                if tk and tk["last"] > 0:
-                    candles[-1]["c"], candles[-1]["h"], candles[-1]["l"] = tk["last"], max(candles[-1]["h"], tk["last"]), min(candles[-1]["l"], tk["last"])
+                if tk and tk["last"] > 0: candles[-1]["c"], candles[-1]["h"], candles[-1]["l"] = tk["last"], max(candles[-1]["h"], tk["last"]), min(candles[-1]["l"], tk["last"])
                 STATE["candle_cache"][cache_key] = (now, [dict(c) for c in candles])
         return candles
 
@@ -1155,7 +1059,6 @@ def fetch_candles(symbol: str, exchange: str, raw_symbol: str, tf: str, limit: i
     gate_map = {"00s": ("1m", limit), "5m": ("5m", limit), "15m": ("15m", limit), "1H": ("1h", limit), "4H": ("4h", limit), "1D": ("1d", limit), "1W": ("7d", 104), "1M": ("30d", 48), "1Y": ("30d", 60)}
     bin_map = {"00s": ("1m", limit), "5m": ("5m", limit), "15m": ("15m", limit), "1H": ("1h", limit), "4H": ("4h", limit), "1D": ("1d", limit), "1W": ("1w", 104), "1M": ("1M", 48), "1Y": ("1M", 60)}
     byb_map = {"00s": ("1", limit), "5m": ("5", limit), "15m": ("15", limit), "1H": ("60", limit), "4H": ("240", limit), "1D": ("D", limit), "1W": ("W", 104), "1M": ("M", 48), "1Y": ("M", 60)}
-
     okx_sym = raw_sym_clean if ex == "OKX" and "-SWAP" in raw_sym_clean else f"{norm_sym[:-4]}-USDT-SWAP"
     gate_sym = raw_sym_clean if ex == "GATE" and "_USDT" in raw_sym_clean else f"{norm_sym[:-4]}_USDT"
 
@@ -1337,13 +1240,11 @@ def detect_smc_analysis(candles: List[Dict[str, float]]) -> Dict[str, Any]:
     for sl in swing_lows[-4:]:
         if sl["idx"] < n - 3:
             for j in range(max(sl["idx"] + 1, n - 25), n):
-                if lows[j] < sl["price"] and closes[j] > sl["price"]:
-                    liquidity.append({"dir": "BULL", "price": round_price(sl["price"]), "start_idx": sl["idx"], "end_idx": j, "label": "Sell-side Liq"}); break
+                if lows[j] < sl["price"] and closes[j] > sl["price"]: liquidity.append({"dir": "BULL", "price": round_price(sl["price"]), "start_idx": sl["idx"], "end_idx": j, "label": "Sell-side Liq"}); break
     for sh in swing_highs[-4:]:
         if sh["idx"] < n - 3:
             for j in range(max(sh["idx"] + 1, n - 25), n):
-                if highs[j] > sh["price"] and closes[j] < sh["price"]:
-                    liquidity.append({"dir": "BEAR", "price": round_price(sh["price"]), "start_idx": sh["idx"], "end_idx": j, "label": "Buy-side Liq"}); break
+                if highs[j] > sh["price"] and closes[j] < sh["price"]: liquidity.append({"dir": "BEAR", "price": round_price(sh["price"]), "start_idx": sh["idx"], "end_idx": j, "label": "Buy-side Liq"}); break
 
     look = min(45, n)
     idx_hi, idx_lo = int(np.argmax(highs[-look:])) + (n - look), int(np.argmin(lows[-look:])) + (n - look)
@@ -1432,7 +1333,7 @@ def compute_exact_turning_point(direction: str, live_price: float, ema9_15m: flo
     else:
         if ob_data.get("bid_ask_ratio", 1.0) <= 0.85: score += 15
         if micro.get("taker_buy_pct", 50.0) <= 44.0: score += 15
-    if micro.get("tick_freq_hz", 0.0) >= 1.5: score += 10
+    if micro.get("tick_freq_hz", 0.0) >= 8.0 or micro.get("sub_ms_burst_pct", 0.0) >= 35.0: score += 10
     score = int(clamp(score, 20, 99))
 
     status = "🚨 LAUNCH POINT NOW" if (dist_pct <= 1.2 and score >= 66) else ("⚡ IN PIVOT ZONE" if dist_pct <= 1.6 else f"🎯 WAIT PIVOT {pivot_px}")
@@ -1465,24 +1366,15 @@ def _build_feature_matrix(candles_closed: List[Dict[str, float]], direction: str
 
     warmup = 20 if n < 75 else 32
     med_atr_pct = float(np.median(atr14[warmup:] / np.maximum(closes[warmup:], 1e-9)))
-    if asset_class == "CRYPTO":
-        tb_tp, tb_sl = clamp(med_atr_pct * 3.2, 0.048, 0.088), clamp(med_atr_pct * 1.9, 0.024, 0.042)
-    else:
-        tb_tp, tb_sl = clamp(med_atr_pct * 3.2, 0.022, 0.052), clamp(med_atr_pct * 1.9, 0.012, 0.028)
+    if asset_class == "CRYPTO": tb_tp, tb_sl = clamp(med_atr_pct * 3.2, 0.048, 0.088), clamp(med_atr_pct * 1.9, 0.024, 0.042)
+    else: tb_tp, tb_sl = clamp(med_atr_pct * 3.2, 0.022, 0.052), clamp(med_atr_pct * 1.9, 0.012, 0.028)
     horizon = 10 if n < 75 else 14
 
     feats, y_win, y_move, y_hours = [], [], [], []
     for i in range(warmup, n):
         c, rng = closes[i], max(highs[i] - lows[i], closes[i] * 1e-6)
         hi24, lo24 = np.max(highs[max(0, i - 24) : i + 1]), np.min(lows[max(0, i - 24) : i + 1])
-        feats.append([
-            (c - closes[i - 1]) / closes[i - 1], (c - closes[i - 3]) / closes[i - 3],
-            (c - closes[i - 6]) / closes[i - 6], (c - closes[i - 12]) / closes[i - 12],
-            (c - ema9[i]) / c, (c - ema21[i]) / c, (c - ema50[i]) / c,
-            (rsi14[i] - 50.0) / 50.0, atr14[i] / c, clamp(vols[i] / max(vol_sma[i], 1.0), 0.1, 8.0),
-            (c - opens[i]) / rng, (highs[i] - max(opens[i], c)) / rng, (min(opens[i], c) - lows[i]) / rng,
-            (c - lo24) / max(hi24 - lo24, c * 1e-6), (ema12[i] - ema26[i]) / c,
-        ])
+        feats.append([(c - closes[i - 1]) / closes[i - 1], (c - closes[i - 3]) / closes[i - 3], (c - closes[i - 6]) / closes[i - 6], (c - closes[i - 12]) / closes[i - 12], (c - ema9[i]) / c, (c - ema21[i]) / c, (c - ema50[i]) / c, (rsi14[i] - 50.0) / 50.0, atr14[i] / c, clamp(vols[i] / max(vol_sma[i], 1.0), 0.1, 8.0), (c - opens[i]) / rng, (highs[i] - max(opens[i], c)) / rng, (min(opens[i], c) - lows[i]) / rng, (c - lo24) / max(hi24 - lo24, c * 1e-6), (ema12[i] - ema26[i]) / c])
         if i + horizon < n:
             lbl, mv, hr = _triple_barrier_label(highs, lows, closes, i, horizon, direction, tb_tp, tb_sl)
             y_win.append(lbl); y_move.append(mv); y_hours.append(hr)
@@ -1491,13 +1383,12 @@ def _build_feature_matrix(candles_closed: List[Dict[str, float]], direction: str
 
 def match_memory_strategies(direction_hint: str, rsi_val: float, ema9_dist: float, macro: Dict[str, Any]) -> Tuple[float, List[str]]:
     with STATE_LOCK: rules = list(STATE["memory_rules"])
-    if not rules: return 0.02, ["Confluence Pivot + Order Book Wall + Sub-ms Tape Ignition"]
+    if not rules: return 0.02, ["Confluence Pivot + Order Book Wall + High-Frequency Tape Ignition"]
     matched, tags_active = [], {"choch", "bos", "fvg", "fibonacci", "order block", "liquidity", "pullback", "breakout"}
     if abs(ema9_dist) < 0.03: tags_active.update(["ema", "vwap"])
     if rsi_val > 58 or rsi_val < 42: tags_active.update(["rsi", "momentum", "divergence"])
     for r in reversed(rules[-200:]):
-        if r.get("bias", "BOTH") in (direction_hint, "BOTH") and (set(r.get("keywords", [])) & tags_active):
-            matched.append(r["rule"])
+        if r.get("bias", "BOTH") in (direction_hint, "BOTH") and (set(r.get("keywords", [])) & tags_active): matched.append(r["rule"])
         if len(matched) >= 3: break
     if not matched: matched = [rules[-1]["rule"]]
     return clamp(len(matched) * 0.015, 0.01, 0.045), matched
@@ -1511,8 +1402,7 @@ def analyze_gainer_loophole(ticker: Dict[str, Any], macro: Dict[str, Any]) -> Op
 
     c_1h_all = fetch_candles(sym, ex, raw_sym, "1H", limit=200, asset_class=ac)
     c_15m_all = fetch_candles(sym, ex, raw_sym, "15m", limit=100, asset_class=ac)
-    if len(c_1h_all) < 45 or len(c_15m_all) < 22:
-        return None
+    if len(c_1h_all) < 45 or len(c_15m_all) < 22: return None
 
     c_1h, c_15m, live_15m_bar = c_1h_all[:-1], c_15m_all[:-1], c_15m_all[-1]
     closes_1h, highs_1h, lows_1h, vols_1h = np.array([c["c"] for c in c_1h], dtype=np.float64), np.array([c["h"] for c in c_1h], dtype=np.float64), np.array([c["l"] for c in c_1h], dtype=np.float64), np.array([max(c["v"], 1.0) for c in c_1h], dtype=np.float64)
@@ -1550,8 +1440,7 @@ def analyze_gainer_loophole(ticker: Dict[str, Any], macro: Dict[str, Any]) -> Op
     dd_min = 0.4 if is_stock else 1.2
 
     if dd_min <= dd_from_high_pct <= 26.0 and 0.28 <= pos24 <= 0.95 and (near_ema or in_fib or bull_smc_strong) and 35.0 <= rsi_15m <= 74.0 and 38.0 <= latest_rsi <= 82.0 and (bull_15m or bull_smc_strong):
-        if not is_stock and btc_2h <= -1.8:
-            return None
+        if not is_stock and btc_2h <= -1.8: return None
         candidate_dir, loophole_tag = "LONG", f"DIP PIVOT (-{dd_from_high_pct:.1f}% PEAK)"
     elif tight_flag and live_price >= box_hi * 0.994 and pos24 <= 0.97 and (vol_surge_15m or vol_surge_1h) and macd_bull and 40.0 <= rsi_15m <= 78.0:
         candidate_dir, loophole_tag = "LONG", "FLAG LAUNCH PIVOT"
@@ -1561,20 +1450,20 @@ def analyze_gainer_loophole(ticker: Dict[str, Any], macro: Dict[str, Any]) -> Op
     if not candidate_dir: return None
 
     micro = analyze_tick_microstructure(sym, ex, raw_sym, asset_class=ac)
+    # High-Frequency Gate: only coins with VERY high tick frequency / sub-ms bursts!
+    if not is_stock and micro["tick_freq_hz"] < 8.0 and micro["sub_ms_burst_pct"] < 35.0:
+        return None
+
     ob_data = fetch_orderbook_imbalance(sym, ex, raw_sym, asset_class=ac)
     pivot = compute_exact_turning_point(candidate_dir, live_price, ema9_15m, latest_ema9, bmp_1h, smc_15m, smc_1h, ob_data, micro, asset_class=ac)
 
-    # Sirf wahi coin aaye jiski live candle Exact Pivot Zone ke paas ho
+    # Exact Pivot Zone Gate: live candle MUST be inside or right near Exact Pivot Zone!
     live_15m_low = safe_float(live_15m_bar.get("l"), live_price)
     live_15m_high = safe_float(live_15m_bar.get("h"), live_price)
     max_pivot_dist = 0.9 if is_stock else 1.2
     in_or_near_pivot = (
         pivot["dist_pct"] <= max_pivot_dist
-        or (
-            live_15m_low <= pivot["high"] * 1.004
-            and live_15m_high >= pivot["low"] * 0.996
-            and pivot["dist_pct"] <= max_pivot_dist * 1.25
-        )
+        or (live_15m_low <= pivot["high"] * 1.004 and live_15m_high >= pivot["low"] * 0.996 and pivot["dist_pct"] <= max_pivot_dist * 1.25)
     )
     if not in_or_near_pivot:
         return None
@@ -1590,9 +1479,7 @@ def analyze_gainer_loophole(ticker: Dict[str, Any], macro: Dict[str, Any]) -> Op
     now = now_ts()
     with STATE_LOCK:
         req_score, req_trees = float(STATE["robot_stats"].get("active_min_ml_score", BASE_MIN_ML_SCORE)), int(STATE["robot_stats"].get("active_min_trees", 10))
-    if is_stock:
-        req_score = min(req_score, 55.0)
-        req_trees = min(req_trees, 10)
+    if is_stock: req_score, req_trees = min(req_score, 55.0), min(req_trees, 10)
 
     macro_bias = 0.0 if is_stock else ((0.12 if macro["btc_change_24h"] > 0.5 else (-0.12 if macro["btc_change_24h"] < -1.5 else 0.0)) + (0.10 if macro["btc_d"] < 55.0 else 0.0) + (0.08 if macro["usdt_d"] < 5.5 else 0.0) + macro.get("news_sentiment_score", 0.0) * 0.15)
     mem_align, matched_rules = match_memory_strategies(candidate_dir, latest_rsi, dist_ema9, macro)
@@ -1662,8 +1549,7 @@ def analyze_gainer_loophole(ticker: Dict[str, Any], macro: Dict[str, Any]) -> Op
     entry_price, stop_loss, tp1_price, target_price = round_price(entry_price), round_price(stop_loss), round_price(tp1_price), round_price(target_price)
     sl_pct, rr_ratio, usd_inr = round(sl_dist * 100.0, 2), round(tgt_pct / max(sl_dist * 100.0, 0.1), 2), macro["usd_inr"]
 
-    def to_inr(px: float) -> float:
-        return round(px, 2) if ac == "INDIA" else round(px * usd_inr, 2)
+    def to_inr(px: float) -> float: return round(px, 2) if ac == "INDIA" else round(px * usd_inr, 2)
 
     smc_label = f" + {'/'.join(smc_tags[:2])}" if smc_tags else ""
     setup_type = f"{loophole_tag}{smc_label}"
@@ -1688,14 +1574,14 @@ def analyze_gainer_loophole(ticker: Dict[str, Any], macro: Dict[str, Any]) -> Op
         "entry_time_ist": format_ist(now), "exit_time_ist": format_ist(now + pred_hold_hours * 3600.0),
         "locked_at_ts": now, "lock_expires_ts": now + LOCK_DURATION_SECONDS,
         "entry_filled": True, "filled_at_ts": now, "exit_price": None, "live_pnl_pct": 0.0, "outcome_status": "ACTIVE", "audited": False,
-        "reasoning": f"[{ac} • {setup_type}] Pivot {curr_sym}{pivot['price']} ({pivot['reason']}) | Tape {micro['behavior']}. Entry {curr_sym}{entry_price}, SL {sl_pct}% ({curr_sym}{stop_loss}), TP1 +{tp1_pct}% -> BE, TP2 +{tgt_pct:.0f}% ({curr_sym}{target_price}).",
+        "reasoning": f"[{ac} • {setup_type}] Pivot {curr_sym}{pivot['price']} ({pivot['reason']}) | Tape {micro['behavior']} ({micro['tick_freq_hz']}/s, {micro['sub_ms_burst_pct']}% <=1ms). Entry {curr_sym}{entry_price}, SL {sl_pct}% ({curr_sym}{stop_loss}), TP1 +{tp1_pct}% -> BE, TP2 +{tgt_pct:.0f}% ({curr_sym}{target_price}).",
         "peer_debate": {
             "rf_consensus": f"{rf_agree}/10 Random Forest trees passed {candidate_dir}",
             "et_consensus": f"{et_agree}/10 Extra Trees confirmed {candidate_dir}",
             "meta_brain": f"Meta-Brain {ml_score}% (Min {req_score}%, Trees {req_trees}/20)",
             "smc_judge": f"Pivot {curr_sym}{pivot['price']} ({pivot['reason']}) | Ignition {pivot['ignition_score']}% | SMC: [{smc_summary}]",
             "risk_judge": f"OB/Tape: {ob_data['wall_bias']} | SL {sl_pct}% | TP1 +{tp1_pct}% -> BE | TP2 +{tgt_pct:.0f}% ({rr_ratio}:1 R:R)",
-            "macro_news_judge": f"Market {ac} ({ex}) | Regime {macro.get('market_regime')} | Proc {micro['proc_ms']}ms",
+            "macro_news_judge": f"Market {ac} ({ex}) | Freq {micro['tick_freq_hz']}/s | Proc {micro['proc_ms']}ms",
             "memory_matched": matched_rules,
         },
     }
@@ -1718,7 +1604,6 @@ def update_live_prices_only() -> None:
         s = item["symbol"]
         if s not in price_map or item["vol_usdt"] > price_map[s]["vol_usdt"]: price_map[s] = item
 
-    # Also refresh active INDIA / US signals live price via Yahoo
     with STATE_LOCK:
         stock_sigs = [(s["symbol"], s.get("exchange", ""), s.get("raw_symbol", ""), s.get("asset_class", "")) for s in STATE["signals"] if s.get("asset_class", "CRYPTO") != "CRYPTO"]
     for sym, ex, raw_s, ac in stock_sigs:
@@ -1808,6 +1693,14 @@ def update_live_prices_only() -> None:
     elif newly_changed: threading.Thread(target=save_signals_to_github, daemon=True).start()
 
 
+def _hf_sort_key(x: Dict[str, Any]) -> float:
+    mc = x.get("microstructure") or {}
+    freq_score = min(safe_float(mc.get("tick_freq_hz"), 0.0), 300.0) * 0.45
+    burst_score = safe_float(mc.get("sub_ms_burst_pct"), 0.0) * 0.35
+    ig_score = safe_float((x.get("pivot") or {}).get("ignition_score"), 50.0) * 0.4
+    return freq_score + burst_score + ig_score + abs(x["change_24h"]) * 0.5 + x["ml_score"] * 0.5
+
+
 def run_gainer_market_scan(fresh: bool = False, market: str = "") -> int:
     with STATE_LOCK:
         if STATE["is_scanning"]: return 0
@@ -1822,8 +1715,17 @@ def run_gainer_market_scan(fresh: bool = False, market: str = "") -> int:
         universe = fetch_top_multi_market_universe(active_market)
         now = now_ts()
         with STATE_LOCK:
-            still_open = [] if fresh else [s for s in STATE["signals"] if not s.get("audited", False) and s.get("lock_expires_ts", 0) > now]
-            closed_recent = [] if fresh else [s for s in STATE["signals"] if s.get("audited", False) and s.get("lock_expires_ts", 0) > now]
+            if fresh:
+                still_open, closed_recent = [], []
+            else:
+                # Keep TP1-hit, profitable, or recent (<2h) open signals; auto-rotate stale flat signals so fresh High-Freq Pivot coins keep arriving!
+                still_open = [
+                    s for s in STATE["signals"]
+                    if not s.get("audited", False)
+                    and s.get("lock_expires_ts", 0) > now
+                    and (s.get("tp1_hit", False) or safe_float(s.get("live_pnl_pct"), 0.0) >= 0.8 or (now - safe_float(s.get("locked_at_ts"), now)) < 7200)
+                ]
+                closed_recent = [s for s in STATE["signals"] if s.get("audited", False) and s.get("lock_expires_ts", 0) > now]
             STATE["signals"] = still_open + closed_recent
             locked_symbols = {s["symbol"] for s in STATE["signals"]}
 
@@ -1837,19 +1739,16 @@ def run_gainer_market_scan(fresh: bool = False, market: str = "") -> int:
                     except Exception: continue
 
             if active_market == "ALL":
-                # Balanced top picks across Crypto, India NSE, and US Angel One stocks
                 by_ac = {"CRYPTO": [], "INDIA": [], "US": []}
-                for sig in new_candidates:
-                    by_ac.setdefault(sig.get("asset_class", "CRYPTO"), []).append(sig)
-                for k in by_ac:
-                    by_ac[k].sort(key=lambda x: ((x.get("pivot", {}).get("ignition_score", 50) * 0.5) + abs(x["change_24h"]) + x["ml_score"]), reverse=True)
+                for sig in new_candidates: by_ac.setdefault(sig.get("asset_class", "CRYPTO"), []).append(sig)
+                for k in by_ac: by_ac[k].sort(key=_hf_sort_key, reverse=True)
                 interleaved = []
                 for idx in range(MAX_ACTIVE_SIGNALS):
                     for k in ("CRYPTO", "INDIA", "US"):
                         if idx < len(by_ac[k]): interleaved.append(by_ac[k][idx])
                 new_candidates = interleaved
             else:
-                new_candidates.sort(key=lambda x: ((x.get("pivot", {}).get("ignition_score", 50) * 0.5) + abs(x["change_24h"]) + x["ml_score"]), reverse=True)
+                new_candidates.sort(key=_hf_sort_key, reverse=True)
 
             picked = []
             for sig in new_candidates:
@@ -1859,7 +1758,8 @@ def run_gainer_market_scan(fresh: bool = False, market: str = "") -> int:
 
         if new_candidates or fresh:
             with STATE_LOCK:
-                STATE["signals"] = (still_open + new_candidates + closed_recent)[:MAX_ACTIVE_SIGNALS]
+                # Put newest high-frequency pivot coins right at the top!
+                STATE["signals"] = (new_candidates + still_open + closed_recent)[:MAX_ACTIVE_SIGNALS]
                 added_count = len(new_candidates)
                 active_syms = {s["symbol"] for s in STATE["signals"] if not s.get("audited")}
                 for g in STATE["top_gainers"]:
@@ -1965,7 +1865,7 @@ def _scanner_loop() -> None:
     while True:
         try: run_gainer_market_scan(fresh=False)
         except Exception: pass
-        time.sleep(600)
+        time.sleep(120)
 
 
 def _learner_loop() -> None:
@@ -1991,7 +1891,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Multi-Market Pivot Sniper AI (Crypto + NSE + US)", lifespan=lifespan)
+app = FastAPI(title="Multi-Market Auto High-Freq Pivot AI", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 
@@ -2065,3 +1965,4 @@ def reset_audit():
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=int(os.getenv("PORT", "8000")))
+   
