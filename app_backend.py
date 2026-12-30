@@ -1475,9 +1475,13 @@ def analyze_gainer_loophole(ticker: Dict[str, Any], macro: Dict[str, Any]) -> Op
     if not candidate_dir or _is_on_sl_cooldown(sym, candidate_dir): return None
 
     micro = analyze_tick_microstructure(sym, ex, raw_sym, asset_class=ac)
-    # High-Frequency + Directional Climb/Drop Speed Filter
+    # Soft High-Frequency Filter (very fast blinking feel) - OB ratio not used
     if not is_stock:
-        if micro["tick_freq_hz"] < 50.0 and micro["sub_ms_burst_pct"] < 40.0:
+        avg_gap = micro.get("avg_gap_ms", 999.0)
+        # Allow if: decent freq OR some sub-ms bursts OR very tight avg gap (≤2ms)
+        if (micro["tick_freq_hz"] < 5.0
+            and micro["sub_ms_burst_pct"] < 15.0
+            and avg_gap > 2.0):
             return None
         if candidate_dir == "LONG" and micro.get("buy_hz", 0.0) < micro.get("sell_hz", 0.0) * 0.85 and micro["taker_buy_pct"] < 50.0:
             return None
