@@ -1,1 +1,1 @@
-{"updated_utc":"2027-01-01T06:39:31.591709+00:00","count":0,"mistakes":[]}
+{"updated_utc":"2027-01-01T07:13:31.584064+00:00","count":1,"mistakes":[{"time_ist":"01 Jan, 12:43 PM IST","utc":"2027-01-01T07:13:31.580216+00:00","symbol":"TRIAUSDT","direction":"SHORT","ml_score":65.4,"entry_price":0.003109,"stop_loss":0.0032096,"exit_price":0.0032096,"pnl_pct":-3.24,"rsi_at_signal":52.2,"btc_2h_at_signal":0.47,"lesson":"Avoid SHORT on TRIAUSDT at RSI 52.2 after SL hit."}]}
