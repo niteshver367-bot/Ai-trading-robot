@@ -1,1 +1,1 @@
-{"updated_utc":"2027-01-01T23:13:40.866387+00:00","count":0,"mistakes":[]}
+{"updated_utc":"2027-01-02T00:18:20.998597+00:00","count":1,"mistakes":[{"time_ist":"02 Jan, 05:48 AM IST","utc":"2027-01-02T00:18:20.982872+00:00","symbol":"BANUSDT","direction":"LONG","ml_score":69.2,"entry_price":0.11895,"stop_loss":0.1136,"exit_price":0.1136,"pnl_pct":-4.5,"rsi_at_signal":60.0,"btc_2h_at_signal":-0.94,"lesson":"Avoid LONG on BANUSDT at RSI 60.0 after SL hit."}]}
